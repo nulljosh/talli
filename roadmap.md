@@ -75,5 +75,5 @@ Skipped: receipts, categories, bank import. Entries are read-modify-write, so tw
 
 ## Ingested 2026-11-29
 - [ ] iOS and web app don't log in, they stall and time out
-- [ ] Remove Face ID gate on opening the app, or make it optional in Settings
+- [x] Remove Face ID gate on opening the app, or make it optional in Settings (Settings toggle, off by default, 2026-11-29)
 - [ ] Stale README screenshots
