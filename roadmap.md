@@ -75,3 +75,7 @@ Skipped: receipts, categories, bank import. Entries are read-modify-write, so tw
 
 ## Ingested 2026-11-29
 - [ ] Stale README screenshots
+
+## Ingested 2026-11-30
+- [ ] Extend features: should be able to do your taxes (CRA and Wealthsimple or whatever, America too)
+- [ ] Rename to just "Tali"? (note title was Tali; repo and store name are talli, check asc-name-creator before touching the store)
