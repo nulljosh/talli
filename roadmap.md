@@ -72,3 +72,8 @@ Skipped: receipts, categories, bank import. Entries are read-modify-write, so tw
   - And no Greek god screenshots
   - There should be app screenshots in the landing page.
   - Screenshots (not yet read): `notes/attachments/2026-11-23/22876-1.png`, `notes/attachments/2026-11-23/22876-2.png`
+
+## Ingested 2026-11-29
+- [ ] iOS and web app don't log in, they stall and time out
+- [ ] Remove Face ID gate on opening the app, or make it optional in Settings
+- [ ] Stale README screenshots
