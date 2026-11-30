@@ -385,7 +385,7 @@ final class AppState {
         // Slow path: full login against BC Self-Serve
         if let credentials = storedCredentials {
             storedCredentials = nil
-            if biometricBiometryType() != .none {
+            if requireBiometrics, biometricBiometryType() != .none {
                 do {
                     try await authenticateWithBiometrics()
                     await login(username: credentials.username, password: credentials.password, storeCredentials: false)
@@ -404,6 +404,9 @@ final class AppState {
             errorMessage = "Please sign in to load your dashboard."
         }
     }
+
+    /// Settings > Security. Off by default: re-using the saved sign-in needs no Face ID prompt unless this is on.
+    var requireBiometrics: Bool { UserDefaults.standard.bool(forKey: "require_biometrics") }
 
     func biometricBiometryType() -> LABiometryType {
         let context = LAContext()
@@ -424,7 +427,7 @@ final class AppState {
         }
 
         do {
-            try await authenticateWithBiometrics()
+            if requireBiometrics { try await authenticateWithBiometrics() }
             await login(username: credentials.username, password: credentials.password, storeCredentials: false)
         } catch let error as LAError where error.code == .userCancel || error.code == .systemCancel || error.code == .appCancel {
             errorMessage = nil

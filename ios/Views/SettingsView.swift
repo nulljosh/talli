@@ -1,5 +1,6 @@
 import SwiftUI
 import UserNotifications
+import LocalAuthentication
 
 @MainActor
 struct SettingsView: View {
@@ -8,6 +9,7 @@ struct SettingsView: View {
     @AppStorage("notifications_payday_enabled") private var paydayNotificationsEnabled = true
     @AppStorage("notifications_reporting_window_enabled") private var reportingWindowNotificationsEnabled = true
     @AppStorage("notifications_earnings_enabled") private var earningsNotificationsEnabled = true
+    @AppStorage("require_biometrics") private var requireBiometrics = false
     @State private var isGeneratingAvatar = false
 
     // Turning one off takes effect now; turning it back on waits for the next
@@ -62,6 +64,14 @@ struct SettingsView: View {
                     .onChange(of: earningsNotificationsEnabled) { _, on in
                         if !on { cancelReminder(PaydayNotificationScheduler.earningsId) }
                     }
+            }
+
+            if appState.biometricBiometryType() != .none {
+                Section {
+                    Toggle(appState.biometricBiometryType() == .touchID ? "Require Touch ID to sign in" : "Require Face ID to sign in", isOn: $requireBiometrics)
+                } footer: {
+                    Text("Off: Talli signs you back in on its own. On: it asks first.")
+                }
             }
 
             Section {
