@@ -17,7 +17,7 @@ xcodebuild -scheme Talli -destination 'platform=iOS Simulator,name=iPhone 18 Pro
 `-skipPackagePluginValidation` is needed on every CLI build: SwiftLint runs as a package plugin.
 
 ## Key files
-- `TalliApp.swift`, `ContentView.swift`: entry point and the tab shell
+- `TallyApp.swift`, `ContentView.swift`: entry point and the tab shell
 - `Models/AppState.swift`: state, loading, sync
 - `API/APIClient.swift`: the talli.jaybulb.com API
 - `Views/`: one file per screen
