@@ -79,3 +79,6 @@ Skipped: receipts, categories, bank import. Entries are read-modify-write, so tw
 ## Ingested 2026-11-30
 - [ ] Extend features: should be able to do your taxes (CRA and Wealthsimple or whatever, America too)
 - [ ] Rename to just "Tali"? (note title was Tali; repo and store name are talli, check asc-name-creator before touching the store)
+
+## Ingested 2026-12-14
+- [ ] (Note "Talli") "Font still weird. Too big too. Maybe we fixed locally, but App Store is still behind." Screenshot of the iPhone Home screen: the next payment amount is a huge condensed face that fills the width. Check whether the fix is in the repo and which build the store has. ~/Documents/Code/notes/attachments/2026-12-14/24179-1.png
