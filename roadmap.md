@@ -82,3 +82,9 @@ Skipped: receipts, categories, bank import. Entries are read-modify-write, so tw
 
 ## Ingested 2026-12-14
 - [ ] (Note "Talli") "Font still weird. Too big too. Maybe we fixed locally, but App Store is still behind." Screenshot of the iPhone Home screen: the next payment amount is a huge condensed face that fills the width. Check whether the fix is in the repo and which build the store has. ~/Documents/Code/notes/attachments/2026-12-14/24179-1.png
+
+## Ingested 2026-12-17
+- [ ] (Note "Talli") Fix huge text and font. Raised again, same as the 2026-12-14 item.
+- [ ] (Note "Talli") Remove "not up to date" at the top. Make it stay synced.
+- [ ] (Note "Talli") QA the Mac app.
+- [ ] (Note "Talli") Create a skill for finding more benefits that can stack. Loop toward a target total (number is in the vault) and keep growing recursively. Also "Ftp". (Question: what is Ftp here?)
