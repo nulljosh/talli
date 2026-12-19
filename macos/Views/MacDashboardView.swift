@@ -26,12 +26,21 @@ struct MacDashboardView: View {
 
                 MissedPaymentView(
                     fetch: { try await MacAPIClient.shared.missedPayment() },
-                    arrived: { try? await MacAPIClient.shared.markPaid(month: $0) }
+                    arrived: { await appState.setPaid(true, month: $0) }
                 )
 
-                // The first screen is the number, centred, with one quiet action under it.
+                // The first screen is the number, centred, with the same paid button as iPhone and web under it.
                 VStack(spacing: 24) {
                     paymentCard
+                    Button {
+                        Task { await appState.setPaid(!appState.isPaid) }
+                    } label: {
+                        Label(LocalizedStringKey(appState.isPaid ? "Paid" : "Paid yet?"),
+                              systemImage: appState.isPaid ? "checkmark.circle.fill" : "circle")
+                            .frame(minWidth: 160)
+                    }
+                    .capsuleAction(prominent: !appState.isPaid)
+                    .tint(Color.bcPrimary)
                     Button {
                         withAnimation(.easeOut(duration: 0.2)) { showDetails.toggle() }
                         if showDetails { withAnimation { scroller.scrollTo("details", anchor: .top) } }

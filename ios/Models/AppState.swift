@@ -96,9 +96,10 @@ final class AppState {
                 paymentAmount: "$1,750.00",
                 nextPaymentDate: day(1),
                 statusMessages: [
-                    .init(text: "Your monthly report has been received.", timestamp: day(-1)),
-                    .init(text: "PWD application resubmitted.", timestamp: day(-12))
-                ]
+                    .init(text: "Your monthly report has been received.", timestamp: day(-1), kind: "received"),
+                    .init(text: "PWD application resubmitted.", timestamp: day(-12), kind: "general")
+                ],
+                income: .init(pwdMonthly: 1550, cdbMonthly: 200, totalMonthly: 1750, yearTotal: 21000, yearRemaining: 1750, paymentsLeft: 1)
             )
             lastSyncDate = Date()
             UserDefaults.standard.set(Date(), forKey: "report-last-submitted-at")

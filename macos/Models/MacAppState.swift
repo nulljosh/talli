@@ -30,6 +30,7 @@ final class MacAppState: ObservableObject {
     @Published var selectedSection: AppSection = .dashboard
     @Published var reportMonths: [String: String] = [:]
     @Published var pwdApproved: Bool = false
+    @Published var paidMonths: [String: String] = [:]
     @Published var lastSyncDate: Date? = UserDefaults.standard.object(forKey: Constants.lastSyncKey) as? Date
 
     /// Hours after which a successful scrape is old enough to surface quietly.
@@ -49,12 +50,15 @@ final class MacAppState: ObservableObject {
         return (y, earned, ex)
     }
 
-    var isCurrentMonthFiled: Bool {
+    private var currentMonthKey: String {
         let c = Calendar.current
         let now = Date()
-        let key = String(format: "%04d-%02d", c.component(.year, from: now), c.component(.month, from: now))
-        return reportMonths[key] != nil
+        return String(format: "%04d-%02d", c.component(.year, from: now), c.component(.month, from: now))
     }
+
+    var isCurrentMonthFiled: Bool { reportMonths[currentMonthKey] != nil }
+
+    var isPaid: Bool { paidMonths[currentMonthKey] != nil }
 
     var isFilingWindowOpen: Bool {
         !pwdApproved && Calendar.current.component(.day, from: Date()) <= 5
@@ -111,9 +115,10 @@ final class MacAppState: ObservableObject {
                 paymentAmount: "$1,750.00",
                 nextPaymentDate: day(1),
                 statusMessages: [
-                    .init(text: "Your monthly report has been received.", timestamp: day(-1)),
-                    .init(text: "PWD application resubmitted.", timestamp: day(-12))
-                ]
+                    .init(text: "Your monthly report has been received.", timestamp: day(-1), kind: "received"),
+                    .init(text: "PWD application resubmitted.", timestamp: day(-12), kind: "general")
+                ],
+                income: .init(pwdMonthly: 1550, cdbMonthly: 200, totalMonthly: 1750, yearTotal: 21000, yearRemaining: 1750, paymentsLeft: 1)
             )
             lastSyncDate = Date()
             let c = Calendar.current
@@ -231,6 +236,24 @@ final class MacAppState: ObservableObject {
         }
     }
 
+    func refreshPaidStatus() async {
+        guard isAuthenticated, let months = try? await MacAPIClient.shared.paidMonths() else { return }
+        paidMonths = months
+    }
+
+    /// Shows the change at once and puts it back if the server says no. Nil month means this month.
+    func setPaid(_ paid: Bool, month: String? = nil) async {
+        guard isAuthenticated else { return }
+        let key = month ?? currentMonthKey
+        let previous = paidMonths
+        paidMonths[key] = paid ? ISO8601DateFormatter().string(from: Date()) : nil
+        do {
+            paidMonths = try await MacAPIClient.shared.setPaid(paid, month: key)
+        } catch {
+            paidMonths = previous
+        }
+    }
+
     func markMonthFiled() async {
         let c = Calendar.current
         let now = Date()
@@ -271,8 +294,9 @@ final class MacAppState: ObservableObject {
         do {
             async let dashTask = MacAPIClient.shared.check()
             async let reportTask: Void = refreshReportStatus()
+            async let paidTask: Void = refreshPaidStatus()
             let fresh = try await dashTask
-            _ = await reportTask
+            _ = await (reportTask, paidTask)
             dashboard = fresh.data
             cacheDashboard(fresh.data)
             syncToWidgets(fresh.data)
