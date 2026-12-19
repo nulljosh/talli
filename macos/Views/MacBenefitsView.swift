@@ -21,6 +21,16 @@ struct MacBenefitsView: View {
                     incomeCell("CDB", income.cdbMonthly)
                     incomeCell("Total", income.totalMonthly)
                 }
+            }
+            .macGlassCard()
+        }
+    }
+
+    /// Year so far, work earnings, assets and the tax-time export.
+    @ViewBuilder
+    private var yearDetails: some View {
+        if let income = appState.dashboard?.income {
+            VStack(alignment: .leading, spacing: 12) {
                 if let year = income.yearTotal, let left = income.yearRemaining, let n = income.paymentsLeft, year > 0 {
                     let cad = FloatingPointFormatStyle<Double>.Currency(code: "CAD").precision(.fractionLength(0))
                     Text("\(year.formatted(cad)) this year at today's rate: \((year - left).formatted(cad)) in, \(left.formatted(cad)) to come")
@@ -66,6 +76,7 @@ struct MacBenefitsView: View {
                     }
                 }
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
             .macGlassCard()
         }
     }
@@ -86,31 +97,7 @@ struct MacBenefitsView: View {
             VStack(alignment: .leading, spacing: 24) {
                 statusCard
                 incomeCard
-
-                section("Tools") { group(tools) }
-                section("Help and papers") { group(papers) }
-
-                section("From your tax return", note: "File your taxes first. These are worked out from your return.") {
-                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 280), spacing: 16, alignment: .top)], spacing: 16) {
-                        ForEach(benefits, id: \.title) { benefitCard($0) }
-                    }
-                }
-
-                section("Apply separately") {
-                    VStack(spacing: 0) {
-                        ForEach(Array(applyRows.enumerated()), id: \.offset) { i, row in
-                            if i > 0 { Divider().padding(.leading, 16) }
-                            VStack(alignment: .leading, spacing: 4) {
-                                Text(row.0).font(.system(.title3, weight: .semibold))
-                                Text(row.1).font(.body).foregroundStyle(.secondary)
-                            }
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .padding(.vertical, 12)
-                            .padding(.horizontal, 16)
-                        }
-                    }
-                    .macGlassCard(padding: 0)
-                }
+                group(pages)
             }
             .frame(maxWidth: 960)
             .padding(.horizontal, 20)
@@ -145,19 +132,42 @@ struct MacBenefitsView: View {
         .macGlassCard()
     }
 
-    private func section(_ title: LocalizedStringKey, note: LocalizedStringKey? = nil, @ViewBuilder content: () -> some View) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            VStack(alignment: .leading, spacing: 4) {
-                Text(title).font(.system(.title, weight: .semibold))
-                if let note { Text(note).font(.title3).foregroundStyle(.secondary) }
-            }
-            .padding(.bottom, 4)
-            content()
+    // Tools open as rows in an inset grouped list, never nested folds. Each pushes its own page.
+    private struct Tool { let title: LocalizedStringKey; let symbol: String; let view: AnyView }
+
+    /// Status is the approval, three numbers and these rows, so it fits the window without scrolling.
+    private var pages: [Tool] {
+        [
+            Tool(title: "Money tools", symbol: "dollarsign.circle", view: AnyView(group(tools))),
+            Tool(title: "Help and papers", symbol: "doc.text", view: AnyView(group(papers))),
+            Tool(title: "This year", symbol: "calendar", view: AnyView(yearDetails)),
+            Tool(title: "From your tax return", symbol: "percent", view: AnyView(taxReturn)),
+            Tool(title: "Apply separately", symbol: "square.and.pencil", view: AnyView(applySeparately)),
+        ]
+    }
+
+    private var taxReturn: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            Text("File your taxes first. These are worked out from your return.").font(.title3).foregroundStyle(.secondary)
+            ForEach(benefits, id: \.title) { benefitCard($0) }
         }
     }
 
-    // Tools open as rows in an inset grouped list, never nested folds. Each pushes its own page.
-    private struct Tool { let title: LocalizedStringKey; let symbol: String; let view: AnyView }
+    private var applySeparately: some View {
+        VStack(spacing: 0) {
+            ForEach(Array(applyRows.enumerated()), id: \.offset) { i, row in
+                if i > 0 { Divider().padding(.leading, 16) }
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(row.0).font(.system(.title3, weight: .semibold))
+                    Text(row.1).font(.body).foregroundStyle(.secondary)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.vertical, 12)
+                .padding(.horizontal, 16)
+            }
+        }
+        .macGlassCard(padding: 0)
+    }
 
     private var tools: [Tool] {
         let api = MacAPIClient.shared

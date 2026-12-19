@@ -56,7 +56,6 @@ Skipped: receipts, categories, bank import. Entries are read-modify-write, so tw
 
 ## Ingested 2026-11-18
 - [ ] UI still too complicated. Money is a weird font and too big; the view should be simple with no scrolling (notes/attachments/2026-11-18/22310-1.png).
-- [ ] Status tab is too complicated/noisy; shouldn't require scrolling (notes/attachments/2026-11-18/22310-3.png).
 - [ ] Messages: what's with them, can we interact with them? What's with the thumbnails (initials avatars)? (notes/attachments/2026-11-18/22310-2.png)
 
 ## Ingested 2026-11-23
@@ -66,9 +65,6 @@ Skipped: receipts, categories, bank import. Entries are read-modify-write, so tw
   - And the weird font.
 - [ ] **Talli**: Needs GitHub release refresh
   - And git version and tag bump
-
-## Ingested 2026-11-29
-- [ ] Stale README screenshots
 
 ## Ingested 2026-11-30
 - [ ] Extend features: should be able to do your taxes (CRA and Wealthsimple or whatever, America too)
