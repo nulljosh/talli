@@ -211,11 +211,16 @@ final class MacAPIClient: @unchecked Sendable {
         try await send(path: "api/missed-payment", responseType: MissedPayment.self)
     }
 
-    /// Marks the cheque for one month key (YYYY-MM) as received.
-    func markPaid(month: String) async throws {
+    /// Month keys (YYYY-MM) whose cheque is marked as received, with when it was marked.
+    private struct PaidStatus: Decodable { let paidMonths: [String: String] }
+
+    func paidMonths() async throws -> [String: String] {
+        try await send(path: "api/paid-status", responseType: PaidStatus.self).paidMonths
+    }
+
+    func setPaid(_ paid: Bool, month: String) async throws -> [String: String] {
         struct Body: Encodable { let paid: Bool; let month: String }
-        struct Ack: Decodable { let paidMonths: [String: String] }
-        _ = try await send(path: "api/paid-status", method: "POST", body: Body(paid: true, month: month), responseType: Ack.self)
+        return try await send(path: "api/paid-status", method: "POST", body: Body(paid: paid, month: month), responseType: PaidStatus.self).paidMonths
     }
 
     func supplements(save: SupplementsRequest?) async throws -> Supplements {
