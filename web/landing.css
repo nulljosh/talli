@@ -92,10 +92,9 @@ a:focus-visible, button:focus-visible { outline: 4px solid var(--ring); outline-
 .hero::before { content: ""; position: absolute; z-index: 1; inset: 0; pointer-events: none; background: radial-gradient(ellipse 40% 48% at 50% 50%, var(--hero-bg) 25%, transparent 100%); }
 /* the hero warms into the blue band below instead of ending on a hard black edge */
 .hero { --hero-bg: color-mix(in srgb, var(--band) 16%, var(--l-bg)); background: linear-gradient(var(--hero-bg), color-mix(in srgb, var(--band) 40%, var(--l-bg)) 75%, var(--band)); }
-.hero::after { content: ""; position: absolute; z-index: 1; left: 0; right: 0; bottom: 0; height: 45%; pointer-events: none; background: linear-gradient(transparent, color-mix(in srgb, var(--band) 40%, transparent) 55%, var(--band)); }
+.hero::after { content: ""; position: absolute; z-index: 1; left: 0; right: 0; bottom: 0; height: 18%; pointer-events: none; background: linear-gradient(transparent, color-mix(in srgb, var(--band) 40%, transparent) 55%, var(--band)); }
 .hero-demo { position: absolute; z-index: 0; inset: 0; display: grid; grid-template-columns: 300px 300px; justify-content: space-between; align-items: end; padding: 0 24px; pointer-events: none; opacity: .85;
-  -webkit-mask-image: linear-gradient(transparent, #000 20%, #000 75%, transparent); mask-image: linear-gradient(transparent, #000 20%, #000 75%, transparent);
-  transform: translate3d(0, var(--py, 0), 0); will-change: transform; }
+    transform: translate3d(0, var(--py, 0), 0); will-change: transform; }
 .hero-demo .app { border-radius: 28px; background: var(--l-bg); border: 1px solid var(--l-line); box-shadow: 0 24px 60px rgba(0,0,0,.08); overflow: hidden; }
 .hero-demo .app:nth-child(2) { display: none; }  /* Status lives in the band below; Home left, Messages right frame the copy */
 .hero-demo .app:nth-child(1) { transform: translateY(16%) rotate(-3deg); } .hero-demo .app:nth-child(3) { transform: translateY(26%) rotate(3deg); }
@@ -117,7 +116,7 @@ a:focus-visible, button:focus-visible { outline: 4px solid var(--ring); outline-
 .app-pane .msg.in { opacity: 1; transform: none; }
 .app-pane .msg b { font-size: 14px; font-weight: 600; color: var(--l-text); } .app-pane .msg span { font-size: 12px; color: var(--l-sub); }
 @media (prefers-color-scheme: dark) { .hero { --money: #4ade80; } }
-@media (max-width: 1399px) { .hero-demo { grid-template-columns: minmax(0, 340px); justify-content: center; opacity: .6; } .hero-demo .app:not(:first-child) { display: none; } .hero-demo .app:first-child { transform: translateY(22%); } .hero-copy { align-self: start; padding-top: 3vh; } }
+@media (max-width: 1399px) { .hero-demo { grid-template-columns: minmax(0, 340px); justify-content: center; opacity: 1; } .hero::before { background: none; } .hero-demo .app:not(:first-child) { display: none; } .hero-demo .app:first-child { transform: translateY(22%); } .hero-copy { align-self: start; padding-top: 3vh; } }
 .hero-copy .eyebrow { margin-bottom: var(--sp-4); }
 /* intro copy: 21 px, the most a paragraph gets */
 .lead, .body { text-wrap: pretty; max-width: 692px; font-size: 21px; line-height: 28px; letter-spacing: .011em; color: var(--l-sub); }
@@ -137,7 +136,7 @@ a:focus-visible, button:focus-visible { outline: 4px solid var(--ring); outline-
 .band-art { aspect-ratio: 19 / 10; max-height: 86vh; width: 100%; background: none; }
 /* fade the art into the band so the heading over its foot stays readable */
 .band-art::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to bottom, transparent 40%, var(--band) 88%); }
-.band-copy { position: relative; margin-top: -8vw; padding: 0 20px var(--sp-9); }
+.band-copy { position: relative; padding: var(--sp-9) 20px; }   /* no negative margin: the band clips, so it cut the heading in half */
 .band-copy h2 { font-size: 96px; line-height: 100px; }
 .band-copy p:last-child { margin: var(--sp-5) auto 0; max-width: 692px; font-size: 21px; line-height: 28px; letter-spacing: .011em; color: var(--band-sub); }
 .frows, .cells { max-width: calc(var(--wrap) + 40px); margin: 0 auto; padding: 0 20px; display: grid; gap: var(--sp-3); }
@@ -225,7 +224,7 @@ a:focus-visible, button:focus-visible { outline: 4px solid var(--ring); outline-
   .hero-demo { opacity: 1; padding: 0 20px; } .hero-demo .app:first-child { transform: translateY(34%); }   /* the Home card shows its number, not just its tabs */
   .hero-h1, h2 { font-size: 40px; line-height: 44px; letter-spacing: 0; }
   .band-copy h2 { font-size: 48px; line-height: 52px; letter-spacing: -.003em; }
-  .band-copy { margin-top: 0; padding-bottom: var(--sp-7); }
+  .band-copy { padding-block: var(--sp-7); }
   .band { padding-bottom: var(--sp-8); }
   .eyebrow { font-size: 21px; line-height: 24px; letter-spacing: .011em; }
   .lead, .body, .band-copy p:last-child { font-size: 19px; line-height: 24px; letter-spacing: .012em; }
@@ -244,9 +243,8 @@ a:focus-visible, button:focus-visible { outline: 4px solid var(--ring); outline-
   .btn, .nav-links a, .nav-get { transition: none; }
 }
 
-/* Real screens over the platform row: phone, Mac, phone */
+/* Real screens over the platform row. Their own class: .shot belongs to the art boxes above and is absolutely positioned,
+   which pulled these out of the page and laid them over the hero. */
 .shots { display: flex; justify-content: center; align-items: flex-end; gap: var(--sp-5); margin: var(--sp-8) auto var(--sp-7); }
-.shot img { display: block; width: 100%; height: auto; border: 1px solid var(--l-line); box-shadow: 0 24px 60px rgba(0,0,0,.1); }
-.shot.phone { width: 200px; } .shot.phone img { border-radius: 28px; }
-.shot.mac { width: 520px; } .shot.mac img { border-radius: 12px; }
-@media (max-width: 760px) { .shots { gap: var(--sp-3); } .shot.mac { display: none; } .shot.phone { width: 44%; } }
+.screen { display: block; width: 220px; height: auto; border: 1px solid var(--l-line); border-radius: 28px; box-shadow: 0 24px 60px rgba(0,0,0,.1); }
+@media (max-width: 760px) { .shots { gap: var(--sp-3); } .screen { width: calc(50% - var(--sp-3) / 2); } .screen:nth-child(2) { display: none; } }
