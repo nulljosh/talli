@@ -58,7 +58,6 @@ Skipped: receipts, categories, bank import. Entries are read-modify-write, so tw
 - [ ] UI still too complicated. Money is a weird font and too big; the view should be simple with no scrolling (notes/attachments/2026-11-18/22310-1.png).
 - [ ] Status tab is too complicated/noisy; shouldn't require scrolling (notes/attachments/2026-11-18/22310-3.png).
 - [ ] Messages: what's with them, can we interact with them? What's with the thumbnails (initials avatars)? (notes/attachments/2026-11-18/22310-2.png)
-- [ ] Settings: replace the Greek god avatar with a theme matching the project. Appearance goes at the bottom. Account name is redundant, show it once.
 
 ## Ingested 2026-11-23
 
