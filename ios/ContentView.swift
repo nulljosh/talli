@@ -260,9 +260,7 @@ private struct DashboardScreen: View {
 
                 incomeTiles
 
-                dateCard
-
-                incomeBreakdown
+                more
             }
             .padding(.horizontal, 20)
             .padding(.bottom, 24)
@@ -340,10 +338,47 @@ private struct DashboardScreen: View {
         }
     }
 
+    /// Home fits one screen: the number, one action, the tiles, then these rows. The calendar and the
+    /// breakdown are one page in, the same as the groups on Status.
+    private var more: some View {
+        VStack(spacing: 0) {
+            page("Paydays", "calendar") { dateCard }
+            if appState.income != nil {
+                Divider().padding(.leading, 52)
+                page("Details", "list.bullet") { incomeBreakdown }
+            }
+        }
+        .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(Color(.secondarySystemGroupedBackground)))
+    }
+
+    private func page(_ title: LocalizedStringKey, _ symbol: String, @ViewBuilder content: @escaping () -> some View) -> some View {
+        NavigationLink {
+            ScrollView { content().padding(20) }
+                .background(Color(.systemGroupedBackground))
+                .navigationTitle(title)
+                .navigationBarTitleDisplayMode(.inline)
+        } label: {
+            HStack(spacing: 12) {
+                Image(systemName: symbol)
+                    .foregroundStyle(Color.talliBlue)
+                    .frame(width: 24)
+                Text(title)
+                Spacer()
+                Image(systemName: "chevron.right")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(.tertiary)
+                    .accessibilityHidden(true)
+            }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 14)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+
     @ViewBuilder
     private var incomeBreakdown: some View {
         if appState.income != nil {
-            DisclosureGroup("Details") {
             VStack(alignment: .leading, spacing: 12) {
                 if let income = appState.income, let year = income.yearTotal, let left = income.yearRemaining, let n = income.paymentsLeft, year > 0 {
                     HStack {
@@ -400,8 +435,6 @@ private struct DashboardScreen: View {
                         .foregroundStyle(.secondary)
                         .padding(.top, 4)
                 }
-            }
-            .padding(.top, 12)
             }
             .font(.subheadline.weight(.medium))
             .tint(.primary)

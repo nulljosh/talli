@@ -65,24 +65,17 @@ private struct MessageRow: View {
     let isExpanded: Bool
     let onTap: () -> Void
 
-    private var initials: String {
-        let words = message.text.split(separator: " ")
-        if words.count >= 2 {
-            return String(words[0].prefix(1) + words[1].prefix(1)).uppercased()
-        }
-        return String(message.text.prefix(2)).uppercased()
-    }
-
     var body: some View {
         Button(action: onTap) {
             HStack(alignment: .top, spacing: 12) {
                 ZStack {
                     Circle()
-                        .fill(isRead ? Color(.tertiarySystemFill) : Color.talliBlue)
+                        .fill(message.actionRequired ? Color.red : isRead ? Color(.tertiarySystemFill) : Color.talliBlue)
                         .frame(width: 38, height: 38)
-                    Text(initials)
+                    Image(systemName: MessageSymbol.name(kind: message.kind, actionRequired: message.actionRequired))
                         .font(.system(.footnote, weight: .bold))
-                        .foregroundStyle(isRead ? Color.secondary : Color.white)
+                        .foregroundStyle(isRead && !message.actionRequired ? Color.secondary : Color.white)
+                        .accessibilityHidden(true)
                     if !isRead {
                         Circle()
                             .fill(Color.primary)
@@ -93,25 +86,21 @@ private struct MessageRow: View {
 
                 VStack(alignment: .leading, spacing: 3) {
                     HStack(alignment: .firstTextBaseline) {
-                        HStack(spacing: 4) {
-                            if message.actionRequired {
-                                Text("!")
-                                    .font(.system(.footnote, weight: .bold))
-                                    .foregroundStyle(.white)
-                                    .frame(width: 16, height: 16)
-                                    .background(Circle().fill(Color.red))
-                            }
-                            Text(message.text)
-                                .font(.system(.subheadline, weight: isRead ? .regular : .semibold))
-                                .foregroundStyle(Color.primary)
-                                .lineLimit(isExpanded ? nil : 2)
-                        }
-                        .frame(maxWidth: .infinity, alignment: .leading)
+                        Text(message.text)
+                            .font(.system(.subheadline, weight: isRead ? .regular : .semibold))
+                            .foregroundStyle(Color.primary)
+                            .lineLimit(isExpanded ? nil : 2)
+                            .multilineTextAlignment(.leading)
+                            .frame(maxWidth: .infinity, alignment: .leading)
                         if let ts = message.timestamp {
                             Text(formattedMessageDate(ts))
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
                         }
+                        Image(systemName: isExpanded ? "chevron.down" : "chevron.right")
+                            .font(.caption2.weight(.semibold))
+                            .foregroundStyle(.tertiary)
+                            .accessibilityHidden(true)
                     }
                 }
                 .padding(.top, 8)
@@ -121,6 +110,8 @@ private struct MessageRow: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .accessibilityLabel((message.actionRequired ? "Action required. " : "") + message.text)
+        .accessibilityHint("Opens the message and a reply draft")
         .background(isExpanded ? Color(.secondarySystemGroupedBackground) : Color.clear)
     }
 }

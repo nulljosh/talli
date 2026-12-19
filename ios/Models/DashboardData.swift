@@ -6,12 +6,15 @@ struct DashboardData: Codable, Sendable {
         let text: String
         let timestamp: String?
         let actionRequired: Bool
+        /// What it is about, from src/programs/reply.js. Nil from an older server or cache.
+        var kind: String?
 
-        init(id: String = UUID().uuidString, text: String, timestamp: String? = nil, actionRequired: Bool = false) {
+        init(id: String = UUID().uuidString, text: String, timestamp: String? = nil, actionRequired: Bool = false, kind: String? = nil) {
             self.id = id
             self.text = text
             self.timestamp = timestamp
             self.actionRequired = actionRequired
+            self.kind = kind
         }
     }
 
@@ -126,7 +129,8 @@ struct DashboardData: Codable, Sendable {
                     id: message.id ?? Self.stableId(text + (timestamp ?? "")),
                     text: text,
                     timestamp: timestamp,
-                    actionRequired: message.actionRequired ?? false
+                    actionRequired: message.actionRequired ?? false,
+                    kind: message.kind
                 )
             }.filter { !$0.text.isEmpty }
         } else {
@@ -155,4 +159,5 @@ private struct MessageObject: Codable {
     let body: String?
     let date: String?
     let actionRequired: Bool?
+    let kind: String?
 }

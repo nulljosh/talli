@@ -25,7 +25,7 @@ const { deriveLife, cleanLife } = require('./programs/lifechange');
 const { deriveWhatIf } = require('./programs/whatif');
 const { deriveHousehold, cleanHousehold, withRentHistory } = require('./programs/household');
 const { listRequests } = require('./programs/requests');
-const { draftReply } = require('./programs/reply');
+const { draftReply, messageKind } = require('./programs/reply');
 const { deriveReconsideration } = require('./programs/reconsideration');
 const { deriveMissedPayment } = require('./programs/missed');
 const { deriveSupplements, cleanSupplements } = require('./programs/supplements');
@@ -2694,7 +2694,7 @@ function extractMobileData(scraperResult, income = null, earnings = null, assets
     ...((sections.Messages && sections.Messages.allText) || []),
     ...((sections.Notifications && sections.Notifications.allText) || []),
   ];
-  const messages = parseMessages(messagesAllText);
+  const messages = parseMessages(messagesAllText).map((m) => ({ ...m, kind: messageKind(m.text) }));
 
   return {
     payment_amount: derivedAmount || paymentAmount,
