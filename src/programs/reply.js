@@ -36,6 +36,13 @@ const KINDS = [
     extra: [`If the time does not work, say so right away and give two other times, or call ${PHONE}.`],
   },
   {
+    kind: 'received', label: 'They have it',
+    match: /\b(has been|have been|was|were) (successfully )?received\b/i,
+    asks: 'The ministry says it has what you sent. If the message asks for nothing else, you are done.',
+    reply: `Hello,\n\nThank you for confirming that you received [what you sent]. Please tell me if you need anything else.\n\nThank you,\n[your name]\n[your phone]`,
+    extra: ['Keep this message. It is your proof that you sent it on time.'],
+  },
+  {
     kind: 'report', label: 'Your monthly report',
     match: /\b(monthly report|income report|report|declare|declaration)\b/i,
     asks: 'The ministry is reminding you about your monthly report. Reports are due on the 1st to the 5th, and a late one can hold your cheque.',
@@ -49,6 +56,13 @@ const KINDS = [
     reply: `Hello,\n\nIn reply to your message, my details are:\n[the address, bank account or phone number they asked for]\n\nPlease update my file and confirm in writing when it is done.\n\nThank you,\n[your name]\n[your phone]`,
     extra: ['Do not put your full bank account number in a message you can avoid. Call and say it instead.'],
   },
+  {
+    kind: 'payment', label: 'A payment',
+    match: /\b(payment|cheque|assistance|benefit)s? (has been|have been|was|were|is|are) (issued|sent|deposited|paid|released|mailed)\b/i,
+    asks: 'Money was sent to you. Nothing to do, unless it has not arrived.',
+    reply: `Hello,\n\nYour message says my payment was issued. It has not arrived as of [date]. Please tell me the date and amount you sent, and how it was paid.\n\nThank you,\n[your name]\n[your phone]`,
+    extra: ['Direct deposit usually shows up the same day. A mailed cheque can take a few days.', 'When it lands, tap the paid button on Home.'],
+  },
 ];
 
 const GENERAL = {
@@ -58,10 +72,15 @@ const GENERAL = {
   extra: ['If it has a deadline, call the ministry to be sure.'],
 };
 
+const kindOf = (body) => KINDS.find((k) => k.match.test(body)) || GENERAL;
+
+// Which kind a message is, for the picture beside it in every client.
+const messageKind = (text) => kindOf(String(text ?? '').slice(0, 5000)).kind;
+
 function draftReply(text) {
   const body = String(text ?? '').slice(0, 5000);
   if (!body.trim()) return null;
-  const hit = KINDS.find((k) => k.match.test(body)) || GENERAL;
+  const hit = kindOf(body);
   return {
     kind: hit.kind, label: hit.label, asks: hit.asks, reply: hit.reply,
     extra: hit.extra, phone: PHONE, link: LINK,
@@ -69,4 +88,4 @@ function draftReply(text) {
   };
 }
 
-module.exports = { draftReply, KINDS };
+module.exports = { draftReply, messageKind, KINDS };

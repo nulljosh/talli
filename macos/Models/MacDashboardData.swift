@@ -5,11 +5,16 @@ struct MacDashboardData: Codable, Sendable {
         let id: String
         let text: String
         let timestamp: String?
+        /// Both come from the server's parser; nil from an older server or cache.
+        var actionRequired: Bool?
+        var kind: String?
 
-        init(id: String = UUID().uuidString, text: String, timestamp: String? = nil) {
+        init(id: String = UUID().uuidString, text: String, timestamp: String? = nil, actionRequired: Bool? = nil, kind: String? = nil) {
             self.id = id
             self.text = text
             self.timestamp = timestamp
+            self.actionRequired = actionRequired
+            self.kind = kind
         }
     }
 
@@ -124,7 +129,9 @@ struct MacDashboardData: Codable, Sendable {
                 return StatusMessage(
                     id: msg.id ?? UUID().uuidString,
                     text: text,
-                    timestamp: msg.timestamp ?? msg.date
+                    timestamp: msg.timestamp ?? msg.date,
+                    actionRequired: msg.actionRequired,
+                    kind: msg.kind
                 )
             }.filter { !$0.text.isEmpty }
         } else {
@@ -140,6 +147,8 @@ private struct MacMessageObject: Codable {
     let subject: String?
     let body: String?
     let date: String?
+    let actionRequired: Bool?
+    let kind: String?
 }
 
 struct MacLoginResponse: Codable {

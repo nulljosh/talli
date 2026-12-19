@@ -16,6 +16,24 @@ struct MessageReply: Codable, Sendable {
 
 struct MessageReplyRequest: Codable, Sendable { let text: String }
 
+/// The picture beside a message: what it is about, not the first letters of its first two words.
+enum MessageSymbol {
+    static func name(kind: String?, actionRequired: Bool) -> String {
+        if actionRequired { return "exclamationmark" }
+        switch kind {
+        case "decision": return "building.columns"
+        case "overpayment": return "arrow.uturn.backward"
+        case "documents": return "doc.text"
+        case "appointment": return "phone"
+        case "report": return "calendar"
+        case "details": return "person"
+        case "received": return "checkmark"
+        case "payment": return "dollarsign"
+        default: return "envelope"
+        }
+    }
+}
+
 @MainActor
 struct ReplyDraftView: View {
     let text: String
