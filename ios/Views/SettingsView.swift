@@ -20,11 +20,6 @@ struct SettingsView: View {
 
     var body: some View {
         List {
-            Section("Appearance") {
-                AppearancePicker(rawTheme: $rawTheme)
-                    .listRowInsets(EdgeInsets(top: 12, leading: 16, bottom: 12, trailing: 16))
-            }
-
             Section {
                 HStack(spacing: 14) {
                     avatarButton
@@ -37,16 +32,6 @@ struct SettingsView: View {
                     }
                 }
                 .padding(.vertical, 4)
-            }
-
-            Section {
-                HStack {
-                    Text("Account")
-                        .foregroundStyle(.secondary)
-                    Spacer()
-                    Text(appState.username ?? "-")
-                        .foregroundStyle(.primary)
-                }
             }
 
             PersonalInfoSection()
@@ -72,6 +57,11 @@ struct SettingsView: View {
                 } footer: {
                     Text("Off: Talli signs you back in on its own. On: it asks first.")
                 }
+            }
+
+            Section("Appearance") {
+                AppearancePicker(rawTheme: $rawTheme)
+                    .listRowInsets(EdgeInsets(top: 12, leading: 16, bottom: 12, trailing: 16))
             }
 
             Section {
