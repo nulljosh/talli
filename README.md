@@ -4,9 +4,13 @@
 ![license](https://img.shields.io/badge/license-Apache%202.0-green)
 
 <p align="center">
-  <img src="docs/screenshots/ios-home.png" width="220">
-  <img src="docs/screenshots/mac-home.png" width="520">
+  <img src="docs/screenshots/web-home.png" width="220" alt="Home on a phone: the next payment, the days left and the pay calendar">
+  <img src="docs/screenshots/web-status.png" width="220" alt="Status on a phone: what is approved, three amounts and five rows">
 </p>
+<p align="center">
+  <img src="docs/screenshots/web-desktop.png" width="520" alt="Home in a desktop browser">
+</p>
+<p align="center">The web app on a made-up demo account.</p>
 
 When does the money come? How much?
 
@@ -17,7 +21,7 @@ Free. Always.
 ## Four tabs
 
 - **Home**: the next payment in SF Pro Rounded, the days left, Mark as paid and the next paydays. Totals sit under Details.
-- **Status**: PWD, RDSP and CDB, and the tools: log money, budget, benefit finder, RDSP, what if, household and more.
+- **Status**: one screen, no scrolling. What is approved, your monthly amounts, then Money tools and Help and papers one tap away.
 - **Messages**: your Self-Serve messages, newest first, read state shared across devices.
 - **Settings**: account, avatar, language, theme.
 
