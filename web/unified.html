@@ -1769,7 +1769,7 @@ function RdspTracker({dark}) {
   );
 }
 
-function BenniesSection({dark, yearIncome}) {
+function BenniesSection({dark, yearIncome, applications, appsSummary, appsOpen}) {
   const t = tk(dark);
   const [dtc, setDtc] = useState(null);
   const [pwd, setPwd] = useState(null);
@@ -1805,8 +1805,7 @@ function BenniesSection({dark, yearIncome}) {
   const pwdMonthly = yearIncome?.pwdMonthly ?? pwd?.monthlyAmount ?? 1450;
   const cdbMonthly = yearIncome?.cdbMonthly ?? cdb?.monthlyAmount ?? 200;
   const totalMonthly = pwdMonthly + cdbMonthly;
-  const backpay = 2800;
-  const totalDebt = debt?.totalDebt || 6000;
+  const totalDebt = debt?.totalDebt || 0;
   const paidToDate = debt?.paidToDate || 0;
   const debtPct = totalDebt ? Math.max(0, Math.min(100, (paidToDate/totalDebt)*100)) : 0;
   const badge = (status) => {
@@ -1821,18 +1820,10 @@ function BenniesSection({dark, yearIncome}) {
     </div>
   );
 
+  // Status fits one screen: the numbers, then one row per group. Everything else is a tap away.
   return (
     <div style={{animation:'fadeIn 0.2s ease both'}}>
-      <div style={{height:1,background:t.border,marginBottom:24}}/>
-
-      <div style={{marginBottom:20}}>
-        <div style={{fontSize:10,fontWeight:600,letterSpacing:'0.12em',textTransform:'uppercase',color:t.muted,marginBottom:16}}>Disability Tax Credit</div>
-        <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',padding:'12px 16px',background:t.bg2,borderRadius:10,border:`1px solid ${t.border}`}}>
-          <span style={{fontSize:13,color:t.text,fontWeight:500}}>DTC</span>{badge(dtc?.status)}
-        </div>
-      </div>
-
-      <div style={{display:'grid',gridTemplateColumns:'1fr 1fr 1fr',gap:1,marginBottom:28,border:`1px solid ${t.border}`,borderRadius:10,overflow:'hidden'}}>
+      <div style={{display:'grid',gridTemplateColumns:'1fr 1fr 1fr',gap:1,marginBottom:20,border:`1px solid ${t.border}`,borderRadius:10,overflow:'hidden'}}>
         {[['PWD monthly',(n=>'$'+n.toLocaleString('en-CA',{minimumFractionDigits:Number.isInteger(n)?0:2,maximumFractionDigits:2}))(pwdMonthly)],['CDB monthly',(n=>'$'+n.toLocaleString('en-CA',{minimumFractionDigits:Number.isInteger(n)?0:2,maximumFractionDigits:2}))(cdbMonthly)],['Total monthly',(n=>'$'+n.toLocaleString('en-CA',{minimumFractionDigits:Number.isInteger(n)?0:2,maximumFractionDigits:2}))(totalMonthly)]].map(([label,val],i)=>(
           <div key={i} style={{padding:'14px 12px',background:t.bg2}}>
             <div style={{fontSize:9,fontWeight:600,letterSpacing:'0.08em',textTransform:'uppercase',color:t.muted,marginBottom:6}}>{label}</div>
@@ -1841,46 +1832,7 @@ function BenniesSection({dark, yearIncome}) {
         ))}
       </div>
 
-      <Fold dark={dark} title="Daily income and debt" summary={`$${(totalMonthly/30).toFixed(0)} a day, $${(totalDebt-paidToDate).toLocaleString()} of debt left`}>
-      <div style={{padding:'14px 16px',background:t.bg2,borderRadius:10,border:`1px solid ${t.border}`,marginBottom:28}}>
-        <div style={{fontSize:10,fontWeight:600,letterSpacing:'0.12em',textTransform:'uppercase',color:t.muted,marginBottom:8}}>Daily disability income</div>
-        <div style={{fontSize:20,fontWeight:700,letterSpacing:'-0.5px',color:t.text}}>${(totalMonthly/30).toFixed(2)}<span style={{fontSize:12,fontWeight:500,color:t.mutedMid}}>/day</span></div>
-        <div style={{fontSize:12,color:t.mutedMid,marginTop:4}}>${totalMonthly.toLocaleString()}/month ({pwdMonthly.toLocaleString()} PWD + {cdbMonthly.toLocaleString()} CDB)</div>
-        {(()=>{
-          // ponytail: BC minimum wage, indexed every June 1. Update the constant, nothing else.
-          const MIN_WAGE = 17.85;
-          const FT_HOURS = 40*52/12;
-          const rows = [
-            ['every hour', totalMonthly/30/24],
-            ['waking hour (16h/day)', totalMonthly/30/16],
-            ['hour at a 40h week', totalMonthly/FT_HOURS],
-          ];
-          const pct = Math.round(totalMonthly/FT_HOURS/MIN_WAGE*100);
-          return <div style={{marginTop:10,display:'grid',gap:4}}>
-            {rows.map(([l,v])=><div key={l} style={{display:'flex',justifyContent:'space-between',fontSize:12,color:t.mutedMid}}><span>per {l}</span><span style={{color:t.text,fontWeight:600}}>${v.toFixed(2)}</span></div>)}
-            <div style={{fontSize:12,color:t.mutedMid,marginTop:4}}>{pct}% of BC minimum wage (${MIN_WAGE}/hour) on a full-time schedule</div>
-          </div>;
-        })()}
-      </div>
-
-      <div style={{fontSize:10,fontWeight:700,letterSpacing:'0.14em',textTransform:'uppercase',color:t.muted,marginBottom:14}}>Debt payoff — ${totalDebt.toLocaleString()}</div>
-      <div style={{padding:'16px 18px',background:t.bg2,borderRadius:12,border:`1px solid ${t.border}`,marginBottom:28}}>
-        <div style={{display:'flex',justifyContent:'space-between',marginBottom:8}}>
-          <span style={{fontSize:13,fontWeight:600,color:t.text}}>${paidToDate.toLocaleString()} paid</span>
-          <span style={{fontSize:12,color:t.muted}}>${(totalDebt-paidToDate).toLocaleString()} left</span>
-        </div>
-        <div style={{height:6,background:t.border,borderRadius:3}}>
-          <div style={{height:'100%',width:`${debtPct}%`,background:t.accent,borderRadius:3,transition:'width 0.6s ease'}}/>
-        </div>
-        <div style={{marginTop:12,fontSize:12,color:t.mutedMid,lineHeight:1.5}}>
-          Full ${backpay.toLocaleString()} August backpay to debt, plus ${(totalMonthly/2).toLocaleString()}/month (half of income) after. Debt-free by November.
-        </div>
-        <button onClick={()=>saveDebt({paidToDate: backpay})} style={{marginTop:12,padding:'7px 14px',borderRadius:100,background:t.accent,color:'#fff',border:'none',fontSize:12,fontWeight:600,fontFamily:'inherit',cursor:'pointer'}}>
-          Apply August backpay (${backpay.toLocaleString()})
-        </button>
-      </div>
-      </Fold>
-      <Fold dark={dark} title="Money tools" summary="Log money, budget, finder, RDSP, what if, household">
+      <Fold dark={dark} title="Money tools" summary="Log money, budget, benefit finder, RDSP">
         <FoldTool dark={dark} title="Log money in or out" url="/api/money-log" summarize={d=>{const n=(d.earnings||[]).length+(d.expenses||[]).length;return n?n+(n===1?' entry':' entries')+' logged':'Work earnings, expenses and accounts';}}>
           <MoneyLogTool dark={dark}/>
         </FoldTool>
@@ -1899,8 +1851,43 @@ function BenniesSection({dark, yearIncome}) {
         <FoldTool dark={dark} title="My household and rent" url="/api/household" summarize={d=>d.derived?(d.derived.mismatch?'Your cheque is off from the table':(d.derived.rent==null?'Add your rent':'Rent '+'$'+Math.round(d.derived.rent).toLocaleString()+' a month')):'Couple, family or single: see your table amounts'}>
           <HouseholdTool dark={dark}/>
         </FoldTool>
+        <Fold dark={dark} title="Daily income and debt" summary={`$${(totalMonthly/30).toFixed(0)} a day`+(totalDebt?`, $${(totalDebt-paidToDate).toLocaleString()} of debt left`:'')}>
+        <div style={{padding:'14px 16px',background:t.bg2,borderRadius:10,border:`1px solid ${t.border}`,marginBottom:28}}>
+          <div style={{fontSize:10,fontWeight:600,letterSpacing:'0.12em',textTransform:'uppercase',color:t.muted,marginBottom:8}}>Daily disability income</div>
+          <div style={{fontSize:20,fontWeight:700,letterSpacing:'-0.5px',color:t.text}}>${(totalMonthly/30).toFixed(2)}<span style={{fontSize:12,fontWeight:500,color:t.mutedMid}}>/day</span></div>
+          <div style={{fontSize:12,color:t.mutedMid,marginTop:4}}>${totalMonthly.toLocaleString()}/month ({pwdMonthly.toLocaleString()} PWD + {cdbMonthly.toLocaleString()} CDB)</div>
+          {(()=>{
+            // ponytail: BC minimum wage, indexed every June 1. Update the constant, nothing else.
+            const MIN_WAGE = 17.85;
+            const FT_HOURS = 40*52/12;
+            const rows = [
+              ['every hour', totalMonthly/30/24],
+              ['waking hour (16h/day)', totalMonthly/30/16],
+              ['hour at a 40h week', totalMonthly/FT_HOURS],
+            ];
+            const pct = Math.round(totalMonthly/FT_HOURS/MIN_WAGE*100);
+            return <div style={{marginTop:10,display:'grid',gap:4}}>
+              {rows.map(([l,v])=><div key={l} style={{display:'flex',justifyContent:'space-between',fontSize:12,color:t.mutedMid}}><span>per {l}</span><span style={{color:t.text,fontWeight:600}}>${v.toFixed(2)}</span></div>)}
+              <div style={{fontSize:12,color:t.mutedMid,marginTop:4}}>{pct}% of BC minimum wage (${MIN_WAGE}/hour) on a full-time schedule</div>
+            </div>;
+          })()}
+        </div>
+
+        {totalDebt>0&&<>
+        <div style={{fontSize:10,fontWeight:700,letterSpacing:'0.14em',textTransform:'uppercase',color:t.muted,marginBottom:14}}>Debt payoff, ${totalDebt.toLocaleString()}</div>
+        <div style={{padding:'16px 18px',background:t.bg2,borderRadius:12,border:`1px solid ${t.border}`,marginBottom:28}}>
+          <div style={{display:'flex',justifyContent:'space-between',marginBottom:8}}>
+            <span style={{fontSize:13,fontWeight:600,color:t.text}}>${paidToDate.toLocaleString()} paid</span>
+            <span style={{fontSize:12,color:t.muted}}>${(totalDebt-paidToDate).toLocaleString()} left</span>
+          </div>
+          <div style={{height:6,background:t.border,borderRadius:3}}>
+            <div style={{height:'100%',width:`${debtPct}%`,background:t.accent,borderRadius:3,transition:'width 0.6s ease'}}/>
+          </div>
+        </div>
+        </>}
+        </Fold>
       </Fold>
-      <Fold dark={dark} title="Help and papers" summary="Reconsideration, requests, vault, helper, big changes">
+      <Fold dark={dark} title="Help and papers" summary="Appeals, requests, vault, trusted helper">
         <FoldTool dark={dark} title="Turning 65 or moving out of BC" url="/api/life" summarize={d=>d.turning65?d.turning65.headline:'Know what changes and when'}>
           <LifeTool dark={dark}/>
         </FoldTool>
@@ -1916,6 +1903,15 @@ function BenniesSection({dark, yearIncome}) {
         <FoldTool dark={dark} title="Trusted helper" url="/api/helpers" summarize={d=>d.helpers.length?'Shared with '+d.helpers.length+(d.helpers.length===1?' person':' people'):'Let a caseworker or family see your payments'}>
           <HelpersTool dark={dark}/>
         </FoldTool>
+      </Fold>
+      <Fold dark={dark} title="My applications" summary={appsSummary} defaultOpen={appsOpen}>
+        {applications}
+        <div style={{marginBottom:20}}>
+          <div style={{fontSize:10,fontWeight:600,letterSpacing:'0.12em',textTransform:'uppercase',color:t.muted,marginBottom:16}}>Disability Tax Credit</div>
+          <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',padding:'12px 16px',background:t.bg2,borderRadius:10,border:`1px solid ${t.border}`}}>
+            <span style={{fontSize:13,color:t.text,fontWeight:500}}>DTC</span>{badge(dtc?.status)}
+          </div>
+        </div>
       </Fold>
     </div>
   );
@@ -1943,9 +1939,10 @@ function StatusTab({dark, yearIncome, pwdApproved, pwdMedicalDone, pwdStatus, pw
   const reportWindowDate=`${MONTHS[now.getMonth()]} 1–5`;
   const upcoming=[
     ...(pwdApproved?[]:[{label:'Income report window',date:reportWindowDate,warn:!reportFiled,action:!reportFiled,done:reportFiled}]),
-    {label:'PharmaCare renewal',date:'Jun 1'},
     {label:'T4 slip available',date:'Feb 2027'},
+    {label:'PharmaCare renewal',date:'Jun 1'},
   ];
+  const reportDue = !pwdApproved && !reportFiled;
   const filedList = reportMonths ? Object.entries(reportMonths).sort((a,b)=>b[0].localeCompare(a[0])).slice(0,6) : [];
   return (
     <div style={{flex:1,overflowY:'auto',padding:'24px 20px 112px',animation:'fadeIn 0.2s ease both'}}>
@@ -1958,7 +1955,7 @@ function StatusTab({dark, yearIncome, pwdApproved, pwdMedicalDone, pwdStatus, pw
           }
         </div>
         <div style={{flex:1,minWidth:0}}>
-          <div style={{fontSize:13,fontWeight:700,color:t.text,letterSpacing:'-0.2px'}}>{isDenied?'PWD Application Denied':'Active — Receiving benefits'}</div>
+          <div style={{fontSize:13,fontWeight:700,color:t.text,letterSpacing:'-0.2px'}}>{isDenied?'PWD Application Denied':'Active, receiving benefits'}</div>
           <div style={{fontSize:12,color:t.mutedMid,marginTop:2}}>{isDenied?`Extension granted May 25 · Due Jun 18, 2026`:(pwdApproved?`PWD approved${cdbStatus==='approved'||cdbStatus==='funded'?' · CDB approved':''}`:`PWD application in progress · Step ${pwdMedicalDone?'3':'2'} of 4`)}</div>
         </div>
         <div style={{fontSize:11,fontWeight:600,color:isDenied?t.error:t.accent,background:isDenied?`${t.error}18`:`${t.accent}18`,padding:'3px 9px',borderRadius:100,flexShrink:0}}>{isDenied?'Denied':isResubmitted?'Resubmitted':pwdApproved?'Approved':pwdMedicalDone?'With ministry':'In review'}</div>
@@ -1981,7 +1978,9 @@ function StatusTab({dark, yearIncome, pwdApproved, pwdMedicalDone, pwdStatus, pw
         <button onClick={onPwdResubmit} style={{marginTop:12,background:t.accent,color:'#fff',border:'none',borderRadius:100,padding:'8px 18px',fontSize:12,fontWeight:700,fontFamily:'inherit',cursor:'pointer',letterSpacing:'-0.01em'}}>Resubmit PWD Application</button>
       </div>}
 
-      <Fold dark={dark} title="My applications" summary={'PWD '+(isDenied?'denied':pwdApproved?'approved':pwdMedicalDone?'with the ministry':'in review')+', RDSP, Canada Disability Benefit'} defaultOpen={isDenied}>
+      <BenniesSection dark={dark} yearIncome={yearIncome} appsOpen={isDenied}
+        appsSummary={'PWD '+(isDenied?'denied':pwdApproved?'approved':pwdMedicalDone?'with the ministry':'in review')+', RDSP, DTC, CDB'}
+        applications={<>
       <Fold dark={dark} title="PWD application" summary={isDenied?'Denied':pwdApproved?'Approved':pwdMedicalDone?'With the ministry':'Medical review in progress'} defaultOpen={isDenied}>
       <div style={{marginBottom:28}}>
         <div style={{fontSize:10,fontWeight:600,letterSpacing:'0.12em',textTransform:'uppercase',color:t.muted,marginBottom:16}}>PWD Application</div>
@@ -2044,7 +2043,7 @@ function StatusTab({dark, yearIncome, pwdApproved, pwdMedicalDone, pwdStatus, pw
           <div style={{background:t.accentBg,border:`1px solid ${t.accent}30`,borderRadius:12,padding:'12px 14px',marginBottom:16,display:'flex',alignItems:'center',gap:10}}>
             <div style={{flex:1}}>
               <div style={{fontSize:13,fontWeight:700,color:t.text,letterSpacing:'-0.2px'}}>Monthly benefit</div>
-              <div style={{fontSize:12,color:t.mutedMid,marginTop:1}}>$2,000/month if approved</div>
+              <div style={{fontSize:12,color:t.mutedMid,marginTop:1}}>Up to $200 a month</div>
               {cdbRetroactiveEligible&&<div style={{fontSize:11,color:t.accent,marginTop:3}}>Retroactive to 2 years back</div>}
             </div>
           </div>
@@ -2073,37 +2072,9 @@ function StatusTab({dark, yearIncome, pwdApproved, pwdMedicalDone, pwdStatus, pw
         </div>
       </div>
       </Fold>
-      </Fold>
+        </>}/>
 
-      <BenniesSection dark={dark} yearIncome={yearIncome}/>
-
-      {cgeb&&cgeb.status!=='pending'&&(<>
-        <div style={{height:1,background:t.border,marginBottom:24}}/>
-        <div style={{marginBottom:28}}>
-          <div style={{fontSize:10,fontWeight:600,letterSpacing:'0.12em',textTransform:'uppercase',color:t.muted,marginBottom:16}}>Groceries and Essentials Benefit</div>
-          <div style={{background:t.accentBg,border:`1px solid ${t.accent}30`,borderRadius:12,padding:'12px 14px',marginBottom:16}}>
-            <div style={{fontSize:13,fontWeight:700,color:t.text,letterSpacing:'-0.2px'}}>Annual entitlement{cgeb.annualEntitlement!=null?` $${Number(cgeb.annualEntitlement).toFixed(2)}`:''}</div>
-            <div style={{fontSize:12,color:t.mutedMid,marginTop:1}}>{[cgeb.quarterlyAmount!=null?`$${Number(cgeb.quarterlyAmount).toFixed(2)} quarterly`:null,cgeb.paymentPeriod,cgeb.baseYear?`base year ${cgeb.baseYear}`:null].filter(Boolean).join(' · ')}</div>
-          </div>
-          {Array.isArray(cgeb.paymentSchedule)&&cgeb.paymentSchedule.length>0&&(
-            <div style={{borderLeft:`1.5px solid ${t.border}`,marginLeft:5,paddingLeft:18}}>
-              {cgeb.paymentSchedule.map((p,i)=>{
-                const past=new Date(p.date+'T12:00:00')<=new Date();
-                return (
-                  <div key={i} style={{position:'relative',paddingBottom:i<cgeb.paymentSchedule.length-1?22:0}}>
-                    <div style={{position:'absolute',left:-24,top:4,width:10,height:10,borderRadius:'50%',background:past?t.text:t.bg3,border:`2px solid ${t.bg}`}}/>
-                    <div style={{fontSize:14,fontWeight:400,color:past?t.mutedMid:t.text,letterSpacing:'-0.2px',textDecoration:past?'line-through':'none',textDecorationColor:t.border2}}>${Number(p.amount).toFixed(2)}{past?' — deposited':''}</div>
-                    <div style={{fontSize:12,marginTop:2,color:t.muted}}>{new Date(p.date+'T12:00:00').toLocaleDateString('en-CA',{month:'short',day:'numeric',year:'numeric'})}</div>
-                  </div>
-                );
-              })}
-            </div>
-          )}
-        </div>
-      </>)}
-
-      <div style={{height:1,background:t.border,marginBottom:24}}/>
-
+      <Fold dark={dark} title="Dates and reports" summary={reportDue?'Income report due '+reportWindowDate:upcoming[0].label+', '+upcoming[0].date} defaultOpen={reportDue}>
       <div>
         <div style={{fontSize:10,fontWeight:600,letterSpacing:'0.12em',textTransform:'uppercase',color:t.muted,marginBottom:14}}>Upcoming</div>
         {upcoming.map((item,i)=>(
@@ -2129,8 +2100,34 @@ function StatusTab({dark, yearIncome, pwdApproved, pwdMedicalDone, pwdStatus, pw
           ))}
         </div>
       </>}
+      <div style={{marginTop:24}}>
+      {cgeb&&cgeb.status!=='pending'&&(<>
+        <div style={{marginBottom:28}}>
+          <div style={{fontSize:10,fontWeight:600,letterSpacing:'0.12em',textTransform:'uppercase',color:t.muted,marginBottom:16}}>Groceries and Essentials Benefit</div>
+          <div style={{background:t.accentBg,border:`1px solid ${t.accent}30`,borderRadius:12,padding:'12px 14px',marginBottom:16}}>
+            <div style={{fontSize:13,fontWeight:700,color:t.text,letterSpacing:'-0.2px'}}>Annual entitlement{cgeb.annualEntitlement!=null?` $${Number(cgeb.annualEntitlement).toFixed(2)}`:''}</div>
+            <div style={{fontSize:12,color:t.mutedMid,marginTop:1}}>{[cgeb.quarterlyAmount!=null?`$${Number(cgeb.quarterlyAmount).toFixed(2)} quarterly`:null,cgeb.paymentPeriod,cgeb.baseYear?`base year ${cgeb.baseYear}`:null].filter(Boolean).join(' · ')}</div>
+          </div>
+          {Array.isArray(cgeb.paymentSchedule)&&cgeb.paymentSchedule.length>0&&(
+            <div style={{borderLeft:`1.5px solid ${t.border}`,marginLeft:5,paddingLeft:18}}>
+              {cgeb.paymentSchedule.map((p,i)=>{
+                const past=new Date(p.date+'T12:00:00')<=new Date();
+                return (
+                  <div key={i} style={{position:'relative',paddingBottom:i<cgeb.paymentSchedule.length-1?22:0}}>
+                    <div style={{position:'absolute',left:-24,top:4,width:10,height:10,borderRadius:'50%',background:past?t.text:t.bg3,border:`2px solid ${t.bg}`}}/>
+                    <div style={{fontSize:14,fontWeight:400,color:past?t.mutedMid:t.text,letterSpacing:'-0.2px',textDecoration:past?'line-through':'none',textDecorationColor:t.border2}}>${Number(p.amount).toFixed(2)}{past?' — deposited':''}</div>
+                    <div style={{fontSize:12,marginTop:2,color:t.muted}}>{new Date(p.date+'T12:00:00').toLocaleDateString('en-CA',{month:'short',day:'numeric',year:'numeric'})}</div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      </>)}
+      </div>
+      </Fold>
 
-      <div style={{height:1,background:t.border,margin:'24px 0'}}/>
+      <Fold dark={dark} title="Account and PIN" summary={pinSet?'PIN saved':'No PIN yet'}>
       <div>
         <div style={{fontSize:10,fontWeight:600,letterSpacing:'0.12em',textTransform:'uppercase',color:t.muted,marginBottom:14}}>Account</div>
         <div style={{display:'flex',flexDirection:'column',gap:8}}>
@@ -2155,6 +2152,7 @@ function StatusTab({dark, yearIncome, pwdApproved, pwdMedicalDone, pwdStatus, pw
           </div>
         </div>
       </div>
+      </Fold>
     </div>
   );
 }
