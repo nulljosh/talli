@@ -45,10 +45,13 @@ struct SettingsView: View {
                     .onChange(of: paydayNotificationsEnabled) { _, on in
                         if !on { cancelReminder(PaydayNotificationScheduler.paydayId) }
                     }
-                Toggle("Reporting Window Reminder", isOn: $reportingWindowNotificationsEnabled)
-                    .onChange(of: reportingWindowNotificationsEnabled) { _, on in
-                        if !on { cancelReminder(PaydayNotificationScheduler.reportingWindowId); cancelReminder(PaydayNotificationScheduler.reportNudgeId) }
-                    }
+                // People on PWD have no report, so there is nothing to remind them of.
+                if appState.assistance != .pwd {
+                    Toggle("Reporting Window Reminder", isOn: $reportingWindowNotificationsEnabled)
+                        .onChange(of: reportingWindowNotificationsEnabled) { _, on in
+                            if !on { cancelReminder(PaydayNotificationScheduler.reportingWindowId); cancelReminder(PaydayNotificationScheduler.reportNudgeId) }
+                        }
+                }
                 Toggle("Earnings Limit Warning", isOn: $earningsNotificationsEnabled)
                     .onChange(of: earningsNotificationsEnabled) { _, on in
                         if !on { cancelReminder(PaydayNotificationScheduler.earningsId) }

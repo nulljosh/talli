@@ -26,8 +26,11 @@ struct MacSettingsView: View {
 
                 section("Notifications") {
                     toggle("Payday Reminder", $paydayEnabled, [PaydayNotificationScheduler.paydayId])
-                    line
-                    toggle("Reporting Window Reminder", $reportingWindowEnabled, [PaydayNotificationScheduler.reportingWindowId, PaydayNotificationScheduler.reportNudgeId])
+                    // People on PWD have no report, so there is nothing to remind them of.
+                    if appState.assistance != .pwd {
+                        line
+                        toggle("Reporting Window Reminder", $reportingWindowEnabled, [PaydayNotificationScheduler.reportingWindowId, PaydayNotificationScheduler.reportNudgeId])
+                    }
                     line
                     toggle("Earnings Limit Warning", $earningsEnabled, [PaydayNotificationScheduler.earningsId])
                 }

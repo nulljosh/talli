@@ -38,7 +38,7 @@ const png = [
   ['ios/Assets.xcassets/AppIcon.appiconset/AppIcon.png', dawn, 1024],
   ['ios/Assets.xcassets/AppIcon.appiconset/AppIcon-dark.png', night, 1024],
   ['ios/Assets.xcassets/AppIcon.appiconset/AppIcon-tinted.png', mono(), 1024],
-  ['ios/Assets.xcassets/LaunchIcon.imageset/LaunchIcon.png', rounded, 360, true],
+  ['ios/Scene.xcassets/LaunchIcon.imageset/LaunchIcon.png', rounded, 360, true],
   ['ios/Scene.xcassets/HomeHills.imageset/HomeHills.png', home(V.dawn), [1600, 560], true],
   ['ios/Scene.xcassets/HomeHills.imageset/HomeHills-dark.png', home(V.night), [1600, 560], true],
   ['watchos/Assets.xcassets/AppIcon.appiconset/AppIcon.png', dawn, 1024],

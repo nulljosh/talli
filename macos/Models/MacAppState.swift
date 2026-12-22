@@ -126,7 +126,7 @@ final class MacAppState: ObservableObject {
             username = "your.username"
             dashboard = MacDemo.dashboard
             lastSyncDate = Date()
-            reportMonths = [currentMonthKey: "filed"]
+            reportMonths = UserDefaults.standard.bool(forKey: "demoReport") ? [:] : [currentMonthKey: "filed"]
             selectedSection = AppSection.allCases[min(MacDemo.tab, AppSection.allCases.count - 1)]
             return
         }

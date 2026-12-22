@@ -12,7 +12,9 @@ Talli is free and stays free. The job is accuracy: what lands, when, and what yo
 - [x] A calendar anyone can subscribe to, no account: `/api/open/pay-dates.ics`, with a button on the pay dates page (2026-12-22).
 - [ ] The same button in Paydays on iPhone and Mac.
 - [ ] No "Not up to date" bar. The apps sync by themselves when opened and say something only when the sign-in stops working.
-- [ ] Stop assuming everyone has PWD. Today a new account counts as approved (`src/programs/profiles.js`, and the `PWD_APPROVED` setting in `wrangler.jsonc`), which hides the monthly report from people on income assistance who still have to file it. Ask once, and show the report until the answer is known.
+- [x] Home asks which assistance you are on, on the web (2026-12-22). [ ] The same on iPhone, Mac, Android and Linux.
+- [x] The monthly report opens the real form in My Self Serve, on the web (2026-12-22). Filing it for you never worked on the live server and would have declared $0. [ ] The same in the apps, with the SIN, phone and PIN boxes gone.
+- [ ] Mac: how many messages are new, the same on every device (#136).
 
 ## 5: your password stays with you
 - [ ] Sign in to My Self Serve from the phone or Mac itself, so the BCeID password never reaches Talli's server. Today the server signs in, with the password encrypted in the session cookie (`src/api.js`). Done when the server has no code that can read a password for an app that has moved over.
