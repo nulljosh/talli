@@ -7,6 +7,8 @@ extension Color {
     static let bcDeep = Color(nsColor: NSColor(hex: 0x2F6FB0))
     /// Blue text: deep on light, brand on dark, so it reads at 4.5:1 either way.
     static let bcLink = Color(nsColor: NSColor(light: 0x2F6FB0, dark: 0x5B9BD5))
+    /// The check on gold.
+    static let talliGround = Color(nsColor: NSColor(hex: 0x0A2850))
     static let macPage = Color(nsColor: NSColor(light: 0xF2F2F7, dark: 0x1C1C1E))
     static let macCard = Color(nsColor: NSColor(light: 0xFFFFFF, dark: 0x2C2C2E))
 }
@@ -21,9 +23,10 @@ private extension NSColor {
     }
 }
 
-/// Every page: one centred column on the grouped grey, the same width on every tab.
+/// Every page: one centred column on the grouped grey, the same width on every tab. Home stands in the icon's hills.
 @MainActor
 struct MacPage<Content: View>: View {
+    var hills = false
     @ViewBuilder let content: Content
 
     var body: some View {
@@ -35,7 +38,18 @@ struct MacPage<Content: View>: View {
                 .frame(maxWidth: .infinity)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-        .background(Color.macPage.ignoresSafeArea())
+        .background {
+            Color.macPage
+                .overlay {
+                    if hills {
+                        GeometryReader { geo in
+                            Hills(width: geo.size.width, height: max(220, geo.size.width * 0.35))
+                                .frame(maxHeight: .infinity, alignment: .bottom)
+                        }
+                    }
+                }
+                .ignoresSafeArea()
+        }
     }
 }
 
@@ -44,14 +58,16 @@ struct MacPage<Content: View>: View {
 struct MacRow<Trailing: View>: View {
     let title: Text
     let symbol: String
-    var tint = Color.bcPrimary
+    /// Ticked off: a dark check on gold.
+    var counted = false
     @ViewBuilder let trailing: Trailing
 
     var body: some View {
         HStack(spacing: 12) {
             Image(systemName: symbol)
                 .font(.title2)
-                .foregroundStyle(tint)
+                .symbolRenderingMode(counted ? .palette : .monochrome)
+                .foregroundStyle(counted ? Color.talliGround : .bcPrimary, SkyScene.gold)
                 .frame(width: 24)
                 .accessibilityHidden(true)
             title

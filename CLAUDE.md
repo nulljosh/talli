@@ -7,7 +7,7 @@ BC income-assistance tracker. Free. Web, iOS, macOS and watchOS. Versions live i
 - Live at talli.jaybulb.com. `heyitsmejosh.com` lapsed on purpose; never reference it.
 - Runs on Cloudflare Workers (`wrangler.jsonc`, `worker/index.mjs`). Deploy with `npm run deploy`. **A git push deploys nothing.**
 - Storage is Workers KV (`src/_blob.js`). `web/` is served by the assets binding; only `/` runs the Worker first.
-- Four tabs on every platform: Home, Status, Messages, Settings (a floating glass nav bar on Mac, Cmd-1 to 4). No avatar button; the avatar lives in Settings (Joshua, 2026-10-20). Each tab owns its NavigationStack, or toolbar items vanish. Tab roots have no title; the tab bar already names them. Home is two cards: the payment with the benefits that add up to it, then rows (tick off this month's cheque, Paydays, Details). No full-width button (iPhone, 2026-12-22; Mac and web still have the old Home). Status fits one screen: the amounts, then one row per group (Money tools, Help and papers); each group opens a plain list of tools.
+- Four tabs on every platform: Home, Status, Messages, Settings (a floating glass nav bar on Mac, Cmd-1 to 4). No avatar button; the avatar lives in Settings (Joshua, 2026-10-20). Each tab owns its NavigationStack, or toolbar items vanish. Tab roots have no title; the tab bar already names them. Home is two cards: the payment with the benefits that add up to it, then rows (tick off this month's cheque, Paydays, Details). No full-width button (iPhone and Mac, 2026-12-22; web still has the old Home). Status fits one screen: the amounts, then one row per group (Money tools, Help and papers); each group opens a plain list of tools.
 - Native look: Liquid Glass on 26+ via `View+Glass.swift` (`liquidGlass`, `capsuleAction`), one radius set (cards and groups 20), 48 point capsule actions, grouped background behind cards.
 - Design: `web/brand.html` (live at /brand) is the kit, `brand/tokens.css` the tokens, `web/landing.css` the landing styles. Padding, margin and gap come only from the space scale (4, 8, 12, 16, 24, 32, 48). Side margin 20, controls 48 tall, system font everywhere; the Home amount is SF Pro Rounded bold, 56pt at most, never screen-filling (Joshua 2026-11-20).
 - `web/tokens.css` imports the canonical `jaybulb.com/tokens.css` and only aliases. Accent is Talli blue `#5B9BD5`. Talli overrides only the accent and the surfaces (cool greys, no beige, Joshua 2026-11-20); never redeclare any other canonical colour.
@@ -34,7 +34,7 @@ BCeID locks after a few wrong passwords. Never retry a failed login in a loop. C
 ## Ship
 `asc workflow run ship-ios VERSION:x.y.z SUBMIT:false` builds and uploads to TestFlight without submitting for review. `ship-mac` does the Mac. Submit with `asc review submit` after checking the build. Run `asc versions list` first for the real current version.
 
-No working Xcode on the iMac: the `ios shots` workflow makes test screenshots and an unsigned build, then `scripts/sign-ios.sh` signs it here and `asc builds upload` sends it.
+No working Xcode on the iMac: the `ios shots` and `mac shots` workflows make test screenshots and an unsigned build, then `scripts/sign-ios.sh` or `scripts/sign-mac.sh` signs it here and `asc builds upload` sends it.
 
 ## The loop
 See `docs/LOOP-HANDOFF.md` for where things stand and the restart prompt. Open work is in `roadmap.md`.
