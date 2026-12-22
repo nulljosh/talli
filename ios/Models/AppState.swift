@@ -94,7 +94,7 @@ final class AppState {
             }
             dashboard = DashboardData(
                 paymentAmount: "$1,750.00",
-                nextPaymentDate: day(1),
+                nextPaymentDate: day(UserDefaults.standard.object(forKey: "demoDays") == nil ? 1 : UserDefaults.standard.integer(forKey: "demoDays")),
                 statusMessages: [
                     .init(text: "Your monthly report has been received.", timestamp: day(-1), kind: "received"),
                     .init(text: "PWD application resubmitted.", timestamp: day(-12), kind: "general")
@@ -152,6 +152,11 @@ final class AppState {
         amount.formatted(Self.moneyFormat)
     }
 
+    /// Whole dollars stay whole; anything else keeps its cents, so the parts add up to the payment.
+    func exactMoneyText(_ amount: Double) -> String {
+        amount == amount.rounded() ? moneyText(amount) : amount.formatted(.currency(code: "CAD").precision(.fractionLength(2)))
+    }
+
     /// BC minimum wage, indexed every June 1. Update the constant, nothing else.
     private static let bcMinimumWage = 17.85
     private static let fullTimeHoursPerMonth = 40.0 * 52 / 12
@@ -199,7 +204,7 @@ final class AppState {
         let start = Calendar.current.startOfDay(for: Date())
         let end = Calendar.current.startOfDay(for: date)
         let days = Calendar.current.dateComponents([.day], from: start, to: end).day ?? 0
-        return days > 0 ? days : nil
+        return days >= 0 ? days : nil
     }
 
     var countdownText: String {
@@ -256,6 +261,12 @@ final class AppState {
 
     var isPaid: Bool {
         paidStatus?.paidMonths[currentMonthKey()] != nil
+    }
+
+    /// This month's cheque is worth asking about once it is due: tomorrow, today or already behind us.
+    var isPaymentRowDue: Bool {
+        guard !isPaid, let next = parsedNextPaymentDate, let days = daysUntilPayment else { return true }
+        return days <= 1 || !Calendar.current.isDate(next, equalTo: Date(), toGranularity: .month)
     }
 
     var paidDateText: String? {
