@@ -58,3 +58,4 @@ macos/TalliWidgets-Info.plist
 !web/avatars/*.png
 launch/banner/
 macos/TalliMacLocal.xcodeproj/
+!ios/Scene.xcassets/HomeHills.imageset/*.png

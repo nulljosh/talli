@@ -50,7 +50,7 @@ final class AppState {
     /// nil lastSyncDate means no successful sync has ever been recorded.
     var isSyncStale: Bool {
         guard isAuthenticated, dashboard != nil else { return false }
-        guard let lastSyncDate else { return true }
+        guard let lastSyncDate else { return !isLoading } // the first sync is still running right after sign-in
         return Date().timeIntervalSince(lastSyncDate) > Self.staleSyncHours * 3600
     }
 
@@ -86,6 +86,7 @@ final class AppState {
     init() {
         if Self.isSnapshot {
             isAuthenticated = true
+            selectedTabIndex = UserDefaults.standard.integer(forKey: "demoTab")
             // Dates relative to today, so store shots never show a past payday
             // or a "Never synced" banner.
             let day: (Int) -> String = { offset in
@@ -94,13 +95,21 @@ final class AppState {
             }
             dashboard = DashboardData(
                 paymentAmount: "$1,750.00",
-                nextPaymentDate: day(1),
+                nextPaymentDate: day(UserDefaults.standard.object(forKey: "demoDays") == nil ? 1 : UserDefaults.standard.integer(forKey: "demoDays")),
                 statusMessages: [
                     .init(text: "Your monthly report has been received.", timestamp: day(-1), kind: "received"),
-                    .init(text: "PWD application resubmitted.", timestamp: day(-12), kind: "general")
+                    .init(text: "Payment schedule for the new year is posted.", timestamp: day(-4), kind: "general"),
+                    .init(text: "Your diet supplement request was approved.", timestamp: day(-9), kind: "general"),
+                    .init(text: "PWD application resubmitted.", timestamp: day(-12), kind: "general"),
+                    .init(text: "Your bus pass renewal was received.", timestamp: day(-20), kind: "received")
                 ],
-                income: .init(pwdMonthly: 1550, cdbMonthly: 200, totalMonthly: 1750, yearTotal: 21000, yearRemaining: 1750, paymentsLeft: 1)
+                income: .init(pwdMonthly: 1550, cdbMonthly: 200, totalMonthly: 1750, yearTotal: 21000, yearRemaining: 1750, paymentsLeft: 1),
+                earnings: .init(year: Calendar.current.component(.year, from: Date()), earned: 2900, exemption: 16200, left: 13300, over: 0)
             )
+            // -demoPaid YES: this month's cheque is ticked off
+            if UserDefaults.standard.bool(forKey: "demoPaid") {
+                paidStatus = PaidStatus(paidMonths: [currentMonthKey(): day(-1)])
+            }
             lastSyncDate = Date()
             UserDefaults.standard.set(Date(), forKey: "report-last-submitted-at")
             reportMonths = [String(format: "%04d-%02d", Calendar.current.component(.year, from: Date()), Calendar.current.component(.month, from: Date())): "filed"]
@@ -146,34 +155,21 @@ final class AppState {
     }
 
     private static let moneyFormat: FloatingPointFormatStyle<Double>.Currency =
-        .currency(code: "CAD").precision(.fractionLength(0))
+        .currency(code: "CAD").presentation(.narrow).precision(.fractionLength(0))
 
     func moneyText(_ amount: Double) -> String {
         amount.formatted(Self.moneyFormat)
     }
 
-    /// BC minimum wage, indexed every June 1. Update the constant, nothing else.
-    private static let bcMinimumWage = 17.85
-    private static let fullTimeHoursPerMonth = 40.0 * 52 / 12
+    /// Whole dollars stay whole; anything else keeps its cents, so the parts add up to the payment.
+    func exactMoneyText(_ amount: Double) -> String {
+        amount == amount.rounded() ? moneyText(amount) : amount.formatted(.currency(code: "CAD").presentation(.narrow).precision(.fractionLength(2)))
+    }
 
     /// Income framed as rates, matching the web dashboard's list.
-    var incomeRates: [(label: String, value: String)] {
-        guard let total = income?.totalMonthly, total > 0 else { return [] }
-        let money: (Double) -> String = { $0.formatted(.currency(code: "CAD").precision(.fractionLength(2))) }
-        return [
-            ("per day", money(total / 30)),
-            ("per hour, every hour", money(total / 30 / 24)),
-            ("per waking hour (16h/day)", money(total / 30 / 16)),
-            ("per hour at a 40h week", money(total / Self.fullTimeHoursPerMonth)),
-        ]
-    }
+    var incomeRates: [(label: String, value: String)] { IncomeRates.list(monthly: income?.totalMonthly) }
 
-    /// "53% of BC minimum wage" line under the rates; nil without income.
-    var minimumWageComparisonText: String? {
-        guard let total = income?.totalMonthly, total > 0 else { return nil }
-        let pct = Int((total / Self.fullTimeHoursPerMonth / Self.bcMinimumWage * 100).rounded())
-        return "\(pct)% of BC minimum wage ($\(Self.bcMinimumWage.formatted(.number.precision(.fractionLength(2))))/hour) on a full-time schedule"
-    }
+    var minimumWageComparisonText: String? { IncomeRates.minimumWageText(monthly: income?.totalMonthly) }
 
     var statusMessages: [String] {
         dashboard?.statusMessages.map(\.text) ?? []
@@ -199,7 +195,7 @@ final class AppState {
         let start = Calendar.current.startOfDay(for: Date())
         let end = Calendar.current.startOfDay(for: date)
         let days = Calendar.current.dateComponents([.day], from: start, to: end).day ?? 0
-        return days > 0 ? days : nil
+        return days >= 0 ? days : nil
     }
 
     var countdownText: String {
@@ -256,6 +252,12 @@ final class AppState {
 
     var isPaid: Bool {
         paidStatus?.paidMonths[currentMonthKey()] != nil
+    }
+
+    /// This month's cheque is worth asking about once it is due: tomorrow, today or already behind us.
+    var isPaymentRowDue: Bool {
+        guard !isPaid, let next = parsedNextPaymentDate, let days = daysUntilPayment else { return true }
+        return days <= 1 || !Calendar.current.isDate(next, equalTo: Date(), toGranularity: .month)
     }
 
     var paidDateText: String? {
@@ -399,10 +401,6 @@ final class AppState {
                 await login(username: credentials.username, password: credentials.password, storeCredentials: false)
             }
             return
-        }
-
-        if dashboard == nil {
-            errorMessage = "Please sign in to load your dashboard."
         }
     }
 

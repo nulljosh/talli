@@ -18,14 +18,18 @@ struct MacContentView: View {
 @MainActor
 private struct AuthenticatedShell: View {
     @EnvironmentObject private var appState: MacAppState
+    /// Goes up on every tab click, so a tab always opens at its first page.
+    @State private var visit = 0
 
     var body: some View {
         // A floating glass nav bar, the same four tabs as the web and iPhone. Cmd-1 to 4 switch.
+        // It sits outside the stack, so it stays when a row opens a page.
         NavigationStack {
             detailView
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .safeAreaInset(edge: .bottom) { navBar }
         }
+        .id(visit)
+        .safeAreaInset(edge: .bottom, spacing: 0) { navBar }
         .toolbar {
             ToolbarItem(placement: .automatic) {
                 Button {
@@ -51,21 +55,26 @@ private struct AuthenticatedShell: View {
         HStack(spacing: 4) {
             ForEach(Array(MacAppState.AppSection.allCases.enumerated()), id: \.element) { i, section in
                 let on = appState.selectedSection == section
-                Button { appState.selectedSection = section } label: {
+                Button {
+                    appState.selectedSection = section
+                    visit += 1
+                } label: {
                     Label(LocalizedStringKey(section.rawValue), systemImage: section.icon)
                         .font(.body.weight(on ? .semibold : .regular))
-                        .foregroundStyle(on ? Color.bcPrimary : .secondary)
+                        .foregroundStyle(on ? Color.bcLink : .secondary)
                         .padding(.horizontal, 16)
                         .frame(height: 40)
                         .background(on ? Color.bcPrimary.opacity(0.12) : .clear, in: Capsule())
                         .contentShape(Capsule())
                 }
                 .buttonStyle(.plain)
+                .accessibilityAddTraits(on ? .isSelected : [])
                 .keyboardShortcut(KeyEquivalent(Character(String(i + 1))), modifiers: .command)
             }
         }
         .padding(4)
-        .liquidGlass(in: Capsule())
+        .liquidGlass(in: Capsule(), fallback: .thickMaterial)
+        .overlay { Capsule().strokeBorder(Color.primary.opacity(0.12)) } // over a card of the same grey it had no edge
         .shadow(color: .black.opacity(0.12), radius: 16, y: 6)
         .padding(.bottom, 16)
     }
@@ -101,8 +110,8 @@ private struct ErrorBanner: View {
             Button("Dismiss", action: onDismiss)
                 .font(.caption.weight(.semibold))
         }
-        .padding(.horizontal, 14)
-        .padding(.vertical, 10)
+        .padding(.horizontal, 16)
+        .padding(.vertical, 12)
         .liquidGlass(in: Capsule(), fallback: .ultraThinMaterial)
         .padding(.horizontal)
         .shadow(radius: 8, y: 2)

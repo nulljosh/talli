@@ -456,5 +456,60 @@
     "fil": "Sige",
     "ar": "حسنًا",
     "fa": "متوجه شدم"
+  },
+  "Next payment": {
+    "en": "Next payment",
+    "fr": "Prochain paiement",
+    "zh": "下次付款",
+    "pa": "ਅਗਲਾ ਭੁਗਤਾਨ",
+    "es": "Próximo pago",
+    "fil": "Susunod na bayad",
+    "ar": "الدفعة القادمة",
+    "fa": "پرداخت بعدی",
+    "review": true
+  },
+  "Today": {
+    "en": "Today",
+    "fr": "Aujourd’hui",
+    "zh": "今天",
+    "pa": "ਅੱਜ",
+    "es": "Hoy",
+    "fil": "Ngayon",
+    "ar": "اليوم",
+    "fa": "امروز",
+    "review": true
+  },
+  "Tomorrow": {
+    "en": "Tomorrow",
+    "fr": "Demain",
+    "zh": "明天",
+    "pa": "ਕੱਲ੍ਹ",
+    "es": "Mañana",
+    "fil": "Bukas",
+    "ar": "غدًا",
+    "fa": "فردا",
+    "review": true
+  },
+  "in %lld days": {
+    "en": "in %lld days",
+    "fr": "dans %lld jours",
+    "zh": "%lld 天后",
+    "pa": "%lld ਦਿਨਾਂ ਵਿੱਚ",
+    "es": "en %lld días",
+    "fil": "sa loob ng %lld araw",
+    "ar": "خلال %lld يومًا",
+    "fa": "%lld روز دیگر",
+    "review": true
+  },
+  "%@ payment": {
+    "en": "%@ payment",
+    "fr": "Paiement de %@",
+    "zh": "%@付款",
+    "pa": "%@ ਦਾ ਭੁਗਤਾਨ",
+    "es": "Pago de %@",
+    "fil": "Bayad sa %@",
+    "ar": "دفعة %@",
+    "fa": "پرداخت %@",
+    "review": true
   }
 }

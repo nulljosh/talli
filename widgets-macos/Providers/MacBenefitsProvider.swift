@@ -43,7 +43,7 @@ struct MacBenefitsProvider: TimelineProvider {
         let monthlyIncome: String?
         if let defaults = UserDefaults(suiteName: "group.com.heyitsmejosh.tally"),
            let income = defaults.object(forKey: "widget_income_total") as? Double {
-            monthlyIncome = income.formatted(.currency(code: "CAD").precision(.fractionLength(0)))
+            monthlyIncome = income.formatted(.currency(code: "CAD").presentation(.narrow).precision(.fractionLength(0)))
         } else {
             monthlyIncome = nil
         }

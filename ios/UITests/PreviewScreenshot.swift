@@ -32,6 +32,25 @@ final class PreviewScreenshot: XCTestCase {
         }
     }
 
+    /// The pages one tap in from Home and Status.
+    func testInnerPages() throws {
+        let app = XCUIApplication()
+        app.launchArguments += ["UITEST_SNAPSHOT", "-demoDays", "29", "-demoPaid", "YES"]
+        app.launch()
+        let gotIt = app.buttons["Got it"]
+        if gotIt.waitForExistence(timeout: 5) { gotIt.tap() }
+
+        for (tab, page) in [("Home", "Paydays"), ("Home", "Details"), ("Status", "Money tools"), ("Status", "Help and papers")] {
+            app.tabBars.buttons[tab].tap()
+            let row = app.buttons[page].firstMatch
+            XCTAssertTrue(row.waitForExistence(timeout: 10), page)
+            row.tap()
+            sleep(2)
+            attach("page-" + page.replacingOccurrences(of: " ", with: "-"))
+            app.navigationBars.buttons.firstMatch.tap()
+        }
+    }
+
     /// The sign-in screen opens the federal-only finder with no account.
     func testFederalFinderWithoutAccount() throws {
         let app = XCUIApplication()

@@ -18,7 +18,9 @@ struct MacMessagesWidgetView: View {
     @Environment(\.widgetFamily) var family
     let entry: MacMessagesEntry
 
-    var body: some View {
+    var body: some View { layout(family) }
+
+    @ViewBuilder func layout(_ family: WidgetFamily) -> some View {
         switch family {
         case .systemSmall:
             smallView
@@ -35,7 +37,7 @@ struct MacMessagesWidgetView: View {
         VStack(alignment: .leading, spacing: 6) {
             HStack {
                 Image(systemName: "envelope.fill")
-                    .foregroundStyle(Color.macBcBlue)
+                    .foregroundStyle(Color.talliAccent)
                 Text("Messages")
                     .font(.caption.bold())
                     .foregroundStyle(.secondary)
@@ -46,7 +48,7 @@ struct MacMessagesWidgetView: View {
             HStack(alignment: .firstTextBaseline, spacing: 2) {
                 Text("\(entry.unreadCount)")
                     .font(.system(size: 36, weight: .bold, design: .rounded).monospacedDigit())
-                    .foregroundStyle(entry.unreadCount > 0 ? Color.macBcBlue : .secondary)
+                    .foregroundStyle(entry.unreadCount > 0 ? Color.talliAccent : .secondary)
                 Text("msgs")
                     .font(.caption)
                     .foregroundStyle(.secondary)
@@ -55,7 +57,7 @@ struct MacMessagesWidgetView: View {
             if entry.hasNotifications {
                 HStack(spacing: 4) {
                     Circle()
-                        .fill(Color.macBcAccent)
+                        .fill(Color.talliAccent)
                         .frame(width: 6, height: 6)
                     Text("New notification")
                         .font(.system(size: 10))
@@ -76,7 +78,7 @@ struct MacMessagesWidgetView: View {
             VStack(alignment: .leading, spacing: 6) {
                 HStack {
                     Image(systemName: "envelope.fill")
-                        .foregroundStyle(Color.macBcBlue)
+                        .foregroundStyle(Color.talliAccent)
                     Text("Messages")
                         .font(.caption.bold())
                         .foregroundStyle(.secondary)
@@ -94,7 +96,7 @@ struct MacMessagesWidgetView: View {
                 if entry.hasNotifications {
                     HStack(spacing: 4) {
                         Circle()
-                            .fill(Color.macBcAccent)
+                            .fill(Color.talliAccent)
                             .frame(width: 6, height: 6)
                         Text("You have a new notification")
                             .font(.system(size: 10))
@@ -111,7 +113,7 @@ struct MacMessagesWidgetView: View {
                 let total = entry.unreadCount + entry.requestCount
                 Text("\(total)")
                     .font(.system(size: 44, weight: .bold, design: .rounded).monospacedDigit())
-                    .foregroundStyle(total > 0 ? Color.macBcBlue : .secondary)
+                    .foregroundStyle(total > 0 ? Color.talliAccent : .secondary)
                 Text("total items")
                     .font(.caption)
                     .foregroundStyle(.secondary)
@@ -127,7 +129,7 @@ struct MacMessagesWidgetView: View {
         HStack(spacing: 6) {
             Image(systemName: icon)
                 .font(.system(size: 10))
-                .foregroundStyle(Color.macBcBlue)
+                .foregroundStyle(Color.talliAccent)
             Text(label)
                 .font(.system(size: 11, weight: .semibold))
                 .foregroundStyle(.secondary)
@@ -137,13 +139,15 @@ struct MacMessagesWidgetView: View {
     }
 }
 
-// MARK: - Widget Color Palette
+// MARK: - Colour
 
 extension Color {
-    /// #003366 - BC Gov primary
-    static let macBcBlue = Color(red: 0/255, green: 51/255, blue: 102/255)
-    /// #38B0DE - BC Gov accent
-    static let macBcAccent = Color(red: 56/255, green: 176/255, blue: 222/255)
+    /// The one accent: brand blue on dark, its deep shade on light, so text in it reads at 4.5:1 either way.
+    static let talliAccent = Color(nsColor: NSColor(name: nil) {
+        $0.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua
+            ? NSColor(srgbRed: 0x5B / 255, green: 0x9B / 255, blue: 0xD5 / 255, alpha: 1)
+            : NSColor(srgbRed: 0x2F / 255, green: 0x6F / 255, blue: 0xB0 / 255, alpha: 1)
+    })
 }
 
 private extension View {

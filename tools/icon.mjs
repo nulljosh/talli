@@ -84,3 +84,11 @@ export function card(v, title, line) {
 ${inner(range(v), -300, 262, 1714, 300, '0 0 2400 420')}${inner(icon(v, { only: ['four'] }), 610, 36, 580, 580, '0 0 1024 1024')}${inner(hills(v), 0, 470, 1280, 160, '0 0 2400 300')}${inner(icon(v, { only: ['fifth'] }), 610, 36, 580, 580, '0 0 1024 1024')}
 <text x="72" y="208" ${font} font-size="112" font-weight="700" letter-spacing="-4">${title}</text>${line.map((t, i) => `<text x="76" y="${270 + i * 46}" ${font} font-size="36" font-weight="500" letter-spacing="-.6">${t}</text>`).join('')}</svg>`;
 }
+
+// The hills at the foot of the app's Home, 1600 by 560 and clear above. The tab bar floats over the ground.
+export function home(v) {
+  const inner = (svg, y, h, box) => svg.replace(/^<svg[^>]*>/, `<svg x="0" y="${y}" width="1600" height="${h}" viewBox="${box}" preserveAspectRatio="none">`);
+  const low = v.sky[2][1];   // the low sky blue; the warm band turns beige over a grey page
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 560"><defs><radialGradient id="hg" cx=".5" cy=".62" r=".5"><stop offset="0" stop-color="${low}" stop-opacity=".6"/><stop offset="1" stop-color="${low}" stop-opacity="0"/></radialGradient></defs>
+<ellipse cx="800" cy="360" rx="800" ry="300" fill="url(#hg)"/>${inner(range(v), 60, 400, '300 0 1800 420')}${inner(hills(v), 300, 260, '0 0 2400 300')}</svg>`;
+}

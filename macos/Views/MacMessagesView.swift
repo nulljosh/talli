@@ -5,7 +5,7 @@ struct MacMessagesView: View {
     @EnvironmentObject private var appState: MacAppState
 
     var body: some View {
-        ScrollView {
+        MacPage {
             LazyVStack(spacing: 16) {
                 if appState.statusMessages.isEmpty {
                     emptyState
@@ -15,12 +15,7 @@ struct MacMessagesView: View {
                     }
                 }
             }
-            .frame(maxWidth: 680)
-            .padding(.horizontal, 20)
-            .padding(.vertical, 24)
-            .frame(maxWidth: .infinity)
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
     }
 
     private func messageRow(_ message: MacDashboardData.StatusMessage) -> some View {
@@ -28,7 +23,7 @@ struct MacMessagesView: View {
             let urgent = message.actionRequired ?? false
             Image(systemName: MessageSymbol.name(kind: message.kind, actionRequired: urgent))
                 .font(.system(.body, weight: .semibold))
-                .foregroundStyle(urgent ? Color.white : Color.bcPrimary)
+                .foregroundStyle(urgent ? Color.white : Color.bcLink)
                 .frame(width: 36, height: 36)
                 .background(Circle().fill(urgent ? Color.red : Color.bcPrimary.opacity(0.12)))
                 .accessibilityHidden(true)
@@ -47,7 +42,7 @@ struct MacMessagesView: View {
                     .padding(.top, 4)
             }
         }
-        .macGlassCard()
+        .macCard()
     }
 
     private var emptyState: some View {

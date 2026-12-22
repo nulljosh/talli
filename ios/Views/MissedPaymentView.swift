@@ -59,18 +59,31 @@ enum MissedPaymentReminders {
     }
 }
 
+/// Puts the late-cheque card above a view, 16 points apart. The view carries the .task: an empty view never appears, so a
+/// card that waits for its own data on its own would never load it.
 @MainActor
-struct MissedPaymentView: View {
+private struct LateCheque: ViewModifier {
     let fetch: () async throws -> MissedPayment
     /// Marks the cheque for this month key (YYYY-MM) as received.
     let arrived: (_ month: String) async -> Void
+    /// True while the card is up, so Home can drop its own "Paid yet?".
+    let showing: Binding<Bool>
 
     @State private var data: MissedPayment?
     @State private var open = false
 
-    var body: some View {
-        Group {
+    #if canImport(UIKit)
+    private static let base = Color(.secondarySystemGroupedBackground)
+    private static let action = Color.talliBlueDeep
+    #else
+    private static let base = Color.macCard
+    private static let action = Color.bcDeep
+    #endif
+
+    func body(content: Content) -> some View {
+        VStack(spacing: 16) {
             if let m = data?.missed { card(m) }
+            content
         }
         .task { await load() }
     }
@@ -78,13 +91,14 @@ struct MissedPaymentView: View {
     private func load() async {
         guard let d = try? await fetch() else { return }
         data = d
+        showing.wrappedValue = d.missed != nil
         await MissedPaymentReminders.schedule(d.watch)
     }
 
     private func card(_ m: MissedPayment.Missed) -> some View {
         let due = isoDay.date(from: m.due)?.formatted(.dateTime.month(.wide).day()) ?? m.due
         return VStack(alignment: .leading, spacing: 10) {
-            Text("Has your cheque arrived?").font(.subheadline.weight(.bold)).foregroundStyle(.orange)
+            Text("Has your cheque arrived?").font(.headline)
             Text("It was due \(due)\(m.daysLate > 1 ? ", \(m.daysLate) days ago" : ""). You have not marked it received.").font(.footnote)
             HStack {
                 Button("It arrived") {
@@ -94,7 +108,7 @@ struct MissedPaymentView: View {
                         await load()
                     }
                 }
-                .buttonStyle(.borderedProminent).tint(.orange)
+                .buttonStyle(.borderedProminent).tint(Self.action)
                 Button(open ? "Hide" : "Still missing") { withAnimation(.easeOut(duration: 0.2)) { open.toggle() } }
                     .buttonStyle(.bordered)
             }
@@ -104,7 +118,7 @@ struct MissedPaymentView: View {
                         Text(cause).font(.footnote)
                             .padding(10)
                             .frame(maxWidth: .infinity, alignment: .leading)
-                            .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(Color.orange.opacity(0.12)))
+                            .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(Color.secondary.opacity(0.12)))
                     }
                     ForEach(Array(m.steps.enumerated()), id: \.offset) { i, s in
                         Text("\(i + 1). \(s)").font(.footnote).foregroundStyle(.secondary)
@@ -117,7 +131,7 @@ struct MissedPaymentView: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .background(RoundedRectangle(cornerRadius: 8, style: .continuous).strokeBorder(Color.secondary.opacity(0.25)))
                     HStack {
-                        if let tel = URL(string: "tel:" + m.phone.filter { !$0.isWhitespace }) { Link("Call \(m.phone)", destination: tel).buttonStyle(.borderedProminent).tint(.orange) }
+                        if let tel = URL(string: "tel:" + m.phone.filter { !$0.isWhitespace }) { Link("Call \(m.phone)", destination: tel).buttonStyle(.borderedProminent).tint(Self.action) }
                         if let url = URL(string: m.link) { Link("My Self Serve", destination: url).buttonStyle(.bordered) }
                     }
                     .font(.footnote)
@@ -125,8 +139,13 @@ struct MissedPaymentView: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(14)
-        .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Color.orange.opacity(0.08)))
-        .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(Color.orange.opacity(0.35)))
+        .padding(20)
+        .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(Self.base))
+    }
+}
+
+extension View {
+    func lateCheque(fetch: @escaping () async throws -> MissedPayment, arrived: @escaping (_ month: String) async -> Void, showing: Binding<Bool>) -> some View {
+        modifier(LateCheque(fetch: fetch, arrived: arrived, showing: showing))
     }
 }

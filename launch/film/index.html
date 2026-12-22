@@ -1,0 +1,12 @@
+<!doctype html><meta charset="utf-8"><title>Talli film stage</title>
+<style>html,body{margin:0;overflow:hidden;background:#030B1C}#s,#s>svg{display:block}</style><div id="s"></div>
+<script>addEventListener('error', (e) => (window.failed ??= String(e.error ?? e.message)))</script>
+<script type="module">
+// draw(n) paints frame n of ?film= and resolves once it is on the page. render.mjs takes the pictures.
+const film = new URLSearchParams(location.search).get('film'), at = document.getElementById('s');
+const m = film === 'trailer' ? await import('./trailer.mjs') : await import('./banner.mjs');
+const shot = film === 'trailer' ? m.trailer : (n) => m.banner(film, n);
+if (m.ready) await m.ready();
+window.film = film === 'trailer' ? { w: 1920, h: 1080, frames: m.FRAMES } : { ...m.SHAPES[film], frames: m.FRAMES };
+window.draw = async (n) => { at.innerHTML = shot(n); if (m.settle) await m.settle(at); await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); };
+</script>
