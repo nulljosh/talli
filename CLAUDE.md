@@ -7,7 +7,7 @@ BC income-assistance tracker. Free. Web, iOS, macOS and watchOS. Versions live i
 - Live at talli.jaybulb.com. `heyitsmejosh.com` lapsed on purpose; never reference it.
 - Runs on Cloudflare Workers (`wrangler.jsonc`, `worker/index.mjs`). Deploy with `npm run deploy`. **A git push deploys nothing.**
 - Storage is Workers KV (`src/_blob.js`). `web/` is served by the assets binding; only `/` runs the Worker first.
-- Four tabs on every platform: Home, Status, Messages, Settings (a floating glass nav bar on Mac, Cmd-1 to 4). No avatar button; the avatar lives in Settings (Joshua, 2026-10-20). Each tab owns its NavigationStack, or toolbar items vanish. Tab roots have no title; the tab bar already names them. Home is two cards: the payment with the benefits that add up to it, then rows (tick off this month's cheque, Paydays, Details). No full-width button. Status fits one screen: the amounts, then one row per group (Money tools, Help and papers); each group opens a plain list of tools.
+- Four tabs on every platform: Home, Status, Messages, Settings (a floating glass nav bar on Mac, Cmd-1 to 4). No avatar button; the avatar lives in Settings (Joshua, 2026-10-20). Each tab owns its NavigationStack, or toolbar items vanish. Tab roots have no title; the tab bar already names them. Home is two cards: the payment with the benefits that add up to it, then rows (tick off this month's cheque, Paydays, Details). No full-width button. The amount never moves: no count-up, no breathing. Status fits one screen: the amounts, then one row per group (Money tools, Help and papers); each group opens a plain list of tools.
 - Native look: Liquid Glass on 26+ via `View+Glass.swift` (`liquidGlass`, `capsuleAction`), one radius set (cards and groups 20), 48 point capsule actions, grouped background behind cards.
 - The look is the icon made wide: `tools/icon.mjs` draws the sky, range and hills for the icon, site, apps, film and store pictures. Dawn in light, night in dark. Blue is for actions; gold `#FFBC2F` means counted and is never a button.
 - Design: `web/brand.html` (live at /brand) is the kit, `brand/tokens.css` the tokens, `web/landing.css` the landing styles. Padding, margin and gap come only from the space scale (4, 8, 12, 16, 24, 32, 48). Side margin 20, controls 48 tall, system font everywhere; the Home amount is SF Pro Rounded bold, 56pt at most, never screen-filling (Joshua 2026-11-20).
@@ -33,11 +33,11 @@ npm test       # full suite, also runs in CI
 BCeID locks after a few wrong passwords. Never retry a failed login in a loop. Credentials for testing are in the gitignored `.env`.
 
 ## Ship
-`asc workflow run ship-ios VERSION:x.y.z SUBMIT:false` builds and uploads to TestFlight without submitting for review. `ship-mac` does the Mac. Submit with `asc review submit` after checking the build. Run `asc versions list` first for the real current version.
+The iMac can't build for the store. Push to an `ios-shots/` or `mac-shots/` branch: GitHub takes the test pictures and makes an unsigned build. Then `scripts/sign-ios.sh` or `scripts/sign-mac.sh` signs it here (`NOTARIZE=1` for a GitHub release) and `asc builds upload` sends it to TestFlight. Don't push that branch again until the run ends. Submitting a new version waits for Joshua's yes.
 
-No working Xcode on the iMac: the `ios shots` workflow makes test screenshots and an unsigned build, then `scripts/sign-ios.sh` signs it here and `asc builds upload` sends it.
+- TestFlight opens on the highest version number, so expire any build numbered above the current one.
+- Store pictures: `node launch/stills/make.mjs <shots> <out>`. README GIFs: the same with `only=readme`, then `launch/stills/gif.sh`. Banner and trailer: push `launch/film/` to a `film/` branch.
+- Apple reviews pictures and videos without a new app version (`asc review items add --item-type appAssetLibraryImages`), then `asc localizations placements swap` puts them on the live page.
 
 ## The loop
-Store and Product Hunt pictures: `node launch/stills/make.mjs <shots> <out>`. Banner and trailer: push `launch/film/` to a `film/` branch.
-
-See `docs/LOOP-HANDOFF.md` for where things stand and the restart prompt. Open work is in `roadmap.md`.
+`docs/LOOP-HANDOFF.md` says where things stand. Open work is in `roadmap.md`.
