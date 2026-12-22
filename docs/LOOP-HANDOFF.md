@@ -7,12 +7,13 @@ Talli is a BC disability benefits tracker on web, iPhone and Mac at talli.jaybul
 ## Where things stand
 
 - iPhone 4.1.0 is live on the App Store since 2026-12-22. Mac 4.1.0 waits for App Store review and goes live by itself.
-- 4.2.0 is on TestFlight for iPhone and Mac (2026-12-22): which assistance you are on, the real monthly report form, no SIN, phone or PIN, and signing out clears everything on every device. It waits for Joshua's yes before the App Store. `ios-shots/` and `mac-shots/` branches build the next one.
-- 4.3.0 is on branch `ios-4.3`: What changed, the dental reminder, and no more built-in figures (the Mac's tax and apply pages, the iPhone's fixed GST credit and the Watch's benefit list all went stale). `ios-shots/4.3` and `mac-shots/4.3` build it.
+- 4.4.0 replaces 4.2 and 4.3 as the version to submit: What changed, the monthly report from the money log, and no built-in figures. The server side is live. Joshua said yes to submitting (2026-12-22).
+- `src/signin-guard.js`: a BCeID password BC refused is never sent again by itself. Don't add another path that signs in without it.
+- Android's signing key is in `~/.appstoreconnect/android` on the iMac and in the repo secrets. A `v*` tag puts a signed APK and the Linux package on that GitHub release.
 - Don't put a dollar figure in the apps. The server has them, and `check-figures` reads their official pages.
 - `npm run check-figures` reads the 40 official pages behind the benefit finder. Run it before each release, and in January and July when rates change.
 - January 2027: when BC posts the 2027 earnings limit, add it to `EARNINGS_EXEMPTION` in `src/programs/profiles.js`. Until then Talli uses the 2026 one and says so. `check-figures` complains from January 1.
-- Android and Linux are one Compose project in `kmp/` (see `docs/ARCHITECTURE.md`). There is no Java on the iMac: GitHub builds them and `kmp/qa/drive.py` uses the real app against a pretend server. A public Android download still needs a signing key.
+- Android and Linux are one Compose project in `kmp/` (see `docs/ARCHITECTURE.md`). There is no Java on the iMac: GitHub builds them and `kmp/qa/drive.py` uses the real app against a pretend server.
 - Talli never filed the monthly report on the live server, so every client now opens the real form. Don't bring automatic filing back: it would have declared $0 without asking.
 - Mac store pictures: `node launch/stills/make.mjs <mac shots> <out> only=mac`.
 - The App Store header video is approved and live.
@@ -26,11 +27,11 @@ Talli is a BC disability benefits tracker on web, iPhone and Mac at talli.jaybul
 - The web side of that work is live. The iPhone and Mac side (sign-in province links, the reminders, the offline copies) ships in the next store builds.
 - Alberta AISH earnings follow the official $350 a month from July 2, 2026. Ontario ODSP and report windows are on the server.
 - An accessibility audit UI test on the signed-out screens is in progress and not committed yet.
-- Open: 5.0 zh and pa review strings and the Watch real-device check; 6.0 Android (needs a signing key); 7.0 ADAP has no published rate.
+- Open: 5.0 zh and pa review strings and the Watch real-device check; 7.0 ADAP has no published rate.
 
 ## Next, in order
 
-1. Submit 4.2.0 once Joshua says yes. Check the money log on a real device (#131).
+1. Submit 4.4.0. Then 5.0: sign in on the device itself, the languages, and the new trailer. Check the money log on a real device (#131).
 2. Accessibility audit fixes: finish the signed-out UI test, then fix what it finds (VoiceOver labels, Dynamic Type at the largest size, contrast).
 3. The 11 to 20 depth band in roadmap.md: benefits checker, RDSP planner, housing and shelter rates, appeals helper, then the accessibility audit per major.
 
