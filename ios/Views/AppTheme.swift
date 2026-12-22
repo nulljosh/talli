@@ -8,6 +8,10 @@ extension Color {
     static let talliBlueDeep = Color(hex: "2F6FB0")
     /// Link text: deep blue on light, brand blue on dark, so it reads at 4.5:1 either way.
     static let talliLink = Color(UIColor { $0.userInterfaceStyle == .dark ? UIColor(hex: "5B9BD5") : UIColor(hex: "2F6FB0") })
+    /// Gold means counted: a cheque that landed. Never a button.
+    static let talliGold = Color(hex: "FFBC2F")
+    /// The check on gold.
+    static let talliGround = Color(hex: "0A2850")
     static let gradeRed = Color.red
 
     init(hex: String) {
