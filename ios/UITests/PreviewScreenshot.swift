@@ -47,6 +47,13 @@ final class PreviewScreenshot: XCTestCase {
             row.tap()
             sleep(2)
             attach("page-" + page.replacingOccurrences(of: " ", with: "-"))
+            if page == "Money tools" {
+                app.buttons["What changed"].firstMatch.tap()
+                XCTAssertTrue(app.staticTexts["A new $1,000 for dental"].waitForExistence(timeout: 5))
+                attach("page-What-changed")
+                app.navigationBars.buttons.firstMatch.tap()
+                sleep(1)
+            }
             app.navigationBars.buttons.firstMatch.tap()
         }
     }

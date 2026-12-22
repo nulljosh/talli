@@ -184,7 +184,7 @@ function deriveYearReview({ pwd, cdb, cgeb, earnings, expenses = null, portalPwd
     { date, what: income.kind === 'income' ? 'Income assistance (estimate)' : 'PWD assistance (estimate)', amount: income.pwdMonthly },
     { date, what: 'Canada Disability Benefit (estimate)', amount: income.cdbMonthly },
   ]).filter((p) => p.amount);
-  const credits = creditSchedule(cgeb, year).filter((p) => landed(p.date)).map((p) => ({ ...p, what: 'GST/HST credit' }));
+  const credits = creditSchedule(cgeb, year).filter((p) => landed(p.date)).map((p) => ({ ...p, what: 'Groceries and Essentials Benefit' }));
   // Logged entries count on the day they are logged, so today's expense is in today's export.
   const logged = (list, label, sign) => cleanEntries(list?.entries)
     .filter((e) => e.date.startsWith(String(year)) && e.date <= today)

@@ -1,7 +1,7 @@
 import Foundation
 
 enum CRADates {
-    /// Next GST/HST credit payment: the 5th of Jan/Apr/Jul/Oct.
+    /// Next Canada Groceries and Essentials Benefit payment (the GST/HST credit until July 2026): the 5th of Jan/Apr/Jul/Oct.
     static func nextGSTPayment(after date: Date = .now) -> Date {
         let cal = Calendar.current
         let year = cal.component(.year, from: date)
@@ -15,8 +15,4 @@ enum CRADates {
     static var nextGSTPaymentText: String {
         nextGSTPayment().formatted(date: .abbreviated, time: .omitted)
     }
-
-    // ponytail: last known quarterly amount — no live source (scraper covers BC Self-Serve,
-    // not CRA My Account). Upgrade path: CRA My Account integration or manual entry in Settings.
-    static let lastKnownGSTQuarterlyText = "$174.50"
 }

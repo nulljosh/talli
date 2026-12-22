@@ -30,7 +30,6 @@
   "Submitting...": "Envoi en cours...",
   "Active Benefits": "Prestations actives",
   "Income Assistance": "Aide au revenu",
-  "GST/HST Credit": "Crédit pour la TPS/TVH",
   "BC Renter's Tax Credit": "Crédit d'impôt pour locataires de la C.-B.",
   "$400/yr max": "400 $/an max",
   "Canada Workers Benefit": "Allocation canadienne pour les travailleurs",
@@ -68,5 +67,9 @@
   "File it in My Self Serve by the 5th, or the next cheque can be held.": "Remettez-le dans My Self Serve avant le 5, sinon le prochain chèque peut être retenu.",
   "Open the report": "Ouvrir le rapport",
   "I filed it": "Je l'ai remis",
-  "Not answered": "Sans réponse"
+  "Not answered": "Sans réponse",
+  "What changed": "Ce qui a changé",
+  "Official page": "Page officielle",
+  "Nothing new in the last year": "Rien de nouveau depuis un an",
+  "Groceries and Essentials Benefit": "Allocation pour l'épicerie et les besoins essentiels"
 }

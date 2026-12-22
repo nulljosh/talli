@@ -291,13 +291,6 @@
     "pa": "",
     "review": true
   },
-  "GST/HST Credit": {
-    "en": "GST/HST Credit",
-    "fr": "Crédit pour la TPS/TVH",
-    "zh": "",
-    "pa": "",
-    "review": true
-  },
   "BC Renter's Tax Credit": {
     "en": "BC Renter's Tax Credit",
     "fr": "Crédit d'impôt pour locataires de la C.-B.",
@@ -661,5 +654,42 @@
     "fil": "Hindi pa nasasagot",
     "ar": "لم تتم الإجابة",
     "fa": "پاسخ داده نشده"
+  },
+  "What changed": {
+    "en": "What changed",
+    "fr": "Ce qui a changé",
+    "zh": "有哪些变化",
+    "pa": "ਕੀ ਬਦਲਿਆ",
+    "es": "Qué cambió",
+    "fil": "Ano ang nagbago",
+    "ar": "ما الذي تغيّر",
+    "fa": "چه چیزی تغییر کرد"
+  },
+  "Official page": {
+    "en": "Official page",
+    "fr": "Page officielle",
+    "zh": "官方网页",
+    "pa": "ਅਧਿਕਾਰਤ ਪੰਨਾ",
+    "es": "Página oficial",
+    "fil": "Opisyal na pahina",
+    "ar": "الصفحة الرسمية",
+    "fa": "صفحهٔ رسمی"
+  },
+  "Nothing new in the last year": {
+    "en": "Nothing new in the last year",
+    "fr": "Rien de nouveau depuis un an",
+    "zh": "过去一年没有变化",
+    "pa": "ਪਿਛਲੇ ਸਾਲ ਵਿੱਚ ਕੁਝ ਨਵਾਂ ਨਹੀਂ",
+    "es": "Nada nuevo en el último año",
+    "fil": "Walang bago sa nakaraang taon",
+    "ar": "لا جديد خلال العام الماضي",
+    "fa": "در یک سال گذشته چیز تازه‌ای نیست"
+  },
+  "Groceries and Essentials Benefit": {
+    "en": "Groceries and Essentials Benefit",
+    "fr": "Allocation pour l'épicerie et les besoins essentiels",
+    "zh": "",
+    "pa": "",
+    "review": true
   }
 }

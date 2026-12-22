@@ -8,6 +8,8 @@ Talli is a BC disability benefits tracker on web, iPhone and Mac at talli.jaybul
 
 - iPhone 4.1.0 is live on the App Store since 2026-12-22. Mac 4.1.0 waits for App Store review and goes live by itself.
 - 4.2.0 is on TestFlight for iPhone and Mac (2026-12-22): which assistance you are on, the real monthly report form, no SIN, phone or PIN, and signing out clears everything on every device. It waits for Joshua's yes before the App Store. `ios-shots/` and `mac-shots/` branches build the next one.
+- 4.3.0 is on branch `ios-4.3`: What changed, the dental reminder, and no more built-in figures (the Mac's tax and apply pages, the iPhone's fixed GST credit and the Watch's benefit list all went stale). `ios-shots/4.3` and `mac-shots/4.3` build it.
+- Don't put a dollar figure in the apps. The server has them, and `check-figures` reads their official pages.
 - `npm run check-figures` reads the 40 official pages behind the benefit finder. Run it before each release, and in January and July when rates change.
 - January 2027: when BC posts the 2027 earnings limit, add it to `EARNINGS_EXEMPTION` in `src/programs/profiles.js`. Until then Talli uses the 2026 one and says so. `check-figures` complains from January 1.
 - Android and Linux are one Compose project in `kmp/` (see `docs/ARCHITECTURE.md`). There is no Java on the iMac: GitHub builds them and `kmp/qa/drive.py` uses the real app against a pretend server. A public Android download still needs a signing key.

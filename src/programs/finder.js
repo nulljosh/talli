@@ -196,7 +196,7 @@ const PROGRAMS = [
   {
     id: 'file_taxes', group: 'money', name: 'File your taxes, free',
     when: { taxes: ['no'] },
-    yearly: null, value: 'GST/HST credit, renter\'s credit and more',
+    yearly: null, value: 'Groceries and Essentials Benefit, renter\'s credit and more',
     why: 'You did not file last year. Almost every benefit on this list is paid from your tax return, even with no income.',
     how: [
       'A free tax clinic will file it for you if your income is modest. Bring your T5007 slip from the ministry.',

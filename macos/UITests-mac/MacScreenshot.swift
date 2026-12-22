@@ -42,12 +42,17 @@ final class MacScreenshot: XCTestCase {
     /// Status: every row opens, and clicking the tab again comes back.
     func testStatusRows() throws {
         let app = launch(["-demoTab", "1"], dark: true)
-        for row in ["Money tools", "Help and papers", "From your tax return", "Apply separately"] {
+        for row in ["Money tools", "Help and papers"] {
             let button = app.buttons[row].firstMatch
             XCTAssertTrue(button.waitForExistence(timeout: 5), "No row called \(row)")
             button.click()
-            XCTAssertFalse(app.buttons["Apply separately"].firstMatch.waitForExistence(timeout: 2), "\(row) did not open")
+            XCTAssertFalse(app.buttons["Help and papers"].firstMatch.waitForExistence(timeout: 2), "\(row) did not open")
             save(app, "status-" + row.lowercased().replacingOccurrences(of: " ", with: "-"))
+            if row == "Money tools" {
+                app.buttons["What changed"].firstMatch.click()
+                XCTAssertTrue(app.staticTexts["A new $1,000 for dental"].firstMatch.waitForExistence(timeout: 5), "What changed did not open")
+                save(app, "status-what-changed")
+            }
             app.buttons["Status"].firstMatch.click()
         }
     }

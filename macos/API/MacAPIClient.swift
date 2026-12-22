@@ -206,6 +206,10 @@ final class MacAPIClient: @unchecked Sendable {
         return try await send(path: "api/household", responseType: Household.self)
     }
 
+    func changes() async throws -> RuleChanges {
+        try await send(path: "api/changes", responseType: RuleChanges.self)
+    }
+
     func serviceRequests() async throws -> ServiceRequests {
         try await send(path: "api/requests", responseType: ServiceRequests.self)
     }

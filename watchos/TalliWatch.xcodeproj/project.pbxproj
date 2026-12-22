@@ -12,7 +12,6 @@
 		69388B3D57CAFBF8BF427160 /* PaymentGlance.swift in Sources */ = {isa = PBXBuildFile; fileRef = B283DB2161DC9443E164B5D3 /* PaymentGlance.swift */; };
 		90980628C2C7A26214D0E517 /* MessagesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20757C432BD6D90E0DDF267B /* MessagesView.swift */; };
 		AAFED37D10B48706CCEA3FCF /* WatchAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE149F270874070C21C023FD /* WatchAPI.swift */; };
-		B96D506DA8D48E779E52D9E8 /* BenefitsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B03FEF3506A072AB6E871A9 /* BenefitsView.swift */; };
 		E18D08B376492F94471017E5 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 94F109E0E9F7F38F74EF0D85 /* ContentView.swift */; };
 		E32AF54CFA7FDDF8BDB314F5 /* TallyWatchApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = C5A827D9C6400216FBDA11C4 /* TallyWatchApp.swift */; };
 		EF3A1E9C677709DD42D88F6E /* PaySchedule.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5147E3CAAF6E513B776E23E1 /* PaySchedule.swift */; };
@@ -25,7 +24,6 @@
 		27EB02C2757EBE4E94313A69 /* TalliWatch.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = TalliWatch.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		5147E3CAAF6E513B776E23E1 /* PaySchedule.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaySchedule.swift; sourceTree = "<group>"; };
 		94F109E0E9F7F38F74EF0D85 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
-		9B03FEF3506A072AB6E871A9 /* BenefitsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BenefitsView.swift; sourceTree = "<group>"; };
 		B283DB2161DC9443E164B5D3 /* PaymentGlance.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaymentGlance.swift; sourceTree = "<group>"; };
 		C31D7A2F96237C5C995C3522 /* PhoneSync.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhoneSync.swift; sourceTree = "<group>"; };
 		C5A827D9C6400216FBDA11C4 /* TallyWatchApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TallyWatchApp.swift; sourceTree = "<group>"; };
@@ -68,7 +66,6 @@
 		EA75598F479E6CC2D563643F /* Views */ = {
 			isa = PBXGroup;
 			children = (
-				9B03FEF3506A072AB6E871A9 /* BenefitsView.swift */,
 				20757C432BD6D90E0DDF267B /* MessagesView.swift */,
 				B283DB2161DC9443E164B5D3 /* PaymentGlance.swift */,
 			);
@@ -146,7 +143,6 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				B96D506DA8D48E779E52D9E8 /* BenefitsView.swift in Sources */,
 				E18D08B376492F94471017E5 /* ContentView.swift in Sources */,
 				90980628C2C7A26214D0E517 /* MessagesView.swift in Sources */,
 				EF3A1E9C677709DD42D88F6E /* PaySchedule.swift in Sources */,
