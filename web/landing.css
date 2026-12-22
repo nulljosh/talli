@@ -114,8 +114,6 @@ a:focus-visible, button:focus-visible { outline: 4px solid var(--ring); outline-
 .panel .msg b { font-size: 14px; line-height: 20px; font-weight: 600; } .panel .msg span { font-size: 13px; line-height: 18px; color: var(--l-sub); }
 @media (max-width: 980px) { .hero-demo { grid-template-columns: minmax(0, 350px); } .panel:not(:nth-child(2)) { display: none; } }
 @media (prefers-color-scheme: dark) { .panel { background: var(--l-surface); } .panel .meter { background: var(--l-line); } }
-/* iPhone and iPad Safari already put their own App Store banner over the page, so the button would be the second one */
-@supports (-webkit-touch-callout: none) { .has-banner { display: none; } }
 /* intro copy: 21 px, the most a paragraph gets */
 .lead, .body { text-wrap: pretty; max-width: 692px; font-size: 21px; line-height: 28px; letter-spacing: .011em; color: var(--l-sub); }
 .lead { margin: var(--sp-4) auto 0; }
