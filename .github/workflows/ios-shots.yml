@@ -1,0 +1,44 @@
+# Unit tests, then pictures of the iPhone app on made-up data (artifact "shots"): light, dark, a far payday, large text.
+# Runs by hand, or on a push to an ios-shots/ branch. Nothing is signed or uploaded.
+name: ios shots
+on:
+  workflow_dispatch:
+  push:
+    branches: ['ios-shots/**']
+permissions:
+  contents: read
+concurrency: { group: "ios-shots-${{ github.ref }}", cancel-in-progress: true }
+jobs:
+  shots:
+    runs-on: macos-26
+    timeout-minutes: 30
+    defaults: { run: { working-directory: ios } }
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          curl -fsSL -o "$RUNNER_TEMP/xg.zip" https://github.com/yonaskolb/XcodeGen/releases/download/2.49.1/xcodegen.zip
+          echo "85a9fc411a8d0c1679093b9cd56f6cc4d6b360758eb8a0819cc730e10730f63b  $RUNNER_TEMP/xg.zip" | shasum -a 256 -c
+          unzip -q "$RUNNER_TEMP/xg.zip" -d "$RUNNER_TEMP"; "$RUNNER_TEMP/xcodegen/bin/xcodegen"
+      - name: Build and test
+        run: |
+          D=$(xcrun simctl list devices available -j | python3 -c "
+          import json,sys
+          print([d['udid'] for k,v in sorted(json.load(sys.stdin)['devices'].items()) if 'iOS-26' in k for d in v if d['name'].startswith('iPhone') and d['name'].endswith('Pro')][-1])")
+          echo "D=$D" >> "$GITHUB_ENV"
+          xcodebuild test -quiet -scheme Talli -destination "id=$D" -derivedDataPath build COMPILER_INDEX_STORE_ENABLE=NO CODE_SIGN_IDENTITY=- DEVELOPMENT_TEAM= > build.log 2>&1 \
+            || { grep -E 'error:|failed' build.log | sort -u | cut -c1-400 | head -40; tail -30 build.log | cut -c1-400; exit 1; }
+      - name: Pictures
+        run: |
+          mkdir -p out; ID=com.heyitsmejosh.tally; APP=build/Build/Products/Debug-iphonesimulator/Talli.app
+          xcrun simctl bootstatus "$D" -b > /dev/null
+          xcrun simctl status_bar "$D" override --time 9:41 --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3
+          xcrun simctl install "$D" "$APP"; V=$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' "$APP/Info.plist")
+          shot() { local n=$1; shift; xcrun simctl launch --terminate-running-process "$D" $ID UITEST_SNAPSHOT -whats_new_seen_version "$V" "$@" > /dev/null; sleep 8; xcrun simctl io "$D" screenshot "out/$n.png"; }
+          xcrun simctl ui "$D" appearance light; sleep 20
+          shot warmup; rm out/warmup.png
+          shot light-far -demoDays 31; shot light-tomorrow; shot light-today -demoDays 0
+          xcrun simctl ui "$D" appearance dark; shot dark-far -demoDays 31
+          xcrun simctl ui "$D" appearance light; xcrun simctl ui "$D" content_size accessibility-large; shot large-text -demoDays 31
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: shots, path: ios/out }

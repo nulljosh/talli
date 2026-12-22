@@ -422,3 +422,38 @@ final class SupplementRowsTests: XCTestCase {
         XCTAssertEqual(rows.map(\.key), ["transport2026-10-21", "diet2026-11-25"])
     }
 }
+
+// MARK: - Home payment row
+
+@MainActor
+final class HomePaymentTests: XCTestCase {
+    private func state(payday offset: Int) -> AppState {
+        let state = AppState()
+        let date = Calendar.current.date(byAdding: .day, value: offset, to: Date())!
+        state.dashboard = DashboardData(
+            paymentAmount: "$1,735.50",
+            nextPaymentDate: date.formatted(Date.ISO8601FormatStyle(timeZone: .current).year().month().day()),
+            statusMessages: []
+        )
+        state.paidStatus = nil
+        return state
+    }
+
+    func testPaydayItselfCountsAsToday() {
+        XCTAssertEqual(state(payday: 0).daysUntilPayment, 0)
+        XCTAssertNil(state(payday: -1).daysUntilPayment)
+    }
+
+    func testAsksOnlyOnceTheChequeIsDue() {
+        XCTAssertTrue(state(payday: 0).isPaymentRowDue)
+        XCTAssertTrue(state(payday: 1).isPaymentRowDue)
+        // 31 days out is always next month, so this month's cheque is behind us
+        XCTAssertTrue(state(payday: 31).isPaymentRowDue)
+    }
+
+    func testCentsAreKept() {
+        let state = state(payday: 5)
+        XCTAssertTrue(state.exactMoneyText(1535.5).hasSuffix("1,535.50"))
+        XCTAssertTrue(state.exactMoneyText(200).hasSuffix("200"))
+    }
+}

@@ -64,6 +64,8 @@ struct MissedPaymentView: View {
     let fetch: () async throws -> MissedPayment
     /// Marks the cheque for this month key (YYYY-MM) as received.
     let arrived: (_ month: String) async -> Void
+    /// True while the card is up, so Home can drop its own "Paid yet?".
+    var showing: Binding<Bool> = .constant(false)
 
     @State private var data: MissedPayment?
     @State private var open = false
@@ -78,6 +80,7 @@ struct MissedPaymentView: View {
     private func load() async {
         guard let d = try? await fetch() else { return }
         data = d
+        showing.wrappedValue = d.missed != nil
         await MissedPaymentReminders.schedule(d.watch)
     }
 
@@ -125,8 +128,8 @@ struct MissedPaymentView: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(14)
-        .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Color.orange.opacity(0.08)))
-        .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(Color.orange.opacity(0.35)))
+        .padding(16)
+        .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(Color.orange.opacity(0.08)))
+        .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(Color.orange.opacity(0.35)))
     }
 }
