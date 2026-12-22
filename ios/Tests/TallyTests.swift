@@ -414,7 +414,7 @@ final class ReportSubmissionResponseTests: XCTestCase {
 }
 
 final class SupplementRowsTests: XCTestCase {
-    func testOneRowPerSupplement() {
+    @MainActor func testOneRowPerSupplement() {
         let e = { (id: String, date: String) in
             Supplements.Event(id: id, name: id, date: date, amount: 52, kind: "cheque", remindOn: date, remind: true)
         }

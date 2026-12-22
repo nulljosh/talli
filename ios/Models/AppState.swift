@@ -86,6 +86,7 @@ final class AppState {
     init() {
         if Self.isSnapshot {
             isAuthenticated = true
+            selectedTabIndex = UserDefaults.standard.integer(forKey: "demoTab")
             // Dates relative to today, so store shots never show a past payday
             // or a "Never synced" banner.
             let day: (Int) -> String = { offset in
