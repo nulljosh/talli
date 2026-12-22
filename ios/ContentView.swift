@@ -446,7 +446,7 @@ private struct DashboardScreen: View {
 
                 if let review = appState.yearReview, !review.items.isEmpty {
                     HStack {
-                        Text("\(String(review.year)) in review\(review.complete ? "" : " so far")").foregroundStyle(.secondary)
+                        Text("\(String(review.year)) in review\(review.complete ? "" : " so far"), estimated").foregroundStyle(.secondary)
                         Spacer()
                         Text(appState.moneyText(review.totals.all)).fontWeight(.semibold)
                     }
@@ -457,6 +457,8 @@ private struct DashboardScreen: View {
                         Label("Export for tax time", systemImage: "square.and.arrow.up")
                     }
                     .font(.footnote)
+                    Text("Benefits are counted at today's rate. Use your tax slips for the real totals.")
+                        .font(.caption).foregroundStyle(.secondary)
                 }
 
                 ForEach(appState.incomeRates, id: \.label) { rate in
