@@ -71,20 +71,22 @@ class Linux:
     def words(self):
         """Reads the window with OCR: every line, and every run of words in it."""
         self.picture("now")
-        # One pass for dark text on white, one for a pale button, one for white text on the sky.
+        # Two passes for dark text on the cards, then one for the sign-in fields and one for white text on the sky,
+        # which compare each spot with what is around it instead of using one cut-off.
         rows, lines = {}, []
-        for page, look, layout in (("dark", ["-threshold", "62%"], "6"), ("pale", ["-threshold", "82%"], "11"), ("white", ["-threshold", "88%", "-negate"], "11")):
-            run("convert", f"{OUT}/now.png", "-colorspace", "Gray", "-resize", "250%", *look, f"/tmp/{page}.png")
-            lines += [f"{page}\t{l}" for l in run("tesseract", f"/tmp/{page}.png", "-", "--psm", layout, "tsv").decode().splitlines()[1:]]
+        for page, size, look, layout in (("cards", 150, ["-threshold", "75%"], "11"), ("rows", 150, ["-threshold", "75%", "-negate"], "6"),
+                                         ("fields", 250, ["-negate", "-lat", "40x40+12%", "-negate"], "11"), ("sky", 250, ["-lat", "40x40+12%", "-negate"], "6")):
+            run("convert", f"{OUT}/now.png", "-alpha", "off", "-colorspace", "Gray", "-resize", f"{size}%", *look, f"/tmp/{page}.png")
+            lines += [f"{page}\t{size / 100}\t{l}" for l in run("tesseract", f"/tmp/{page}.png", "-", "--psm", layout, "tsv").decode().splitlines()[1:]]
         for line in lines:
             c = line.split("\t")
-            page = c.pop(0)
+            page, size = c.pop(0), float(c.pop(0))
             if len(c) == 12 and c[11].strip():
-                rows.setdefault((page, *c[2:5]), []).append((c[11], int(c[6]), int(c[7]), int(c[8]), int(c[9])))
+                rows.setdefault((page, size, *c[2:5]), []).append((c[11], int(c[6]), int(c[7]), int(c[8]), int(c[9])))
         out = []
-        for ws in rows.values():
+        for (_, size, *_), ws in rows.items():
             x0, x1 = ws[0][1], ws[-1][1] + ws[-1][3]
-            out.append((" ".join(w[0] for w in ws), int((x0 + x1) / 5), int((ws[0][2] + ws[0][4] / 2) / 2.5)))
+            out.append((" ".join(w[0] for w in ws), int((x0 + x1) / 2 / size), int((ws[0][2] + ws[0][4] / 2) / size)))
         return out
 
     def tap(self, x, y): run("xdotool", "mousemove", str(x), str(y), "sleep", "0.1", "click", "1")
@@ -106,7 +108,8 @@ def plain(text):
 def find(text, wait=20):
     end = time.time() + wait
     while time.time() < end:
-        for w in ui.words():
+        # the whole words first: "Password" is the field, not "doesn't keep your password"
+        for w in sorted(ui.words(), key=lambda w: w[0].strip().lower() != text.lower()):
             if text.lower() in w[0].lower() or (KIND == "linux" and plain(text) in plain(w[0])):
                 return w
         time.sleep(0.5)
@@ -141,6 +144,8 @@ def sign_in(password):
     ui.type(password)
     ui.hide_keys()
     time.sleep(0.5)
+    if KIND == "linux":  # the Enter key, as people do on a desktop
+        return run("xdotool", "key", "Return")
     hits = [w for w in ui.words() if plain(w[0]) == plain("Sign in")]
     if hits:
         ui.tap(hits[-1][1], hits[-1][2])

@@ -40,6 +40,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -51,6 +52,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -60,6 +62,7 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import com.nulljosh.talli.res.Res
 import com.nulljosh.talli.res.icon
@@ -107,21 +110,25 @@ private fun Tabs(model: AppModel) {
             }
         },
         bottomBar = {
-            NavigationBar {
-                Tab.entries.forEach { t ->
-                    NavigationBarItem(
-                        selected = tab == t,
-                        onClick = {
-                            tab = t
-                            inside = null
-                        },
-                        icon = {
-                            BadgedBox(badge = { if (t == Tab.Messages && model.unread > 0) Badge { Text("${model.unread}") } }) {
-                                Icon(t.icon, contentDescription = null)
-                            }
-                        },
-                        label = { Text(t.label) },
-                    )
+            // Four labels side by side: past this size they break in half, so the bar stops growing here.
+            val screen = LocalDensity.current
+            CompositionLocalProvider(LocalDensity provides Density(screen.density, screen.fontScale.coerceAtMost(1.3f))) {
+                NavigationBar {
+                    Tab.entries.forEach { t ->
+                        NavigationBarItem(
+                            selected = tab == t,
+                            onClick = {
+                                tab = t
+                                inside = null
+                            },
+                            icon = {
+                                BadgedBox(badge = { if (t == Tab.Messages && model.unread > 0) Badge { Text("${model.unread}") } }) {
+                                    Icon(t.icon, contentDescription = null)
+                                }
+                            },
+                            label = { Text(t.label) },
+                        )
+                    }
                 }
             }
         },

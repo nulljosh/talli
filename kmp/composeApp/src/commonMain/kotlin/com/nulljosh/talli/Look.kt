@@ -22,9 +22,11 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
@@ -58,6 +60,7 @@ private val Light = lightColorScheme(
     onSurfaceVariant = Color(0xFF6A6A70),
     surfaceVariant = Color(0xFFE9EBF0),
     surfaceContainer = Color.White,
+    surfaceContainerHigh = Color.White, // the refresh circle; its own default is pale purple
     outline = Color(0xFF8A8D94),
     outlineVariant = Color(0xFFDDDFE4),
     error = Color(0xFFC62828),
@@ -75,6 +78,7 @@ private val Dark = darkColorScheme(
     onSurfaceVariant = Color(0xFFA1A1A8),
     surfaceVariant = Color(0xFF2C2C2E),
     surfaceContainer = Color(0xFF1C1C1E),
+    surfaceContainerHigh = Color(0xFF2C2C2E),
     outline = Color(0xFF7C7C82),
     outlineVariant = Color(0xFF38383A),
     error = Color(0xFFFF8A80),
@@ -166,3 +170,8 @@ fun RowButton(icon: ImageVector, title: String, trailing: String? = null, tint: 
         Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = MaterialTheme.colorScheme.outline)
     }
 }
+
+/** A quiet button inside a card. Blue, because it does something. */
+@Composable
+fun SmallButton(title: String, onClick: () -> Unit) =
+    OutlinedButton(onClick, colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.primary)) { Text(title) }

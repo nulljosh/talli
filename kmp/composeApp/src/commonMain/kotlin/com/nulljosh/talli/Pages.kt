@@ -28,7 +28,6 @@ import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
@@ -75,8 +74,8 @@ fun HomePage(model: AppModel, open: (Inside) -> Unit) {
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            OutlinedButton(onClick = { web.openUri(REPORT) }) { Text("Open the report") }
-                            OutlinedButton(onClick = { scope.launch { model.setFiled() } }) { Text("I filed it") }
+                            SmallButton("Open the report") { web.openUri(REPORT) }
+                            SmallButton("I filed it") { scope.launch { model.setFiled() } }
                         }
                     }
                 }
@@ -91,8 +90,8 @@ fun HomePage(model: AppModel, open: (Inside) -> Unit) {
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            OutlinedButton(onClick = { scope.launch { model.setAssistance("pwd") } }) { Text("Yes, I'm on PWD") }
-                            OutlinedButton(onClick = { scope.launch { model.setAssistance("income") } }) { Text("No, income assistance") }
+                            SmallButton("Yes, I'm on PWD") { scope.launch { model.setAssistance("pwd") } }
+                            SmallButton("No, income assistance") { scope.launch { model.setAssistance("income") } }
                         }
                     }
                 }
