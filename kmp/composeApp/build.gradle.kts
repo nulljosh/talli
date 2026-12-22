@@ -45,6 +45,10 @@ android {
         versionName = appVersion
     }
 
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
     buildFeatures { buildConfig = true }
     sourceSets["debug"].manifest.srcFile("src/debug/AndroidManifest.xml")
 

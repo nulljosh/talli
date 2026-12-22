@@ -74,6 +74,8 @@ jobs:
           mkdir -p out && cp composeApp/build/compose/binaries/main/deb/*.deb out/Talli-linux.deb
       - name: Install it and use it on a desktop
         run: |
+          # Every real desktop has this folder; a bare server does not, and the menu entry needs it.
+          sudo mkdir -p /usr/share/desktop-directories
           sudo apt-get update -q && sudo apt-get install -qy ./out/Talli-linux.deb openbox xvfb xdotool imagemagick tesseract-ocr
           node qa/server.mjs & sleep 1
           xvfb-run -s "-screen 0 480x830x24" bash -c 'openbox & sleep 1; python3 qa/drive.py linux /opt/talli/bin/Talli shots'
