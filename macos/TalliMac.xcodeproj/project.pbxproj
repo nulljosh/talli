@@ -12,6 +12,7 @@
 		0EA33B911B3F3779F824707F /* MacMessagesWidgetView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C072FBCF9110200380F476B0 /* MacMessagesWidgetView.swift */; };
 		1C494B27EB216DC876FE0B01 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 18DFF365F0A8A61B2D84DCEA /* Localizable.xcstrings */; };
 		1FB85B34B74BF2B55A8A09AB /* MacPaymentProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 04123E4DE54AEC07C172692B /* MacPaymentProvider.swift */; };
+		24DF9932704FB93325F1F522 /* IncomeRates.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A097921770F224846247D67 /* IncomeRates.swift */; };
 		262A22CE6BF93C0383B955DD /* ReplyDraftView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0F276790013EC2CE25DF8628 /* ReplyDraftView.swift */; };
 		2BFE7BB853AC5061BC19930A /* BenefitFinderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C6B6CC9EE695861B514B1B3E /* BenefitFinderView.swift */; };
 		33981909AF9C8FE1F5F103AA /* MacWidgetModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5ED7313B160FD0FF894E40D8 /* MacWidgetModels.swift */; };
@@ -45,7 +46,7 @@
 		ADBE475EB7B2A87AEB9C56F5 /* MacBenefitsWidgetView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 062CBBD651BF3B7840A05137 /* MacBenefitsWidgetView.swift */; };
 		BA754998B3E06F2C78A3736B /* WhatIfView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6B9D9EB6EE47D57070956E7B /* WhatIfView.swift */; };
 		BD5F06B0F345041058A17DB5 /* MoneyLogView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5F55197E858DBDE48C650A6B /* MoneyLogView.swift */; };
-		C1BB49D27DA0F229F5BCB559 /* Talli.icon in Resources */ = {isa = PBXBuildFile; fileRef = 251C0D379D90012F2C004BED /* Talli.icon */; };
+		CAB477D8C747A33C79294DAC /* Talli.icon in Resources */ = {isa = PBXBuildFile; fileRef = 86C2531CA362C8DD3DD3F8B6 /* Talli.icon */; };
 		D412A3951DDD2F429C2AD8B5 /* MissedPaymentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FC836C03A941F59F7F9E7969 /* MissedPaymentView.swift */; };
 		D853CC88E2F2AA414F49A0F4 /* MenuBarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 157164338A4CCD3BF1A78665 /* MenuBarView.swift */; };
 		E0C62E645C1F0CCA400409BE /* MacBenefitsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E8F1A38A3AC93D42AAC4788 /* MacBenefitsView.swift */; };
@@ -56,6 +57,7 @@
 		EF8B10E0AA773E76C24C9A80 /* HeroAmountView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3CEE954016BFE5B3B80576E8 /* HeroAmountView.swift */; };
 		EFAB26E030814FF7E12D8842 /* MacContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE7649C882F2163916854457 /* MacContentView.swift */; };
 		F70A221F7E7CE17DEFD24A8F /* MacScreenshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1777E1F0FD107545870F598B /* MacScreenshot.swift */; };
+		F9FD1C5386612ACBDF281238 /* MacDemo.swift in Sources */ = {isa = PBXBuildFile; fileRef = 128A940B9251670D1AC1BA4F /* MacDemo.swift */; };
 		FE54456A85A43D8DA0EA53FE /* MacSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2615E3D7DB09C29DCA9C3FD /* MacSettingsView.swift */; };
 /* End PBXBuildFile section */
 
@@ -97,14 +99,15 @@
 		05FA7959072F830F8EBC320B /* MacMessagesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacMessagesView.swift; sourceTree = "<group>"; };
 		062CBBD651BF3B7840A05137 /* MacBenefitsWidgetView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacBenefitsWidgetView.swift; sourceTree = "<group>"; };
 		0A060B11CBCC45C70386C9EC /* View+Glass.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "View+Glass.swift"; sourceTree = "<group>"; };
+		0A097921770F224846247D67 /* IncomeRates.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = IncomeRates.swift; path = ../ios/Helpers/IncomeRates.swift; sourceTree = "<group>"; };
 		0B9E0207C5FB90460AD766D6 /* VaultCrypto.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = VaultCrypto.swift; path = ../ios/Helpers/VaultCrypto.swift; sourceTree = "<group>"; };
 		0D030510F08CCF7A53BC96D8 /* ProvinceView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ProvinceView.swift; path = ../ios/Views/ProvinceView.swift; sourceTree = "<group>"; };
 		0F276790013EC2CE25DF8628 /* ReplyDraftView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ReplyDraftView.swift; path = ../ios/Views/ReplyDraftView.swift; sourceTree = "<group>"; };
+		128A940B9251670D1AC1BA4F /* MacDemo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacDemo.swift; sourceTree = "<group>"; };
 		14B804F5322DFCB122FB9F7F /* PaydayNotificationScheduler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaydayNotificationScheduler.swift; sourceTree = "<group>"; };
 		157164338A4CCD3BF1A78665 /* MenuBarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuBarView.swift; sourceTree = "<group>"; };
 		1777E1F0FD107545870F598B /* MacScreenshot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacScreenshot.swift; sourceTree = "<group>"; };
 		18DFF365F0A8A61B2D84DCEA /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; name = Localizable.xcstrings; path = ../ios/Talli/Localizable.xcstrings; sourceTree = "<group>"; };
-		251C0D379D90012F2C004BED /* Talli.icon */ = {isa = PBXFileReference; lastKnownFileType = wrapper.icon; path = Talli.icon; sourceTree = "<group>"; };
 		35CDC1BFFFCBA70971A4CB04 /* OfflineCache.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = OfflineCache.swift; path = ../ios/API/OfflineCache.swift; sourceTree = "<group>"; };
 		3CEE954016BFE5B3B80576E8 /* HeroAmountView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = HeroAmountView.swift; path = ../ios/Views/HeroAmountView.swift; sourceTree = "<group>"; };
 		48E32F1F139E0300D6FE0DD4 /* RdspTrackerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = RdspTrackerView.swift; path = ../ios/Views/RdspTrackerView.swift; sourceTree = "<group>"; };
@@ -124,6 +127,7 @@
 		7FC9A210E99291A8C8846278 /* BudgetView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = BudgetView.swift; path = ../ios/Views/BudgetView.swift; sourceTree = "<group>"; };
 		820D2D77B4B42CA704458872 /* LifeChangeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = LifeChangeView.swift; path = ../ios/Views/LifeChangeView.swift; sourceTree = "<group>"; };
 		830C9DAD4CB8EB0B56C93532 /* MacMessagesProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacMessagesProvider.swift; sourceTree = "<group>"; };
+		86C2531CA362C8DD3DD3F8B6 /* Talli.icon */ = {isa = PBXFileReference; lastKnownFileType = wrapper.icon; path = Talli.icon; sourceTree = "<group>"; };
 		88B70B1E59CAC8CFE93C5192 /* MacPaymentWidgetView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacPaymentWidgetView.swift; sourceTree = "<group>"; };
 		8BBF5DC9265AA483FE918838 /* SupplementsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = SupplementsView.swift; path = ../ios/Views/SupplementsView.swift; sourceTree = "<group>"; };
 		8BD57939601D50F6E8BA4261 /* TallyMacWidgets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TallyMacWidgets.swift; sourceTree = "<group>"; };
@@ -165,7 +169,7 @@
 				F43E646ACA7EBF77AD017050 /* Models */,
 				8C4A0361C16E78839B42B575 /* Notifications */,
 				B539B1984E07A1F774572A8C /* Shared */,
-				EA1286BFD66E4C0AFD7AC9D4 /* talli */,
+				35ED347A65C29FEFC5623AAC /* talli-mac */,
 				2ED134DA62A66DFB27FEA399 /* UITests-mac */,
 				3D285039F000D03C4B4940DA /* Views */,
 				492E05BCAA24E42AAC03DF51 /* widgets-macos */,
@@ -179,6 +183,15 @@
 				1777E1F0FD107545870F598B /* MacScreenshot.swift */,
 			);
 			path = "UITests-mac";
+			sourceTree = "<group>";
+		};
+		35ED347A65C29FEFC5623AAC /* talli-mac */ = {
+			isa = PBXGroup;
+			children = (
+				86C2531CA362C8DD3DD3F8B6 /* Talli.icon */,
+			);
+			name = "talli-mac";
+			path = ..;
 			sourceTree = "<group>";
 		};
 		3D285039F000D03C4B4940DA /* Views */ = {
@@ -244,6 +257,7 @@
 				7FC9A210E99291A8C8846278 /* BudgetView.swift */,
 				3CEE954016BFE5B3B80576E8 /* HeroAmountView.swift */,
 				8E72C03997D1F41B7F549D1D /* HouseholdView.swift */,
+				0A097921770F224846247D67 /* IncomeRates.swift */,
 				820D2D77B4B42CA704458872 /* LifeChangeView.swift */,
 				18DFF365F0A8A61B2D84DCEA /* Localizable.xcstrings */,
 				FC836C03A941F59F7F9E7969 /* MissedPaymentView.swift */,
@@ -282,21 +296,13 @@
 			path = API;
 			sourceTree = "<group>";
 		};
-		EA1286BFD66E4C0AFD7AC9D4 /* talli */ = {
-			isa = PBXGroup;
-			children = (
-				251C0D379D90012F2C004BED /* Talli.icon */,
-			);
-			name = talli;
-			path = ..;
-			sourceTree = "<group>";
-		};
 		F43E646ACA7EBF77AD017050 /* Models */ = {
 			isa = PBXGroup;
 			children = (
 				79CBD8FE26068852E5F5F68A /* MacAppState.swift */,
 				F4930CF3650A5DB9147EC008 /* MacDashboardData.swift */,
 				0063D30817D7671F1A44BEBE /* MacDateParsing.swift */,
+				128A940B9251670D1AC1BA4F /* MacDemo.swift */,
 				69E81E71FDBE76CCEBE81E8B /* MacKeychainHelper.swift */,
 			);
 			path = Models;
@@ -411,7 +417,7 @@
 			files = (
 				50F007C8ED5F7741F41E0EBF /* Assets.xcassets in Resources */,
 				1C494B27EB216DC876FE0B01 /* Localizable.xcstrings in Resources */,
-				C1BB49D27DA0F229F5BCB559 /* Talli.icon in Resources */,
+				CAB477D8C747A33C79294DAC /* Talli.icon in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -442,6 +448,7 @@
 				67FFF6B3CA44FA20564BBF03 /* BudgetView.swift in Sources */,
 				EF8B10E0AA773E76C24C9A80 /* HeroAmountView.swift in Sources */,
 				7D738ACB385D7AE4B3199FDF /* HouseholdView.swift in Sources */,
+				24DF9932704FB93325F1F522 /* IncomeRates.swift in Sources */,
 				9970C0419C5476CCCF1364E1 /* LifeChangeView.swift in Sources */,
 				A839CE61888A245D80B8D1F0 /* MacAPIClient.swift in Sources */,
 				96EF9878497D55C2DDFEEA15 /* MacAppState.swift in Sources */,
@@ -450,6 +457,7 @@
 				9F9A91B6041B0F94E4BD1EBC /* MacDashboardData.swift in Sources */,
 				3ACBE59547C0062B7CB46C8C /* MacDashboardView.swift in Sources */,
 				91FABDD641A8C4DC1ABAFF72 /* MacDateParsing.swift in Sources */,
+				F9FD1C5386612ACBDF281238 /* MacDemo.swift in Sources */,
 				ED2BAC1574BB8A3955DBAA22 /* MacKeychainHelper.swift in Sources */,
 				37B920D785FAE2470C585861 /* MacLoginView.swift in Sources */,
 				07A9B0E0E1C466F977932E80 /* MacMessagesView.swift in Sources */,
@@ -534,7 +542,7 @@
 				INFOPLIST_FILE = "TalliWidgets-Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = "Talli Widgets";
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks @executable_path/../../../../Frameworks";
-				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MACOSX_DEPLOYMENT_TARGET = 13.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.heyitsmejosh.tally.widgets;
 				SDKROOT = macosx;
 			};
@@ -587,8 +595,8 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				MACOSX_DEPLOYMENT_TARGET = 14.0;
-				MARKETING_VERSION = 4.0.0;
+				MACOSX_DEPLOYMENT_TARGET = 13.0;
+				MARKETING_VERSION = 4.1.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -609,7 +617,7 @@
 				INFOPLIST_FILE = "TalliWidgets-Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = "Talli Widgets";
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks @executable_path/../../../../Frameworks";
-				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MACOSX_DEPLOYMENT_TARGET = 13.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.heyitsmejosh.tally.widgets;
 				SDKROOT = macosx;
 			};
@@ -668,8 +676,8 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				MACOSX_DEPLOYMENT_TARGET = 14.0;
-				MARKETING_VERSION = 4.0.0;
+				MACOSX_DEPLOYMENT_TARGET = 13.0;
+				MARKETING_VERSION = 4.1.0;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;

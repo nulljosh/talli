@@ -21,6 +21,8 @@ targets:
         group: Shared
       - path: ../ios/Views/ProvinceView.swift
         group: Shared
+      - path: ../ios/Helpers/IncomeRates.swift
+        group: Shared
       - path: ../ios/API/OfflineCache.swift
         group: Shared
       - path: ../ios/Views/RdspTrackerView.swift

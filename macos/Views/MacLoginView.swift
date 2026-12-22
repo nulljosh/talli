@@ -12,9 +12,10 @@ struct MacLoginView: View {
         VStack(spacing: 24) {
             Spacer()
 
-            Image(systemName: "chart.bar.doc.horizontal")
-                .font(.system(size: 56))
-                .foregroundStyle(Color.bcPrimary)
+            Image(nsImage: NSApp.applicationIconImage)
+                .resizable()
+                .frame(width: 96, height: 96)
+                .accessibilityHidden(true)
 
             Text("Talli")
                 .font(.system(size: 36, weight: .bold))
@@ -51,7 +52,7 @@ struct MacLoginView: View {
                 .frame(width: 200)
             }
             .buttonStyle(.borderedProminent)
-            .tint(Color.bcPrimary)
+            .tint(Color.bcDeep)
             .disabled(username.isEmpty || password.isEmpty || appState.isLoading)
 
             if let error = appState.errorMessage {
@@ -72,6 +73,7 @@ struct MacLoginView: View {
             Spacer()
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(Color.macPage.ignoresSafeArea())
         .sheet(isPresented: $showFederal) {
             NavigationStack {
                 ScrollView { BenefitFinderView { try await MacAPIClient.shared.federalFinder(answers: $0) }.frame(maxWidth: 680).padding(24) }
