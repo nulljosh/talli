@@ -3,210 +3,62 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Talli -- Sign In</title>
+  <title>Sign in | Talli</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml">
   <meta name="view-transition" content="same-origin">
-  <link rel="stylesheet" href="/tokens.css">
+  <link rel="stylesheet" href="/tokens.css?v=2">
   <style>
+    /* The landing's place: dawn in light mode, night in dark, with the form standing in the hills. */
     *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    :root { --range: url(/art/range-dawn.svg); --hills: url(/art/hills-dawn.svg); --card: var(--color-bg, #fff); --field: var(--color-bg2, #f5f5f7); --ink: var(--color-text, #1d1d1f); --soft: color-mix(in srgb, var(--ink) 70%, var(--card)); }
+    [data-theme="dark"] { --range: url(/art/range-night.svg); --hills: url(/art/hills-night.svg); --card: var(--color-bg2, #1c1c1e); --field: #2c2c2e; }
+    body { font: 400 17px/24px -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Helvetica, Arial, sans-serif; letter-spacing: -.022em; min-height: 100dvh; display: flex; flex-direction: column; color: #fff; -webkit-font-smoothing: antialiased;
+      background: linear-gradient(var(--sky-top) 0, var(--sky-mid) 46%, var(--sky-low) 72%, var(--sky-warm) 88%) var(--sky-mid); }
+    .scene { position: fixed; inset: auto 0 0; height: max(min(44vh, 420px), 18vw); z-index: -1; pointer-events: none; }
+    .scene i { position: absolute; inset: auto 0 0; background: var(--hills) center bottom / max(100%, 900px) 100% no-repeat; height: 45%; }
+    .scene i:first-child { background: var(--range) center bottom / auto 100% repeat-x; height: 100%; bottom: 20%; }
 
-    html { scroll-behavior: smooth; }
+    nav { padding: 0 20px; }
+    nav .inner { max-width: 980px; margin: 0 auto; height: 56px; display: flex; align-items: center; justify-content: space-between; }
+    .wordmark { display: flex; align-items: center; gap: 8px; min-height: 44px; font-weight: 600; font-size: 20px; color: #fff; text-decoration: none; }
+    .wordmark img { width: 28px; height: 28px; }
+    .theme-toggle { background: none; border: 0; cursor: pointer; border-radius: 50%; color: #fff; display: grid; place-items: center; width: 44px; height: 44px; margin-right: -12px; }
+    .theme-toggle svg { width: 20px; height: 20px; }
 
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Helvetica, Arial, sans-serif;
-      font-weight: 400;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.6;
-      min-height: 100dvh;
-      -webkit-font-smoothing: antialiased;
-    }
-
-    /* ── Nav ── */
-    nav {
-      position: sticky;
-      top: 0;
-      z-index: 10;
-      background: var(--bg);
-      border-bottom: 1px solid var(--border);
-      padding: 0 clamp(1rem, 5vw, 3rem);
-    }
-    nav .inner {
-      max-width: 640px;
-      margin: 0 auto;
-      height: 56px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-    .wordmark { display: flex; align-items: center; gap: 8px; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", Helvetica, Arial, sans-serif; font-weight: 500; font-size: 18px; letter-spacing: .1em; text-transform: uppercase; color: var(--text); text-decoration: none; }
-    .wordmark img { width: 28px; height: 28px; border-radius: 22.5%; }
-
-    .theme-toggle {
-      background: none;
-      border: 1px solid var(--border);
-      cursor: pointer;
-      border-radius: 50%;
-      color: var(--text-secondary);
-      transition: color 0.3s, border-color 0.3s;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      width: 32px;
-      height: 32px;
-      flex-shrink: 0;
-    }
-    .theme-toggle:hover { color: var(--text); border-color: var(--text-tertiary); }
-    .theme-toggle svg { width: 14px; height: 14px; }
-
-    /* ── Page shell ── */
-    .page {
-      max-width: 640px;
-      margin: 0 auto;
-      padding: 0 clamp(1rem, 5vw, 3rem);
-      padding-left: max(clamp(1rem, 5vw, 3rem), env(safe-area-inset-left));
-      padding-right: max(clamp(1rem, 5vw, 3rem), env(safe-area-inset-right));
-      padding-bottom: max(4rem, env(safe-area-inset-bottom));
-    }
-
-    /* ── Form ── */
-    .form-wrap {
-      padding: clamp(3rem, 8vw, 5rem) 0 clamp(2rem, 5vw, 3rem);
-      max-width: 360px;
-    }
-
-    .form-heading {
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Helvetica, Arial, sans-serif;
-      font-size: clamp(1.75rem, 5vw, 2.25rem);
-      font-weight: 700;
-      letter-spacing: -0.04em;
-      line-height: 1.1;
-      margin-bottom: 0.375rem;
-    }
-
-    .form-sub {
-      font-size: 0.9375rem;
-      color: var(--text-secondary);
-      margin-bottom: 2.25rem;
-    }
-
-    .field {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      margin-bottom: 1.125rem;
-    }
-
-    label {
-      font-size: 0.6875rem;
-      font-weight: 600;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      color: var(--text-secondary); /* tertiary was 2.1:1 */
-    }
-
-    input[type="text"],
-    input[type="password"] {
-      width: 100%;
-      background: var(--bg2);
-      border: 1px solid var(--border2);
-      border-radius: 10px;
-      padding: 12px 14px;
-      font-family: inherit;
-      font-size: 1rem; /* 16px, so iOS does not zoom into the field now that pinch zoom is allowed */
-      color: var(--text);
-      outline: none;
-      transition: border-color 0.2s;
-      -webkit-appearance: none;
-    }
-    input[type="text"]:focus,
-    input[type="password"]:focus {
-      border-color: var(--link, var(--accent));
-    }
-    input::placeholder { color: var(--text-tertiary); }
-
-    .checkbox-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 1.5rem;
-    }
-    .checkbox-row input[type="checkbox"] {
-      width: 16px;
-      height: 16px;
-      accent-color: var(--link, var(--accent));
-      cursor: pointer;
-    }
-    .checkbox-row label {
-      font-size: 0.875rem;
-      font-weight: 400;
-      letter-spacing: 0;
-      text-transform: none;
-      color: var(--text-secondary);
-      cursor: pointer;
-    }
-
-    .btn-submit {
-      width: 100%;
-      background: var(--accent-strong, var(--accent));
-      color: #fff;
-      font-family: inherit;
-      font-size: 0.9375rem;
-      font-weight: 600;
-      letter-spacing: -0.01em;
-      border: none;
-      border-radius: 100px;
-      padding: 14px 32px;
-      cursor: pointer;
-      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.2s;
-      margin-bottom: 1rem;
-    }
-    .btn-submit:hover:not(:disabled) { transform: translateY(-2px) scale(1.02); }
-    .btn-submit:active:not(:disabled) { transform: scale(0.98); opacity: 0.9; }
-    .btn-submit:disabled { opacity: 0.45; cursor: not-allowed; }
-
-    .error-msg {
-      display: none;
-      font-size: 0.875rem;
-      color: var(--error);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px 14px;
-      margin-bottom: 0.75rem;
-    }
-    .success-msg {
-      display: none;
-      font-size: 0.875rem;
-      color: var(--text-secondary);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px 14px;
-      margin-bottom: 0.75rem;
-    }
-
-    .footer-note {
-      font-size: 0.8125rem;
-      color: var(--text-secondary);
-      margin-top: 1.5rem;
-    }
-    .footer-note a {
-      color: var(--text-secondary);
-      text-decoration: underline;
-      text-decoration-color: var(--border);
-      text-underline-offset: 2px;
-      transition: opacity 0.2s;
-    }
-    .footer-note a:hover { opacity: 0.5; }
-
-    :focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+    .page { flex: 1; width: 100%; max-width: 440px; margin: 0 auto; padding: 32px 20px max(48px, env(safe-area-inset-bottom)); display: grid; align-content: center; gap: 24px; }
+    .head { text-align: center; }
+    .form-heading { font-size: 40px; line-height: 44px; font-weight: 600; letter-spacing: -.015em; text-wrap: balance; }
+    .form-sub { margin-top: 8px; }
+    .form-wrap { background: var(--card); color: var(--ink); border-radius: 28px; padding: 24px; box-shadow: 0 16px 60px rgb(6 36 74 / .28); }
+    form { display: grid; gap: 16px; }
+    .field { display: grid; gap: 8px; }
+    label { font-size: 15px; line-height: 20px; font-weight: 500; }
+    input[type="text"], input[type="password"] { width: 100%; height: 48px; padding: 0 20px; border: 0; border-radius: 999px; background: var(--field); color: var(--ink); font: inherit; outline: none; -webkit-appearance: none; transition: box-shadow .2s; }
+    input[type="text"]:focus, input[type="password"]:focus { box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 40%, transparent); }
+    input::placeholder { color: color-mix(in srgb, var(--ink) 45%, transparent); }
+    .checkbox-row { display: flex; align-items: center; gap: 8px; min-height: 24px; }
+    .checkbox-row input { width: 20px; height: 20px; accent-color: var(--accent-strong); cursor: pointer; }
+    .checkbox-row label { font-weight: 400; color: var(--soft); cursor: pointer; }
+    .btn-submit { height: 48px; border: 0; border-radius: 999px; background: var(--accent-strong); color: #fff; font: inherit; font-weight: 500; cursor: pointer; transition: filter .2s; }
+    .btn-submit:hover:not(:disabled) { filter: brightness(1.08); }
+    .btn-submit:disabled { opacity: .5; cursor: not-allowed; }
+    .error-msg, .success-msg { display: none; font-size: 15px; line-height: 20px; border-radius: 20px; padding: 12px 16px; margin-bottom: 16px; background: var(--field); }
+    .error-msg { color: var(--error); }
+    .footer-note { margin-top: 16px; text-align: center; font-size: 13px; line-height: 20px; letter-spacing: 0; color: var(--soft); }
+    .footer-note a { display: inline-block; padding: 12px 0; font-size: 15px; color: var(--bulb-deep); text-underline-offset: 2px; }
+    :focus-visible { outline: 4px solid color-mix(in srgb, var(--accent) 60%, #fff); outline-offset: 2px; }
+    @media (max-width: 480px) { .form-heading { font-size: 32px; line-height: 36px; } .page { align-content: start; } }
   </style>
   <link rel="manifest" href="/manifest.json">
   <link rel="apple-touch-icon" href="/icon-192.png">
 </head>
 <body>
 
+  <div class="scene" aria-hidden="true"><i></i><i></i></div>
   <nav>
     <div class="inner">
-      <a href="/" class="wordmark" aria-label="Talli home"><img src="/icon.svg" alt="" width="28" height="28"><span>Talli</span></a>
+      <a href="/" class="wordmark" aria-label="Talli home"><img src="/icon.svg?v=2" alt="" width="28" height="28"><span>Talli</span></a>
       <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
         <svg id="sunIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <circle cx="12" cy="12" r="5"/>
@@ -223,16 +75,17 @@
   </nav>
 
   <main class="page">
+    <div class="head">
+      <h1 class="form-heading">See your next cheque.</h1>
+      <p class="form-sub">Sign in with your BCeID.</p>
+    </div>
     <div class="form-wrap">
-      <h1 class="form-heading">Sign in</h1>
-      <p class="form-sub">Enter your BCeID credentials.</p>
-
       <div id="error-msg" class="error-msg"></div>
       <div id="success-msg" class="success-msg">Signed in. Loading your dashboard...</div>
 
       <form id="login-form">
         <div class="field">
-          <label for="username">BCeID Username</label>
+          <label for="username">BCeID username</label>
           <input type="text" id="username" name="username" autocomplete="username" placeholder="your.username" required>
         </div>
 
@@ -246,11 +99,11 @@
           <label for="rememberMe">Remember me for 30 days</label>
         </div>
 
-        <button type="submit" id="submit-btn" class="btn-submit">Sign In</button>
+        <button type="submit" id="submit-btn" class="btn-submit">Sign in</button>
       </form>
 
       <p class="footer-note">
-        <a href="/">Back to home</a> &middot; <a href="/federal">No BC account? Check federal benefits</a><br>Not affiliated with the Government of BC.
+        <a href="/federal">No BC account? Check federal benefits</a><br>Not affiliated with the Government of BC.
       </p>
     </div>
   </main>
@@ -373,12 +226,12 @@
             showError(msg);
           }
           submitBtn.disabled = false;
-          submitBtn.textContent = 'Sign In';
+          submitBtn.textContent = 'Sign in';
         }
       } catch {
         showError('Network error. Please check your connection and try again.');
         submitBtn.disabled = false;
-        submitBtn.textContent = 'Sign In';
+        submitBtn.textContent = 'Sign in';
       }
     });
   </script>
