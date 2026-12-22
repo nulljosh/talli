@@ -1,5 +1,5 @@
 # The Mac app: a universal release build, unsigned (artifact "mac-unsigned"), pictures of that build on made-up data
-# (artifact "mac-shots"), then the UI tests. scripts/sign-mac.sh signs the build on Joshua's Mac.
+# (artifact "mac-shots"), and the UI tests on their own machine. scripts/sign-mac.sh signs the build on Joshua's Mac.
 # Runs by hand, or on a push to a mac-shots/ branch. Nothing is signed or uploaded.
 name: mac shots
 on:
@@ -45,9 +45,22 @@ jobs:
         with: { name: mac-unsigned, path: "${{ runner.temp }}/Talli-mac-unsigned.zip", retention-days: 3 }
       - name: Pictures
         run: ./scripts/ci-shots.sh "$APP" out
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: mac-shots, path: macos/out }
+  # On an Apple chip: the Intel machines take minutes to answer each click
+  clicks:
+    runs-on: macos-26
+    timeout-minutes: 30
+    defaults: { run: { working-directory: macos } }
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          curl -fsSL -o "$RUNNER_TEMP/xg.zip" https://github.com/yonaskolb/XcodeGen/releases/download/2.49.1/xcodegen.zip
+          echo "85a9fc411a8d0c1679093b9cd56f6cc4d6b360758eb8a0819cc730e10730f63b  $RUNNER_TEMP/xg.zip" | shasum -a 256 -c
+          unzip -q "$RUNNER_TEMP/xg.zip" -d "$RUNNER_TEMP"; "$RUNNER_TEMP/xcodegen/bin/xcodegen"; xcodebuild -version; mkdir -p out
       # The tests also photograph the pages behind the rows (ui-*.png)
       - name: UI tests
-        if: ${{ !cancelled() && env.APP != '' }}
         run: |
           xcodebuild test -scheme TalliMacUITests -destination platform=macOS -derivedDataPath build -resultBundlePath "$RUNNER_TEMP/ui.xcresult" \
             COMPILER_INDEX_STORE_ENABLE=NO CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY=- DEVELOPMENT_TEAM= CODE_SIGN_ENTITLEMENTS= ENABLE_HARDENED_RUNTIME=NO > test.log 2>&1 || F=1
@@ -56,7 +69,7 @@ jobs:
           ls out | wc -l; exit ${F:-0}
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: mac-shots, path: macos/out }
+        with: { name: mac-pages, path: macos/out }
       - uses: actions/upload-artifact@v4
         if: failure()
         with: { name: ui-tests, path: "${{ runner.temp }}/ui.xcresult", retention-days: 3 }
