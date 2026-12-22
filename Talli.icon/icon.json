@@ -3,8 +3,8 @@
     {
       "value": {
         "linear-gradient": [
-          "extended-srgb:0.357,0.608,0.835,1.0",
-          "extended-srgb:0.184,0.435,0.690,1.0"
+          "extended-srgb:0.102,0.298,0.612,1.0",
+          "extended-srgb:0.165,0.384,0.690,1.0"
         ]
       }
     },
@@ -12,8 +12,8 @@
       "appearance": "dark",
       "value": {
         "linear-gradient": [
-          "extended-srgb:0.052,0.122,0.193,1.0",
-          "extended-srgb:0.022,0.052,0.083,1.0"
+          "extended-srgb:0.020,0.055,0.133,1.0",
+          "extended-srgb:0.043,0.137,0.314,1.0"
         ]
       }
     }
@@ -23,17 +23,82 @@
       "layers": [
         {
           "glass": false,
-          "image-name": "glyph.png",
-          "name": "Talli"
+          "image-name": "fifth.png",
+          "name": "fifth"
         }
       ],
       "lighting": "individual",
-      "name": "Talli",
+      "name": "fifth",
       "shadow": {
         "kind": "neutral",
-        "opacity": 0.3
+        "opacity": 0.25
       },
       "specular": true,
+      "translucency": {
+        "enabled": false,
+        "value": 0
+      }
+    },
+    {
+      "layers": [
+        {
+          "glass": false,
+          "image-name": "ground.png",
+          "name": "ground"
+        }
+      ],
+      "lighting": "individual",
+      "name": "ground",
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0
+      },
+      "specular": false,
+      "translucency": {
+        "enabled": false,
+        "value": 0
+      }
+    },
+    {
+      "layers": [
+        {
+          "glass": false,
+          "image-name": "four.png",
+          "name": "four"
+        }
+      ],
+      "lighting": "individual",
+      "name": "four",
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0.25
+      },
+      "specular": true,
+      "translucency": {
+        "enabled": false,
+        "value": 0
+      }
+    },
+    {
+      "layers": [
+        {
+          "glass": false,
+          "image-name": "far.png",
+          "name": "far"
+        },
+        {
+          "glass": false,
+          "image-name": "horizon.png",
+          "name": "horizon"
+        }
+      ],
+      "lighting": "individual",
+      "name": "far",
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0
+      },
+      "specular": false,
       "translucency": {
         "enabled": false,
         "value": 0
