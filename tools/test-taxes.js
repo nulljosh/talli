@@ -1,0 +1,44 @@
+// Tax time: slips, claims and unfiled years (src/programs/taxes.js).
+const assert = require('assert');
+const { deriveTaxes } = require('../src/programs/taxes');
+
+let passed = 0, failed = 0;
+const test = (name, fn) => { try { fn(); console.log(`  [OK] ${name}`); passed++; } catch (e) { console.log(`  [FAIL] ${name}: ${e.message}`); failed++; } };
+const now = new Date('2027-03-01T20:00:00Z');
+const why = (list, id) => list.find((x) => x.id === id).why;
+
+test('the return is for last year, due April 30, by the date in BC', () => {
+  const d = deriveTaxes({ now });
+  assert.strictEqual(d.year, 2026);
+  assert.strictEqual(d.due, '2027-04-30');
+  assert.strictEqual(d.late, false);
+  // 06:30 UTC on May 1 is still April 30 in BC, and on January 1 still last year.
+  assert.strictEqual(deriveTaxes({ now: new Date('2027-05-01T06:30:00Z') }).late, false);
+  assert.strictEqual(deriveTaxes({ now: new Date('2027-05-01T20:00:00Z') }).late, true);
+  assert.strictEqual(deriveTaxes({ now: new Date('2027-01-01T06:30:00Z') }).year, 2025);
+});
+
+test('ten years back, each marked filed or not, and older ticks are kept', () => {
+  const d = deriveTaxes({ filedYears: ['2026', 2024, '2010'], now });
+  assert.strictEqual(d.years.length, 10);
+  assert.strictEqual(d.years[9].year, '2017');
+  assert.deepStrictEqual(d.years.filter((y) => y.filed).map((y) => y.year), ['2026', '2024']);
+  assert.strictEqual(d.filed, true);
+  assert.ok(d.filedYears.includes('2010'));
+});
+
+test('only what the person told Talli is stated as a fact', () => {
+  const none = deriveTaxes({ now });
+  for (const id of ['dtc', 'renters_credit', 'cwb', 'med_supplement', 'kids']) assert.ok(/^If /.test(why(none.claims, id)), id);
+  const known = deriveTaxes({ dtc: true, rent: 900, children: 1, entries: [{ date: '2026-06-01', amount: 100.5 }, { date: '2027-01-02', amount: 999 }], now });
+  for (const id of ['dtc', 'renters_credit', 'cwb', 'med_supplement', 'kids']) assert.ok(/^You /.test(why(known.claims, id)), id);
+  assert.ok(why(known.slips, 't4').includes('$100.50'), 'only last year is counted');
+});
+
+test('every link is https', () => {
+  const d = deriveTaxes({ now });
+  for (const x of [...d.claims, ...d.fileWith, d.us]) assert.ok(/^https:\/\//.test(x.link), x.name);
+});
+
+console.log(`\ntaxes: ${passed} passed, ${failed} failed`);
+process.exit(failed ? 1 : 0);
