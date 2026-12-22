@@ -1,4 +1,5 @@
 # Unit tests, then pictures of the iPhone app on made-up data (artifact "shots"): light, dark, a far payday, large text.
+# Then the store build, unsigned (artifact "ios-unsigned").
 # Runs by hand, or on a push to an ios-shots/ branch. Nothing is signed or uploaded.
 name: ios shots
 on:
@@ -42,3 +43,12 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: shots, path: ios/out }
+      # The store build, unsigned; scripts/sign-ios.sh signs it on Joshua's Mac
+      - name: Store build
+        run: |
+          xcodebuild archive -quiet -scheme Talli -configuration Release -destination generic/platform=iOS -archivePath "$RUNNER_TEMP/t.xcarchive" \
+            COMPILER_INDEX_STORE_ENABLE=NO CURRENT_PROJECT_VERSION=$(date -u +%Y%m%d%H%M) CODE_SIGNING_ALLOWED=NO > archive.log 2>&1 \
+            || { grep 'error:' archive.log | sort -u | cut -c1-400 | head -30; tail -30 archive.log | cut -c1-400; exit 1; }
+          cd "$RUNNER_TEMP/t.xcarchive/Products/Applications"; find Talli.app -name Info.plist -maxdepth 3; ditto -c -k --keepParent Talli.app "$RUNNER_TEMP/Talli-unsigned.zip"
+      - uses: actions/upload-artifact@v4
+        with: { name: ios-unsigned, path: "${{ runner.temp }}/Talli-unsigned.zip", retention-days: 3 }
