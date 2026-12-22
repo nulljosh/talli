@@ -59,7 +59,7 @@ struct MacRow<Trailing: View>: View {
             trailing
         }
         .font(.title3)
-        .padding(.horizontal, 16)
+        .padding(.horizontal, 20)
         .frame(minHeight: 48)
         .contentShape(Rectangle())
     }
@@ -67,7 +67,7 @@ struct MacRow<Trailing: View>: View {
 
 /// The line between two rows. It starts where the titles do.
 struct MacRowLine: View {
-    var body: some View { Divider().padding(.leading, 52) }
+    var body: some View { Divider().padding(.leading, 56) }
 }
 
 /// A row that opens a page.
@@ -94,7 +94,7 @@ struct MacPageLink<Page: View>: View {
 
 extension View {
     /// A solid card, one radius (20) everywhere, no edge and no shadow.
-    func macCard(padding: CGFloat = 16) -> some View {
+    func macCard(padding: CGFloat = 20) -> some View {
         frame(maxWidth: .infinity, alignment: .leading)
             .padding(padding)
             .background(Color.macCard, in: RoundedRectangle(cornerRadius: 20, style: .continuous))

@@ -73,14 +73,14 @@ struct MacBenefitsView: View {
     private var applySeparately: some View {
         VStack(spacing: 0) {
             ForEach(Array(applyRows.enumerated()), id: \.offset) { i, row in
-                if i > 0 { Divider().padding(.leading, 16) }
+                if i > 0 { Divider().padding(.leading, 20) }
                 VStack(alignment: .leading, spacing: 4) {
                     Text(row.0).font(.system(.title3, weight: .semibold))
                     Text(row.1).font(.body).foregroundStyle(.secondary)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.vertical, 12)
-                .padding(.horizontal, 16)
+                .padding(.horizontal, 20)
             }
         }
         .macCard(padding: 0)
@@ -166,6 +166,6 @@ struct MacBenefitsView: View {
         ("Fair PharmaCare", "Prescription coverage based on income"),
         ("SAFER", "Rent help for renters 60 and over"),
         ("RAP", "Rent help for families, about $700 a month on average"),
-        ("BC Bus Pass", "$45 a year transit for PWD and GIS seniors"),
+        ("BC Bus Pass", "Free on PWD, in place of the $52 a month supplement. $45 a year for low-income seniors"),
     ]
 }

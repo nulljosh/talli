@@ -12,13 +12,12 @@ struct TalliMacApp: App {
             MacContentView()
                 .environmentObject(appState)
                 .preferredColorScheme(theme == "dark" ? .dark : theme == "light" ? .light : nil)
-                .tint(Color.bcPrimary)
                 .frame(minWidth: 480, minHeight: 520)
                 .task {
                     await appState.bootstrap()
-                    guard MacDemo.small else { return }
+                    guard MacDemo.on, let size = MacDemo.size else { return }
                     try? await Task.sleep(for: .seconds(1)) // until SwiftUI has told the window its smallest size
-                    if let w = NSApp.windows.first(where: \.canBecomeMain) { w.setContentSize(w.contentMinSize) }
+                    if let w = NSApp.windows.first(where: \.canBecomeMain) { w.setContentSize(size == "store" ? NSSize(width: 1280, height: 800) : w.contentMinSize) }
                 }
         }
         .windowStyle(.titleBar)

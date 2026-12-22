@@ -34,6 +34,7 @@ struct MacSettingsView: View {
                             Text("System").tag("system")
                         }
                         .pickerStyle(.segmented)
+                        .tint(Color.bcDeep)
                         .labelsHidden()
                         .fixedSize()
                     }
@@ -42,13 +43,13 @@ struct MacSettingsView: View {
         }
     }
 
-    private var line: some View { Divider().padding(.leading, 16) }
+    private var line: some View { Divider().padding(.leading, 20) }
 
     private func section(_ title: LocalizedStringKey, @ViewBuilder rows: () -> some View) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(title)
                 .font(.title3.weight(.semibold))
-                .padding(.leading, 16)
+                .padding(.leading, 20)
                 .accessibilityAddTraits(.isHeader)
             VStack(spacing: 0) { rows() }
                 .macCard(padding: 0)
@@ -64,7 +65,7 @@ struct MacSettingsView: View {
             Spacer(minLength: 12)
             control()
         }
-        .padding(.horizontal, 16)
+        .padding(.horizontal, 20)
         .padding(.vertical, detail == nil ? 0 : 12)
         .frame(minHeight: 48)
     }
@@ -75,6 +76,7 @@ struct MacSettingsView: View {
             Toggle(title, isOn: on)
                 .labelsHidden()
                 .toggleStyle(.switch)
+                .tint(Color.bcDeep)
                 .onChange(of: on.wrappedValue) { on in
                     if !on { UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: ids) }
                 }

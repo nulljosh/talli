@@ -27,13 +27,12 @@ struct MacDashboardView: View {
                     }
                 }
 
-                MissedPaymentView(
-                    fetch: { try await MacDemo.on ? MacDemo.missedPayment : MacAPIClient.shared.missedPayment() },
-                    arrived: { await appState.setPaid(true, month: $0) },
-                    showing: $askingAboutLateCheque
-                )
-
                 paymentCard
+                    .lateCheque(
+                        fetch: { try await MacDemo.on ? MacDemo.missedPayment : MacAPIClient.shared.missedPayment() },
+                        arrived: { await appState.setPaid(true, month: $0) },
+                        showing: $askingAboutLateCheque
+                    )
                 more
             }
         }
@@ -156,7 +155,7 @@ struct MacDashboardView: View {
             Divider()
             SupplementsView { try await MacDemo.on ? MacDemo.supplements : MacAPIClient.shared.supplements(save: $0) }
         }
-        .macCard(padding: 20)
+        .macCard()
     }
 
     // MARK: - Banners
@@ -228,7 +227,7 @@ private struct MacIncomeDetails: View {
                 Text(comparison).font(.body).foregroundStyle(.secondary).padding(.top, 4)
             }
         }
-        .macCard(padding: 20)
+        .macCard()
     }
 
     private func line(_ label: LocalizedStringKey, _ value: String, over: Bool = false) -> some View {

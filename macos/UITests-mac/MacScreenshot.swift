@@ -25,15 +25,31 @@ final class MacScreenshot: XCTestCase {
         XCTAssertTrue(received.label.contains("Paid yet?"), received.label)
         received.click()
         XCTAssertFalse(received.label.contains("Paid yet?"), received.label)
+        save(app, "home-ticked")
         received.click()
         XCTAssertTrue(received.label.contains("Paid yet?"), received.label)
 
         app.buttons["Paydays"].firstMatch.click()
         XCTAssertTrue(app.staticTexts["Diet supplement"].firstMatch.waitForExistence(timeout: 5), "Paydays did not open")
+        save(app, "paydays")
         app.buttons["Home"].firstMatch.click()
         XCTAssertTrue(received.waitForExistence(timeout: 5), "Home did not come back from Paydays")
         app.buttons["Details"].firstMatch.click()
         XCTAssertFalse(received.waitForExistence(timeout: 2), "Details did not open")
+        save(app, "details")
+    }
+
+    /// Status: every row opens, and clicking the tab again comes back.
+    func testStatusRows() throws {
+        let app = launch(["-demoTab", "1"], dark: true)
+        for row in ["Money tools", "Help and papers", "From your tax return", "Apply separately"] {
+            let button = app.buttons[row].firstMatch
+            XCTAssertTrue(button.waitForExistence(timeout: 5), "No row called \(row)")
+            button.click()
+            XCTAssertFalse(app.buttons["Apply separately"].firstMatch.waitForExistence(timeout: 2), "\(row) did not open")
+            save(app, "status-" + row.lowercased().replacingOccurrences(of: " ", with: "-"))
+            app.buttons["Status"].firstMatch.click()
+        }
     }
 
     /// The late-cheque card and the tick-off row ask the same question, so only the card shows.
@@ -41,6 +57,9 @@ final class MacScreenshot: XCTestCase {
         let app = launch(["-demoLate", "YES"])
         XCTAssertTrue(app.staticTexts["Has your cheque arrived?"].firstMatch.waitForExistence(timeout: 10))
         XCTAssertFalse(app.descendants(matching: .any)["received"].firstMatch.exists)
+        app.buttons["Still missing"].firstMatch.click()
+        sleep(1)
+        save(app, "home-late-open")
     }
 
     private func launch(_ arguments: [String] = [], dark: Bool = false) -> XCUIApplication {
@@ -48,7 +67,7 @@ final class MacScreenshot: XCTestCase {
         // See MacDemo for the flags.
         app.launchEnvironment["UITEST_SNAPSHOT"] = "1"
         app.launchEnvironment["UITEST_APPEARANCE"] = dark ? "dark" : "light"
-        app.launchArguments = arguments
+        app.launchArguments = ["-AppleLocale", "en_CA"] + arguments
         app.launch()
         app.activate()
         XCTAssertTrue(app.windows.firstMatch.waitForExistence(timeout: 20), "App window never appeared")
