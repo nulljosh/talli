@@ -13,7 +13,8 @@ const PROFILE_PROGRAMS = [
     logTag: 'PWD',
     name: 'BC Disability Assistance (PWD)',
     jurisdiction: 'BC',
-    validStatuses: ['applied', 'in_review', 'medical_done', 'denied', 'resubmitted', 'approved'],
+    // 'income' is regular income assistance: no PWD, and a report to file every month.
+    validStatuses: ['applied', 'in_review', 'medical_done', 'denied', 'resubmitted', 'approved', 'income'],
     defaults: { status: 'approved', submittedDate: null, deniedDate: null, monthlyAmount: null, notes: '' },
   },
   {
@@ -129,9 +130,23 @@ function creditSchedule(cgebProfile, year) {
   return schedule.filter((p) => String(p.date).startsWith(String(year)));
 }
 
+// Which assistance someone told us they are on: 'pwd', 'income', or null until they answer.
+function assistanceKind(pwdProfile) {
+  return { approved: 'pwd', income: 'income' }[pwdProfile?.status] || null;
+}
+
+// Until someone answers they count as PWD, which is what Talli always assumed. Their own answer
+// wins over the server-wide default.
+function hasPwd(pwdProfile, byDefault = false) {
+  const status = pwdProfile?.status || 'approved';
+  return status !== 'income' && (status === 'approved' || byDefault);
+}
+
 function deriveIncome(pwdProfile, cdbProfile, now = new Date(), cgebProfile = null, portalPwd = null) {
-  const pwdMonthly = pwdProfile?.monthlyAmount ?? portalPwd ?? DEFAULT_MONTHLY_RATES.pwd;
-  const cdbMonthly = cdbProfile?.monthlyAmount ?? DEFAULT_MONTHLY_RATES.cdb;
+  // Regular income assistance has no single rate to assume, and the CDB needs a disability.
+  const onIncome = pwdProfile?.status === 'income';
+  const pwdMonthly = pwdProfile?.monthlyAmount ?? portalPwd ?? (onIncome ? 0 : DEFAULT_MONTHLY_RATES.pwd);
+  const cdbMonthly = cdbProfile?.monthlyAmount ?? (onIncome ? 0 : DEFAULT_MONTHLY_RATES.cdb);
   const totalMonthly = pwdMonthly + cdbMonthly;
   const year = String(now.getFullYear());
   const today = isoDay(now);
@@ -145,6 +160,7 @@ function deriveIncome(pwdProfile, cdbProfile, now = new Date(), cgebProfile = nu
   const yearCredits = sum(credits);
   const creditsLeft = sum(credits.filter((p) => p.date >= today));
   return {
+    kind: onIncome ? 'income' : 'pwd',
     pwdMonthly, cdbMonthly, totalMonthly,
     yearTotal: totalMonthly * thisYear.length + yearCredits,
     yearRemaining: totalMonthly * left + creditsLeft,
@@ -164,7 +180,7 @@ function deriveYearReview({ pwd, cdb, cgeb, earnings, expenses = null, portalPwd
   const income = deriveIncome(pwd, cdb, new Date(year, 6, 1), cgeb, portalPwd);
   const landed = (d) => String(d).startsWith(String(year)) && d < today;
   const benefits = CHEQUE_ISSUE_DATES.filter(landed).flatMap((date) => [
-    { date, what: 'PWD assistance (estimate)', amount: income.pwdMonthly },
+    { date, what: income.kind === 'income' ? 'Income assistance (estimate)' : 'PWD assistance (estimate)', amount: income.pwdMonthly },
     { date, what: 'Canada Disability Benefit (estimate)', amount: income.cdbMonthly },
   ]).filter((p) => p.amount);
   const credits = creditSchedule(cgeb, year).filter((p) => landed(p.date)).map((p) => ({ ...p, what: 'GST/HST credit' }));
@@ -231,4 +247,4 @@ function deriveAssets(assetsProfile) {
 // The cheque as people read it: "$1,260" for whole dollars, "$1,735.50" with cents (never "$1,735.5").
 const moneyText = (n) => '$' + n.toLocaleString('en-CA', { minimumFractionDigits: Number.isInteger(n) ? 0 : 2, maximumFractionDigits: 2 });
 
-module.exports = { moneyText, PROFILE_PROGRAMS, DEFAULT_MONTHLY_RATES, deriveIncome, deriveYearReview, deriveEarnings, cleanEntries, EARNINGS_EXEMPTION, ASSET_LIMIT, deriveAssets };
+module.exports = { assistanceKind, hasPwd, moneyText, PROFILE_PROGRAMS, DEFAULT_MONTHLY_RATES, deriveIncome, deriveYearReview, deriveEarnings, cleanEntries, EARNINGS_EXEMPTION, ASSET_LIMIT, deriveAssets };

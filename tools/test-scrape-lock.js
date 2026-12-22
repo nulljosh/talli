@@ -2,8 +2,8 @@ const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
 
-// Regression test for the stale-messages bug: /api/check and /api/submit-report guard
-// themselves with a module-global "in progress" flag. If any exit path fails to clear it,
+// Regression test for the stale-messages bug: /api/check guards
+// itself with a module-global "in progress" flag. If any exit path fails to clear it,
 // the flag stays true for the life of the serverless instance, every later request gets
 // 429, no scrape ever runs again, and /api/mobile serves a frozen Blob forever (the
 // symptom was a Messages tab stuck on a single message from the previous December).
@@ -15,7 +15,7 @@ const src = fs.readFileSync(path.join(__dirname, '../src/api.js'), 'utf8');
 
 // Source-level guard: the lock must be released in a finally, not hand-cleared per exit.
 // Hand-clearing is what leaked -- three early returns in /api/check missed it.
-for (const flag of ['isChecking', 'isSubmitting']) {
+for (const flag of ['isChecking']) {
   t(`${flag} is released in a finally block`, () => {
     assert.ok(
       new RegExp(`finally\\s*\\{\\s*${flag} = false;\\s*\\}`).test(src),

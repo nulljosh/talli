@@ -32,7 +32,7 @@ const { deriveMissedPayment } = require('./programs/missed');
 const { deriveSupplements, cleanSupplements } = require('./programs/supplements');
 const { deriveRdsp, cleanRdsp } = require('./programs/rdsp');
 const { findBenefits, prefill: prefillFinder } = require('./programs/finder');
-const { moneyText, PROFILE_PROGRAMS, DEFAULT_MONTHLY_RATES, deriveIncome, deriveEarnings, deriveAssets, deriveYearReview, cleanEntries } = require('./programs/profiles');
+const { assistanceKind, hasPwd, moneyText, PROFILE_PROGRAMS, DEFAULT_MONTHLY_RATES, deriveIncome, deriveEarnings, deriveAssets, deriveYearReview, cleanEntries } = require('./programs/profiles');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -1145,6 +1145,7 @@ app.get('/api/summary', async (req, res) => {
       const pwdProfile = await loadUserBlob(widgetUserId, 'pwd-profile', null).catch(() => null);
       const cdbProfile = await loadUserBlob(widgetUserId, 'cdb-profile', null).catch(() => null);
       const cgebProfile = await loadUserBlob(widgetUserId, 'cgeb-profile', null).catch(() => null);
+      summary.pwd_approved = hasPwd(pwdProfile, PWD_APPROVED);
       summary.income = deriveIncome(pwdProfile, cdbProfile, new Date(), cgebProfile, portalPwd(data));
     }
 
@@ -1307,7 +1308,8 @@ app.get('/api/latest', requireAuth, async (req, res) => {
   try {
     log('[API] /api/latest called');
     const userId = req.session?.userId;
-    const pwdProfile = await loadUserBlob(userId, 'pwd-profile', { status: 'approved' }).catch(() => ({ status: 'approved' }));
+    const savedPwd = await loadUserBlob(userId, 'pwd-profile', {}).catch(() => ({}));
+    const pwdProfile = { status: 'approved', ...savedPwd };
     const rdspProfile = await loadUserBlob(userId, 'rdsp-profile', { status: 'pending' }).catch(() => ({ status: 'pending' }));
     const cdbProfile = await loadUserBlob(userId, 'cdb-profile', { status: 'approved' }).catch(() => ({ status: 'approved' }));
     const cgebProfile = await loadUserBlob(userId, 'cgeb-profile', { status: 'pending' }).catch(() => ({ status: 'pending' }));
@@ -1316,7 +1318,8 @@ app.get('/api/latest', requireAuth, async (req, res) => {
     const uiConfig = {
       // the official cheque issue date (src/pay-dates.js), so the dashboard never guesses
       nextDate: nextPaymentDate(new Date()),
-      pwdApproved: pwdProfile.status === 'approved' || PWD_APPROVED,
+      pwdApproved: hasPwd(pwdProfile, PWD_APPROVED),
+      assistance: assistanceKind(savedPwd),
       pwdMedicalDone: pwdProfile.status === 'medical_done' || pwdProfile.status === 'approved' || PWD_MEDICAL_DONE,
       pwdStatus: PWD_RESUBMITTED ? 'resubmitted' : PWD_DENIED ? 'denied' : pwdProfile.status,
       pwdDeniedDate: pwdProfile.deniedDate || PWD_DENIED_DATE,
@@ -1818,17 +1821,18 @@ app.post('/api/paid-status', requireAuth, async (req, res) => {
 app.get('/api/report-status', requireAuth, async (req, res) => {
   try {
     const userId = req.session?.userId;
-    const pwdProfile = await loadUserBlob(userId, 'pwd-profile', { status: 'approved' }).catch(() => ({ status: 'approved' }));
-    const pwdApproved = pwdProfile.status === 'approved' || PWD_APPROVED;
+    const pwdProfile = await loadUserBlob(userId, 'pwd-profile', {}).catch(() => ({}));
+    // assistance is null until someone answers; the apps ask while it is.
+    const kind = { pwdApproved: hasPwd(pwdProfile, PWD_APPROVED), assistance: assistanceKind(pwdProfile) };
     const cached = req.session.reportStatus;
     if (cached && cached.reportMonths) {
-      return res.json({ ...cached, pwdApproved });
+      return res.json({ ...cached, ...kind });
     }
     const defaultData = { reportMonths: {} };
     const stored = await loadUserBlob(userId, 'report-status', defaultData);
     const data = stored.reportMonths ? stored : defaultData;
     req.session.reportStatus = data;
-    res.json({ ...data, pwdApproved });
+    res.json({ ...data, ...kind });
   } catch (err) {
     log('[REPORT] GET error:', err.message);
     res.json({ reportMonths: {} });
@@ -1901,30 +1905,19 @@ app.get('/api/profile', requireAuth, async (req, res) => {
   try {
     const userId = req.session?.userId;
     const profile = await loadUserBlob(userId, 'profile', {});
+    if (profile.encryptedPin) { // saved for a report form that is gone, so nothing needs it any more
+      delete profile.encryptedPin;
+      await saveUserBlob(userId, 'profile', profile);
+    }
     const avatarUrl = await ensureAvatar(userId, profile).catch(() => profile.avatarUrl || null);
     res.json({
       username: req.session.bceidUsername,
       skn: profile.skn || null,
       avatarUrl,
-      pinSet: !!(profile.encryptedPin),
     });
   } catch (err) {
     log('[PROFILE] GET error:', err.message);
-    res.json({ username: req.session?.bceidUsername, skn: null, avatarUrl: null, pinSet: false });
-  }
-});
-
-app.post('/api/profile/pin', requireAuth, async (req, res) => {
-  try {
-    const { pin } = req.body || {};
-    if (!/^\d{4,6}$/.test(pin)) return res.status(400).json({ error: 'PIN must be 4-6 digits' });
-    const userId = req.session?.userId;
-    const existing = await loadUserBlob(userId, 'profile', {});
-    await saveUserBlob(userId, 'profile', { ...existing, encryptedPin: encrypt(pin) });
-    res.json({ pinSet: true });
-  } catch (err) {
-    log('[PROFILE] PIN save error:', err.message);
-    res.status(500).json({ error: 'Failed to save PIN' });
+    res.json({ username: req.session?.bceidUsername, skn: null, avatarUrl: null });
   }
 });
 
@@ -2392,7 +2385,9 @@ app.get('/api/missed-payment', requireAuth, async (req, res) => {
     res.json(deriveMissedPayment({
       paidMonths: paid?.paidMonths || {},
       reportMonths: report?.reportMonths || {},
-      onAssistance: pwd?.status === 'approved' || PWD_APPROVED,
+      // Someone on regular income assistance is owed a cheque every month too.
+      onAssistance: pwd?.status === 'income' || hasPwd(pwd, PWD_APPROVED),
+      filesReports: assistanceKind(pwd) === 'income',
     }));
   } catch (err) {
     log('[MISSED] GET error:', err.message);
@@ -2508,63 +2503,11 @@ app.post('/api/avatar', requireAuth, async (req, res) => {
 });
 
 // Submit monthly report
-let isSubmitting = false;
-app.post('/api/submit-report', scrapeLimiter, requireAuth, async (req, res) => {
-  if (req.session?.isDemo) {
-    return res.json({ success: true, message: 'Demo account: nothing was sent to BC Self-Serve.', preview: 'Demo account: no real report is filed.', submittedAt: new Date().toISOString() });
-  }
-  if (isSubmitting) {
-    return res.status(429).json({ error: 'Submission already in progress' });
-  }
-  isSubmitting = true;
-
-  try {
-    const { sin, phone, pin, dryRun } = req.body || {};
-
-    // PIN is required; load from user's encrypted Blob profile if not provided in request
-    let resolvedPin = pin;
-    if (!resolvedPin) {
-      const profile = await loadUserBlob(req.session?.userId, 'profile', {});
-      if (profile.encryptedPin) resolvedPin = decrypt(profile.encryptedPin);
-    }
-    if (!resolvedPin) {
-      return res.status(400).json({ error: 'PIN required — save your PIN in Account settings' });
-    }
-    // Pass SIN/phone only if explicitly provided -- BC portal uses its own pre-filled values
-    const resolvedSin = sin || null;
-    const resolvedPhone = phone || null;
-
-    // Get login credentials from session
-    let username, password;
-    if (req.session && req.session.authenticated) {
-      username = req.session.bceidUsername;
-      password = decrypt(req.session.bceidPassword);
-    } else if (!IS_PRODUCTION) {
-      username = process.env.BCEID_USERNAME;
-      password = process.env.BCEID_PASSWORD;
-    }
-
-    if (!username || !password) {
-      return res.status(401).json({ error: 'No login credentials available' });
-    }
-
-    const result = await scraper().runSubmitMonthlyReport({
-      username,
-      password,
-      ...(resolvedSin && { sin: resolvedSin }),
-      ...(resolvedPhone && { phone: resolvedPhone }),
-      pin: resolvedPin,
-      dryRun: !!dryRun,
-      headless: true
-    });
-
-    res.json(result);
-  } catch (error) {
-    console.error('[API] submit-report error:', error);
-    res.status(500).json({ success: false, error: safeApiError(error, 'Failed to submit report') });
-  } finally {
-    isSubmitting = false;
-  }
+// Talli does not file the monthly report. It needs a browser the Worker does not have, and it filled in
+// $0 for every kind of income without asking. Older apps still call this, so tell them where to go.
+app.post('/api/submit-report', requireAuth, (req, res) => {
+  const error = "Talli can't file this for you. Open My Self Serve, file the report there, then mark it filed here.";
+  res.json({ success: false, message: error, error, preview: error });
 });
 
 app.get('/api/check', scrapeLimiter, requireAuth, async (req, res) => {
@@ -2689,7 +2632,7 @@ function extractMobileData(scraperResult, income = null, earnings = null, assets
   // halves, so it wins whenever it is available and the scrape is the fallback.
   // Without this the native dashboards showed $1060 while their own Benefits tab
   // said $1,650, off by exactly the CDB.
-  const derivedAmount = income
+  const derivedAmount = income?.totalMonthly > 0
     ? moneyText(income.totalMonthly)
     : null;
 

@@ -1,66 +1,111 @@
-name: Build native apps
-
+# The Android, Linux and Windows apps in kmp/. Each one is used by a script on the real system before it ships.
+# A v* tag also puts the finished files on that GitHub release.
+name: Android and Linux
 on:
   push:
     branches: [main]
-    paths:
-      - 'kmp/**'
-      - '.github/workflows/build-native.yml'
+    paths: ['kmp/**', '.github/workflows/build-native.yml']
+    tags: ['v*']
+  pull_request:
+    paths: ['kmp/**', '.github/workflows/build-native.yml']
   workflow_dispatch:
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+defaults:
+  run:
+    working-directory: kmp
 
 jobs:
-  # jpackage only builds an installer for the OS it runs on, so the .msi and .deb
-  # cannot come off a Mac -- these jobs are the only way to get them.
-  windows:
-    runs-on: windows-latest
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Test the shared code
+        run: ./gradlew :shared:jvmTest
+      - name: Build
+        env:
+          KEY: ${{ secrets.ANDROID_KEY }}
+          TALLI_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -n "$KEY" ]; then
+            echo "$KEY" | base64 -d > "$RUNNER_TEMP/talli.p12"
+            export TALLI_KEY_FILE="$RUNNER_TEMP/talli.p12"
+          fi
+          ./gradlew :composeApp:assembleDebug :composeApp:assembleRelease
+          mkdir -p out
+          cp composeApp/build/outputs/apk/debug/composeApp-debug.apk out/debug.apk
+          cp composeApp/build/outputs/apk/release/composeApp-release.apk out/Talli.apk 2>/dev/null || echo "No signing key here, so no release build"
+      - name: Let the emulator use the machine's own processor
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Use the app on a phone
+        uses: reactivecircus/android-emulator-runner@v2
         with:
-          distribution: temurin
-          java-version: '17'
-      - name: Build the Windows installer
-        working-directory: kmp
-        run: ./gradlew packageMsi
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_7
+          disable-animations: true
+          working-directory: kmp
+          script: bash qa/android.sh
       - uses: actions/upload-artifact@v4
-        with:
-          name: talli-windows-msi
-          path: kmp/composeApp/build/compose/binaries/main/msi/*.msi
-          if-no-files-found: error
+        if: always()
+        with: { name: android-pictures, path: kmp/shots }
+      - uses: actions/upload-artifact@v4
+        with: { name: Talli-android, path: kmp/out/Talli.apk, if-no-files-found: warn }
 
   linux:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '17'
-      - name: Build the Debian package
-        working-directory: kmp
-        run: ./gradlew packageDeb
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Build
+        run: |
+          ./gradlew :composeApp:packageDeb
+          mkdir -p out && cp composeApp/build/compose/binaries/main/deb/*.deb out/Talli-linux.deb
+      - name: Install it and use it on a desktop
+        run: |
+          # Every real desktop has this folder; a bare server does not, and the menu entry needs it.
+          sudo mkdir -p /usr/share/desktop-directories
+          sudo apt-get update -q && sudo apt-get install -qy ./out/Talli-linux.deb openbox xvfb xdotool imagemagick tesseract-ocr
+          node qa/server.mjs & sleep 1
+          xvfb-run -s "-screen 0 700x1000x24" bash -c 'openbox & sleep 1; python3 qa/drive.py linux /opt/talli/bin/Talli shots'
       - uses: actions/upload-artifact@v4
-        with:
-          name: talli-linux-deb
-          path: kmp/composeApp/build/compose/binaries/main/deb/*.deb
-          if-no-files-found: error
+        if: always()
+        with: { name: linux-pictures, path: kmp/shots }
+      - uses: actions/upload-artifact@v4
+        with: { name: Talli-linux, path: kmp/out/Talli-linux.deb }
 
-  android:
-    runs-on: ubuntu-latest
+  windows:
+    if: github.event_name != 'pull_request'
+    runs-on: windows-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '17'
-      - name: Test the shared client
-        working-directory: kmp
-        run: ./gradlew :shared:jvmTest
-      - name: Build the APK
-        working-directory: kmp
-        run: ./gradlew :composeApp:assembleDebug
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+      - run: ./gradlew :composeApp:packageMsi
       - uses: actions/upload-artifact@v4
-        with:
-          name: talli-android-apk
-          path: kmp/composeApp/build/outputs/apk/debug/*.apk
-          if-no-files-found: error
+        with: { name: Talli-windows, path: kmp/composeApp/build/compose/binaries/main/msi/*.msi }
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [android, linux]
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    defaults: { run: { working-directory: . } }
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { pattern: Talli-*, merge-multiple: true }
+      - run: gh release upload "$GITHUB_REF_NAME" Talli.apk Talli-linux.deb --clobber -R "$GITHUB_REPOSITORY"
+        env: { GH_TOKEN: '${{ github.token }}' }
