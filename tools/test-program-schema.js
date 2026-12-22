@@ -41,9 +41,9 @@ function run() {
     assert.deepStrictEqual(routes, ['assets-profile', 'cdb-profile', 'cgeb-profile', 'debt-payoff-profile', 'dtc-profile', 'earnings-profile', 'other-benefits-profile', 'pwd-profile', 'rdsp-profile']);
   });
 
-  test('pwd validStatuses match pre-refactor set', () => {
+  test('pwd validStatuses are the old set plus income assistance', () => {
     const pwd = PROFILE_PROGRAMS.find((p) => p.id === 'pwd');
-    assert.deepStrictEqual(pwd.validStatuses, ['applied', 'in_review', 'medical_done', 'denied', 'resubmitted', 'approved']);
+    assert.deepStrictEqual(pwd.validStatuses, ['applied', 'in_review', 'medical_done', 'denied', 'resubmitted', 'approved', 'income']);
     assert.deepStrictEqual(pwd.defaults, { status: 'approved', submittedDate: null, deniedDate: null, monthlyAmount: null, notes: '' });
   });
 
