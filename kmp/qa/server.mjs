@@ -25,7 +25,7 @@ createServer(async (req, res) => {
   if (url.pathname === '/_log') return send(200, log);
   if (url.pathname === '/_reset') { reset(); return send(200, {}); }
   if (url.pathname === '/_set') { Object.assign(state, body); return send(200, state); }
-  log.push({ route: `${req.method} ${url.pathname}`, body: url.pathname === '/api/login' ? undefined : body });
+  log.push({ route: `${req.method} ${url.pathname}`, body: url.pathname === '/api/login' ? null : body });
   if (url.pathname === '/api/open/pay-dates') return send(200, payDates);
   if (url.pathname === '/api/login') {
     if (body.username !== 'sample.person' || body.password !== 'right') return send(401, { success: false, error: 'That username or password is wrong.' });

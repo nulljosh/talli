@@ -4,7 +4,7 @@
     python3 qa/drive.py android <debug.apk> <pictures>
     python3 qa/drive.py linux <path to Talli> <pictures>
 """
-import json, os, re, subprocess, sys, time, urllib.request
+import atexit, json, os, re, subprocess, sys, time, urllib.request
 import xml.etree.ElementTree as ET
 
 KIND, APP, OUT = sys.argv[1:4]
@@ -66,6 +66,7 @@ class Linux:
             self.app.wait(20)
         env = {**os.environ, "TALLI_TEST_SERVER": "http://localhost:8787", "TALLI_TEST_DAY": day}
         self.app = subprocess.Popen([APP], env=env)
+        atexit.register(self.app.kill)  # a crash here must not leave the app holding the job open
 
     def words(self):
         """Reads the window with OCR: every line, and every run of words in it."""

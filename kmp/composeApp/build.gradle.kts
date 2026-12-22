@@ -50,6 +50,8 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
     buildFeatures { buildConfig = true }
+    // This lint is older than our Kotlin and only prints errors about it.
+    lint { checkReleaseBuilds = false }
     sourceSets["debug"].manifest.srcFile("src/debug/AndroidManifest.xml")
 
     // The key lives in the repo's secrets and on Joshua's Mac, never in git.
