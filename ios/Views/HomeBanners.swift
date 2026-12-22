@@ -71,15 +71,14 @@ struct ReportFiledBanner: View {
     var body: some View {
         HStack(spacing: 10) {
             Image(systemName: "checkmark.circle.fill")
-                .foregroundStyle(.green)
+                .symbolRenderingMode(.palette)
+                .foregroundStyle(Color.talliGround, SkyScene.gold)
             Text("Report filed this month")
-                .font(.caption.weight(.semibold))
-                .foregroundStyle(.green)
+                .font(.subheadline)
             Spacer()
         }
-        .padding(12)
-        .background(Color.green.opacity(0.1), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(Color.green.opacity(0.3), lineWidth: 1))
+        .padding(16)
+        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
     }
 }
 

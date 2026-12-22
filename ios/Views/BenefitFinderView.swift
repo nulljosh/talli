@@ -157,7 +157,7 @@ struct BenefitFinderView: View {
             VStack(alignment: .leading, spacing: 4) {
                 if d.missingYearly > 0 {
                     Text("You could be missing up to").font(.footnote).foregroundStyle(.secondary)
-                    Text("\(d.missingYearly.formatted(.currency(code: "CAD").precision(.fractionLength(0)))) a year")
+                    Text("\(d.missingYearly.formatted(.currency(code: "CAD").presentation(.narrow).precision(.fractionLength(0)))) a year")
                         .font(.system(.largeTitle, weight: .bold)).contentTransition(.numericText())
                 } else {
                     Text("You are getting the big ones.").font(.headline)

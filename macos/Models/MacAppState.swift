@@ -40,7 +40,7 @@ final class MacAppState: ObservableObject {
     /// nil lastSyncDate means no successful sync has ever been recorded.
     var isSyncStale: Bool {
         guard isAuthenticated, dashboard != nil else { return false }
-        guard let lastSyncDate else { return true }
+        guard let lastSyncDate else { return !isLoading } // the first sync is still running right after sign-in
         return Date().timeIntervalSince(lastSyncDate) > Self.staleSyncHours * 3600
     }
 
@@ -59,6 +59,16 @@ final class MacAppState: ObservableObject {
     var isCurrentMonthFiled: Bool { reportMonths[currentMonthKey] != nil }
 
     var isPaid: Bool { paidMonths[currentMonthKey] != nil }
+
+    /// This month's cheque is worth asking about once it is due: tomorrow, today or already behind us. Same rule as iPhone.
+    var isPaymentRowDue: Bool {
+        guard !isPaid, let next = parsedNextPaymentDate, let days = daysUntilPayment else { return true }
+        return days <= 1 || !Calendar.current.isDate(next, equalTo: Date(), toGranularity: .month)
+    }
+
+    var paidDateText: String? {
+        paidMonths[currentMonthKey].flatMap(MacDateParsing.parse)?.formatted(.dateTime.month(.abbreviated).day())
+    }
 
     var isFilingWindowOpen: Bool {
         !pwdApproved && Calendar.current.component(.day, from: Date()) <= 5
@@ -102,27 +112,13 @@ final class MacAppState: ObservableObject {
     }
 
     init() {
-        if (ProcessInfo.processInfo.environment["UITEST_SNAPSHOT"] != nil) {
-            isAuthenticated = true
+        if MacDemo.on {
+            isAuthenticated = !MacDemo.signedOut
             username = "your.username"
-            // Dates relative to today, so store shots never show a past payday
-            // or a stale-sync banner. Same as the iOS mock.
-            let day: (Int) -> String = { offset in
-                let d = Calendar.current.date(byAdding: .day, value: offset, to: Date())!
-                return d.formatted(Date.ISO8601FormatStyle(timeZone: .current).year().month().day())
-            }
-            dashboard = MacDashboardData(
-                paymentAmount: "$1,750.00",
-                nextPaymentDate: day(1),
-                statusMessages: [
-                    .init(text: "Your monthly report has been received.", timestamp: day(-1), kind: "received"),
-                    .init(text: "PWD application resubmitted.", timestamp: day(-12), kind: "general")
-                ],
-                income: .init(pwdMonthly: 1550, cdbMonthly: 200, totalMonthly: 1750, yearTotal: 21000, yearRemaining: 1750, paymentsLeft: 1)
-            )
+            dashboard = MacDemo.dashboard
             lastSyncDate = Date()
-            let c = Calendar.current
-            reportMonths = [String(format: "%04d-%02d", c.component(.year, from: Date()), c.component(.month, from: Date())): "filed"]
+            reportMonths = [currentMonthKey: "filed"]
+            selectedSection = AppSection.allCases[min(MacDemo.tab, AppSection.allCases.count - 1)]
             return
         }
         startNetworkMonitoring()
@@ -137,6 +133,20 @@ final class MacAppState: ObservableObject {
 
     var paymentAmountText: String {
         dashboard?.paymentAmount ?? "$0.00"
+    }
+
+    var parsedPaymentAmount: Double? {
+        Double((dashboard?.paymentAmount ?? "").filter { $0.isNumber || $0 == "." })
+    }
+
+    /// A plain $, like the big number, even on a Mac set to another country.
+    func moneyText(_ amount: Double) -> String {
+        amount.formatted(.currency(code: "CAD").presentation(.narrow).precision(.fractionLength(0)))
+    }
+
+    /// Whole dollars stay whole; anything else keeps its cents, so the parts add up to the payment.
+    func exactMoneyText(_ amount: Double) -> String {
+        amount == amount.rounded() ? moneyText(amount) : amount.formatted(.currency(code: "CAD").presentation(.narrow).precision(.fractionLength(2)))
     }
 
     var statusMessages: [MacDashboardData.StatusMessage] {
@@ -159,11 +169,13 @@ final class MacAppState: ObservableObject {
         return "in \(days) days"
     }
 
-    var daysUntilPayment: Int {
-        guard let date = parsedNextPaymentDate else { return 0 }
+    /// Nil when there is no date or it has passed.
+    var daysUntilPayment: Int? {
+        guard let date = parsedNextPaymentDate else { return nil }
         let start = Calendar.current.startOfDay(for: Date())
         let end = Calendar.current.startOfDay(for: date)
-        return max(0, Calendar.current.dateComponents([.day], from: start, to: end).day ?? 0)
+        let days = Calendar.current.dateComponents([.day], from: start, to: end).day ?? 0
+        return days >= 0 ? days : nil
     }
 
     var parsedNextPaymentDate: Date? {
@@ -174,7 +186,7 @@ final class MacAppState: ObservableObject {
     // MARK: - Auth
 
     func bootstrap() async {
-        if (ProcessInfo.processInfo.environment["UITEST_SNAPSHOT"] != nil) { return }
+        if MacDemo.on { return }
         if let credentials = MacKeychainHelper.loadCredentials() {
             // Fast path: check if server session is still alive (no BC Self-Serve roundtrip)
             if let sessionValid = try? await MacAPIClient.shared.sessionCheck(), sessionValid {
@@ -247,6 +259,7 @@ final class MacAppState: ObservableObject {
         let key = month ?? currentMonthKey
         let previous = paidMonths
         paidMonths[key] = paid ? ISO8601DateFormatter().string(from: Date()) : nil
+        if MacDemo.on { return }
         do {
             paidMonths = try await MacAPIClient.shared.setPaid(paid, month: key)
         } catch {
@@ -264,7 +277,7 @@ final class MacAppState: ObservableObject {
     }
 
     func updateWidgetToken() async {
-        guard ProcessInfo.processInfo.environment["UITEST_SNAPSHOT"] == nil, isAuthenticated else { return }
+        guard !MacDemo.on, isAuthenticated else { return }
         do {
             let token = try await MacAPIClient.shared.widgetToken()
             let shared = UserDefaults(suiteName: Constants.appGroup)
@@ -280,14 +293,14 @@ final class MacAppState: ObservableObject {
         dashboard = data
         cacheDashboard(data)
         syncToWidgets(data)
-        if ProcessInfo.processInfo.environment["UITEST_SNAPSHOT"] == nil {
+        if !MacDemo.on {
             await PaydayNotificationScheduler.requestAuthorizationIfNeeded()
             await PaydayNotificationScheduler.reschedule(nextPaymentDate: parsedNextPaymentDate, currentMonthFiled: isCurrentMonthFiled, earnings: earningsForWarning, lastIssued: dashboard?.lastIssued)
         }
     }
 
     func refresh() async {
-        guard isAuthenticated else { return }
+        guard isAuthenticated, !MacDemo.on else { return }
         isLoading = true
         defer { isLoading = false }
 
@@ -303,7 +316,7 @@ final class MacAppState: ObservableObject {
             if fresh.scrapeSucceeded { updateSyncDate() }
             errorMessage = nil
             await updateWidgetToken()
-            if ProcessInfo.processInfo.environment["UITEST_SNAPSHOT"] == nil {
+            if !MacDemo.on {
                 await PaydayNotificationScheduler.requestAuthorizationIfNeeded()
                 await PaydayNotificationScheduler.reschedule(nextPaymentDate: parsedNextPaymentDate, currentMonthFiled: isCurrentMonthFiled, earnings: earningsForWarning, lastIssued: dashboard?.lastIssued)
             }

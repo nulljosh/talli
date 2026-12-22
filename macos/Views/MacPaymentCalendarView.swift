@@ -58,9 +58,9 @@ struct MacPaymentCalendarView: View {
                             .frame(width: 24, height: 24)
                             .background {
                                 if cell.isPaymentDay {
-                                    Circle().fill(Color.bcPrimary)
+                                    Circle().fill(Color.bcDeep)
                                 } else if cell.isToday {
-                                    Circle().strokeBorder(Color.bcPrimary.opacity(0.4), lineWidth: 1)
+                                    Circle().strokeBorder(Color.bcDeep.opacity(0.4), lineWidth: 1)
                                 }
                             }
                             .foregroundStyle(cell.isPaymentDay ? .white : .primary)

@@ -54,7 +54,7 @@ struct MoneyLogView: View {
     @State private var amount = ""
     @State private var note = ""
 
-    private let money = FloatingPointFormatStyle<Double>.Currency(code: "CAD").precision(.fractionLength(0...2))
+    private let money = FloatingPointFormatStyle<Double>.Currency(code: "CAD").presentation(.narrow).precision(.fractionLength(0...2))
 
     var body: some View {
         Group {
@@ -170,7 +170,7 @@ struct EarningsLimitBar: View {
     let exemption: Double
     let over: Double
 
-    private let money = FloatingPointFormatStyle<Double>.Currency(code: "CAD").precision(.fractionLength(0))
+    private let money = FloatingPointFormatStyle<Double>.Currency(code: "CAD").presentation(.narrow).precision(.fractionLength(0))
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -181,7 +181,7 @@ struct EarningsLimitBar: View {
             }
             .font(.footnote)
             ProgressView(value: min(earned, exemption), total: exemption)
-                .tint(over > 0 ? .red : .accentColor)
+                .tint(over > 0 ? .red : SkyScene.gold)
             Text(over > 0 ? "\(over.formatted(money)) over. Assistance drops by that much." : "\(max(0, exemption - earned).formatted(money)) left before assistance changes.")
                 .font(.caption).foregroundStyle(over > 0 ? .red : .secondary)
         }

@@ -31,58 +31,44 @@ struct PaymentGlance: View {
 
     var body: some View {
         ScrollView {
-            VStack(spacing: 8) {
+            VStack(alignment: .leading, spacing: 4) {
                 if isFilingWindow {
-                    HStack(spacing: 4) {
-                        Text("REPORT WINDOW OPEN")
-                            .font(.system(size: 9, weight: .semibold))
-                            .foregroundStyle(Color.bcBlue)
-                        Spacer()
-                    }
+                    Text("Report window open")
+                        .font(.caption2.weight(.semibold))
+                        .foregroundStyle(Color.bcAccent)
                 }
 
-                Text("NEXT PAYMENT")
-                    .font(.caption2)
-                    .foregroundStyle(.secondary)
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                Text("Next payment")
+                    .font(.caption)
+                    .opacity(0.9)
 
                 if isLoading {
                     ProgressView()
-                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        .frame(maxWidth: .infinity)
                 } else if let summary {
-                    VStack(spacing: 4) {
-                        Text(summary.paymentAmount)
-                            .font(.title2.bold())
-                            .foregroundStyle(.primary)
+                    Text(summary.paymentAmount.replacingOccurrences(of: ".00", with: ""))
+                        .font(.system(.largeTitle, design: .rounded).bold())
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.5)
 
-                        if let days = daysUntilPayment {
-                            Text(days == 0 ? "Today" : days == 1 ? "Tomorrow" : "\(days) days")
-                                .font(.title3)
-                                .foregroundStyle(Color.bcBlue)
-                        }
-
-                        Text(formattedDate)
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
+                    if let days = daysUntilPayment {
+                        Text(days == 0 ? "Today" : days == 1 ? "Tomorrow" : "in \(days) days")
+                            .font(.headline)
                     }
-                    .frame(maxWidth: .infinity)
 
-                    Divider()
-
-                    if let days = daysUntilPayment, days > 0 {
-                        ProgressView(value: max(0, 1.0 - Double(days) / 30.0))
-                            .tint(Color.bcBlue)
-                            .padding(.horizontal, 8)
-                    }
+                    Text(formattedDate)
+                        .font(.subheadline)
+                        .opacity(0.9)
                 } else {
                     Text(WatchAPI.shared.apiToken.isEmpty ? "Open Talli on your iPhone to sign in" : "No data")
-                        .multilineTextAlignment(.center)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+                        .font(.subheadline)
                 }
             }
-            .padding(.horizontal, 4)
+            .foregroundStyle(.white)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 8)
         }
+        .containerBackground(for: .tabView) { SkyScene(hills: 0.55) }
         .onReceive(NotificationCenter.default.publisher(for: .talliTokenChanged)) { _ in
             Task { await loadData() }
         }
@@ -93,7 +79,8 @@ struct PaymentGlance: View {
 
     private func loadData() async {
         if CommandLine.arguments.contains("UITEST_SNAPSHOT") {
-            summary = TalliSummary(paymentAmount: "$1,234.56", nextDate: "2026-07-25", messages: [])
+            let day = Calendar.current.date(byAdding: .day, value: 29, to: Date())!.formatted(Date.ISO8601FormatStyle(timeZone: .current).year().month().day())
+            summary = TalliSummary(paymentAmount: "$1,750.00", nextDate: day, messages: [])
             isLoading = false
             return
         }
@@ -122,6 +109,6 @@ struct PaymentGlance: View {
 }
 
 extension Color {
-    static let bcBlue = Color(red: 0x1a/255, green: 0x5a/255, blue: 0x96/255)
-    static let bcAccent = Color(red: 0x4e/255, green: 0x9c/255, blue: 0xd7/255)
+    static let bcBlue = Color(red: 0x5B/255, green: 0x9B/255, blue: 0xD5/255)
+    static let bcAccent = Color(red: 0x8F/255, green: 0xC4/255, blue: 0xF2/255)
 }

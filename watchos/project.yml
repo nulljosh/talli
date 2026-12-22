@@ -20,6 +20,8 @@ targets:
       - Models
       - Views
       - Assets.xcassets
+      - path: ../ios/Views/SkyScene.swift
+      - path: ../ios/Scene.xcassets
     settings:
       INFOPLIST_FILE: ""
       GENERATE_INFOPLIST_FILE: YES
