@@ -23,6 +23,8 @@ targets:
         group: Shared
       - path: ../ios/Helpers/IncomeRates.swift
         group: Shared
+      - path: ../ios/Helpers/SyncRule.swift
+        group: Shared
       - path: ../ios/API/OfflineCache.swift
         group: Shared
       - path: ../ios/Views/RdspTrackerView.swift

@@ -535,6 +535,8 @@ private struct DashboardScreen: View {
     private var dateCard: some View {
         VStack(alignment: .leading, spacing: 16) {
             PaymentCalendarView(paymentDate: appState.parsedNextPaymentDate, today: now)
+            Link(destination: ChequeCalendar.url) { Label("Add cheque days to your calendar", systemImage: "calendar.badge.plus") }
+                .frame(minHeight: 44)
             Divider()
             SupplementsView { try await APIClient.shared.supplements(save: $0) }
         }

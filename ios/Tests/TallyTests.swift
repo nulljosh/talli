@@ -457,3 +457,23 @@ final class HomePaymentTests: XCTestCase {
         XCTAssertTrue(state.exactMoneyText(200).hasSuffix("200"))
     }
 }
+
+final class SyncRuleTests: XCTestCase {
+    private let now = Date(timeIntervalSince1970: 1_800_000_000)
+
+    func testReadsAgainAfterAnHourAndNotBefore() {
+        XCTAssertTrue(SyncRule.isDue(lastTry: nil, now: now))
+        XCTAssertFalse(SyncRule.isDue(lastTry: now.addingTimeInterval(-3599), now: now))
+        XCTAssertTrue(SyncRule.isDue(lastTry: now.addingTimeInterval(-3600), now: now))
+    }
+
+    func testAClockSetBackDoesNotStopTheSync() {
+        XCTAssertTrue(SyncRule.isDue(lastTry: now.addingTimeInterval(86_400), now: now))
+    }
+
+    func testHomeStaysQuietForAWeek() {
+        XCTAssertFalse(SyncRule.isOverdue(lastSync: nil, now: now))
+        XCTAssertFalse(SyncRule.isOverdue(lastSync: now.addingTimeInterval(-7 * 86_400), now: now))
+        XCTAssertTrue(SyncRule.isOverdue(lastSync: now.addingTimeInterval(-7 * 86_400 - 1), now: now))
+    }
+}

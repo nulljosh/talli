@@ -13,10 +13,8 @@ struct MacDashboardView: View {
             VStack(spacing: 16) {
                 if appState.isOffline {
                     banner("wifi.slash", Text("Offline. Showing saved data."))
-                } else if appState.isSyncStale {
-                    banner("clock.arrow.circlepath", appState.lastSyncDate.map {
-                        Text("Not up to date. Last synced \($0.formatted(.relative(presentation: .named)))")
-                    } ?? Text("Not up to date. Never synced."))
+                } else if appState.isSyncStale, let date = appState.lastSyncDate {
+                    banner("clock.arrow.circlepath", Text("Can't reach My Self Serve. Showing \(date.formatted(.dateTime.month(.wide).day()))."))
                 }
 
                 if appState.isFilingWindowOpen {
@@ -152,6 +150,8 @@ struct MacDashboardView: View {
     private var paydays: some View {
         VStack(alignment: .leading, spacing: 16) {
             MacPaymentCalendarView(paymentDate: appState.parsedNextPaymentDate)
+            Link(destination: ChequeCalendar.url) { Label("Add cheque days to your calendar", systemImage: "calendar.badge.plus") }
+                .foregroundStyle(Color.bcLink)
             Divider()
             SupplementsView { try await MacDemo.on ? MacDemo.supplements : MacAPIClient.shared.supplements(save: $0) }
         }

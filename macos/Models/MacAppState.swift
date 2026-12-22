@@ -33,15 +33,17 @@ final class MacAppState: ObservableObject {
     @Published var paidMonths: [String: String] = [:]
     @Published var lastSyncDate: Date? = UserDefaults.standard.object(forKey: Constants.lastSyncKey) as? Date
 
-    /// Hours after which a successful scrape is old enough to surface quietly.
-    private static let staleSyncHours = 24.0
-
-    /// True when the last *successful* scrape is old enough to be worth showing.
-    /// nil lastSyncDate means no successful sync has ever been recorded.
+    /// True once a week has gone by without a good read of the account.
     var isSyncStale: Bool {
-        guard isAuthenticated, dashboard != nil else { return false }
-        guard let lastSyncDate else { return !isLoading } // the first sync is still running right after sign-in
-        return Date().timeIntervalSince(lastSyncDate) > Self.staleSyncHours * 3600
+        isAuthenticated && dashboard != nil && SyncRule.isOverdue(lastSync: lastSyncDate)
+    }
+
+    private var lastSyncTry: Date?
+
+    /// Called whenever the app comes to the front, so the numbers are current without a click.
+    func syncIfDue() async {
+        guard isAuthenticated, !isOffline, !isLoading, SyncRule.isDue(lastTry: lastSyncTry) else { return }
+        await refresh()
     }
 
     /// This year's earnings in the shape the limit warning needs, or nil when the server has not sent them.
@@ -301,6 +303,7 @@ final class MacAppState: ObservableObject {
 
     func refresh() async {
         guard isAuthenticated, !MacDemo.on else { return }
+        lastSyncTry = Date()
         isLoading = true
         defer { isLoading = false }
 

@@ -41,17 +41,17 @@ final class AppState {
     var reportMonths: [String: String] = [:]
     var pwdApproved: Bool = false
 
-    /// Hours after which a successful scrape is old enough to surface quietly.
-    /// The scraper runs on open and on pull-to-refresh, so anything past a day
-    /// means refreshes have been failing without ever saying so.
-    private static let staleSyncHours = 24.0
-
-    /// True when the last *successful* scrape is old enough to be worth showing.
-    /// nil lastSyncDate means no successful sync has ever been recorded.
+    /// True once a week has gone by without a good read of the account.
     var isSyncStale: Bool {
-        guard isAuthenticated, dashboard != nil else { return false }
-        guard let lastSyncDate else { return !isLoading } // the first sync is still running right after sign-in
-        return Date().timeIntervalSince(lastSyncDate) > Self.staleSyncHours * 3600
+        isAuthenticated && dashboard != nil && SyncRule.isOverdue(lastSync: lastSyncDate)
+    }
+
+    private var lastSyncTry: Date?
+
+    /// Called whenever the app comes to the front, so the numbers are current without a pull.
+    func syncIfDue() async {
+        guard isAuthenticated, !isOffline, SyncRule.isDue(lastTry: lastSyncTry) else { return }
+        await refreshDashboard()
     }
 
     /// This year's earnings in the shape the limit warning needs, or nil when the server has not sent them.
@@ -510,6 +510,7 @@ final class AppState {
     func refreshDashboard() async {
         guard !Self.isSnapshot, isAuthenticated, !isRefreshing else { return }
         isRefreshing = true
+        lastSyncTry = Date()
         isLoading = true
         defer {
             isLoading = false
