@@ -97,6 +97,7 @@ fun BoxScope.Hills() = Image(
 /** The icon's sky: dawn in light, night in dark. Text on it is white. */
 @Composable
 fun Sky(content: @Composable BoxScope.() -> Unit) {
+    WhiteClock()
     val sky = if (isSystemInDarkTheme()) {
         listOf(Color(0xFF050E22), Color(0xFF0F2C5E), Color(0xFF1F4A8C))
     } else {

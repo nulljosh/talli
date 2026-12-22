@@ -63,3 +63,6 @@ private class FileStore : SessionStore {
 
 @Composable
 actual fun SystemBack(enabled: Boolean, onBack: () -> Unit) = Unit
+
+@Composable
+actual fun WhiteClock() = Unit

@@ -7,6 +7,9 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.ui.platform.LocalView
+import androidx.core.view.WindowCompat
 import java.time.LocalDate
 
 class MainActivity : ComponentActivity() {
@@ -35,3 +38,20 @@ private class PhoneStore(context: Context) : SessionStore {
 
 @Composable
 actual fun SystemBack(enabled: Boolean, onBack: () -> Unit) = BackHandler(enabled, onBack)
+
+@Composable
+actual fun WhiteClock() {
+    val view = LocalView.current
+    DisposableEffect(view) {
+        val window = (view.context as ComponentActivity).window
+        val bars = WindowCompat.getInsetsController(window, view)
+        val clock = bars.isAppearanceLightStatusBars
+        val foot = bars.isAppearanceLightNavigationBars
+        bars.isAppearanceLightStatusBars = false
+        bars.isAppearanceLightNavigationBars = false
+        onDispose {
+            bars.isAppearanceLightStatusBars = clock
+            bars.isAppearanceLightNavigationBars = foot
+        }
+    }
+}
