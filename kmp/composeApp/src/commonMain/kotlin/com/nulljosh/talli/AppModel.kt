@@ -1,0 +1,110 @@
+package com.nulljosh.talli
+
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+
+/** Everything the screens show. */
+class AppModel(private val platform: Platform) {
+    private val api = TalliApi(platform.store, platform.server)
+
+    var starting by mutableStateOf(true); private set
+    var signedIn by mutableStateOf(false); private set
+    var busy by mutableStateOf(false); private set
+    var notice by mutableStateOf<String?>(null); private set
+    var dashboard by mutableStateOf<Dashboard?>(null); private set
+    var readIds by mutableStateOf(emptySet<String>()); private set
+    var paidMonths by mutableStateOf(emptyMap<String, String>()); private set
+    var reports by mutableStateOf(TalliApi.Reports()); private set
+    var payDates by mutableStateOf(emptyList<Day>()); private set
+
+    val version get() = platform.version
+    val today get() = platform.today()
+    val next get() = Day.parse(dashboard?.nextDate)
+    val isPaid get() = today.monthKey in paidMonths
+    val unread get() = dashboard?.messages.orEmpty().count { it.id !in readIds }
+
+    /** Open to file in the first five days of the month, for people who have to. */
+    val isReportDue get() = !reports.pwdApproved && today.day <= 5 && today.monthKey !in reports.reportMonths
+
+    suspend fun start() {
+        signedIn = api.isSignedIn()
+        starting = false
+        if (signedIn) load()
+    }
+
+    suspend fun signIn(username: String, password: String) {
+        busy = true
+        notice = api.login(username, password)
+        busy = false
+        if (notice != null) return
+        signedIn = true
+        refresh()
+    }
+
+    suspend fun signOut() {
+        api.logout()
+        forget(null)
+    }
+
+    /** What the server has now. */
+    suspend fun load() = working { fetch() }
+
+    /** Reads My Self Serve again, then shows it. */
+    suspend fun refresh() = working {
+        val fresh = api.sync()
+        fetch()
+        if (!fresh) notice = "Couldn't reach My Self Serve just now. These are the last numbers we have."
+    }
+
+    suspend fun setPaid(paid: Boolean) = quietly { paidMonths = api.setPaid(today.monthKey, paid) }
+
+    suspend fun setFiled() = quietly { reports = reports.copy(reportMonths = api.setFiled(today.monthKey, true)) }
+
+    suspend fun open(message: StatusMessage) {
+        if (message.id in readIds) return
+        readIds = readIds + message.id
+        quietly { readIds = api.markRead(readIds) }
+    }
+
+    private suspend fun fetch() {
+        dashboard = api.latest()
+        // Any of these can fail on its own without hiding the payment.
+        extra { paidMonths = api.paidMonths() }
+        extra { readIds = api.readMessages() }
+        extra { reports = api.reports() }
+        extra { payDates = api.payDates() }
+    }
+
+    private suspend fun extra(step: suspend () -> Unit) = try {
+        step()
+    } catch (e: SignedOutException) {
+        throw e
+    } catch (e: TalliApiException) {
+        // Keep what we had.
+    }
+
+    private suspend fun working(step: suspend () -> Unit) {
+        busy = true
+        notice = null
+        quietly(step)
+        busy = false
+    }
+
+    private suspend fun quietly(step: suspend () -> Unit) = try {
+        step()
+    } catch (e: SignedOutException) {
+        forget(e.message)
+    } catch (e: TalliApiException) {
+        notice = e.message
+    }
+
+    private fun forget(why: String?) {
+        signedIn = false
+        dashboard = null
+        readIds = emptySet()
+        paidMonths = emptyMap()
+        reports = TalliApi.Reports()
+        notice = why
+    }
+}

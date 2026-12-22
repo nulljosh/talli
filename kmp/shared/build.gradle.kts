@@ -17,6 +17,7 @@ kotlin {
         }
         commonTest.dependencies {
             implementation(kotlin("test"))
+            implementation(libs.coroutines.test)
         }
         jvmMain.dependencies { implementation(libs.ktor.cio) }
         androidMain.dependencies { implementation(libs.ktor.okhttp) }
