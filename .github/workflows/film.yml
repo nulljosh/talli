@@ -1,0 +1,37 @@
+# Renders the App Store banner, its 3:2 search version and the trailer from launch/film at full size.
+# Runs on a push to a film/ branch. Nothing is uploaded anywhere: the files come out as artifacts.
+name: film
+on:
+  workflow_dispatch:
+  push:
+    branches: ['film/**']
+    paths: ['launch/film/**', 'tools/icon.mjs', '.github/workflows/film.yml']
+permissions:
+  contents: read
+concurrency: { group: "film-${{ github.ref }}", cancel-in-progress: true }
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix: { film: [header, search, trailer] }
+    env: { FILM: "${{ matrix.film }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - name: Is there a film to make?
+        run: '[ "$FILM" != trailer ] || [ -f launch/film/trailer.mjs ] && echo GO=1 >> "$GITHUB_ENV" || echo "no trailer yet"'
+      - name: Tools
+        if: env.GO
+        run: command -v ffmpeg || { sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null; }; ffmpeg -version | head -1; google-chrome --version
+      - name: Draw every frame
+        if: env.GO
+        run: node launch/film/render.mjs "$FILM" "$RUNNER_TEMP/f" jobs=4
+      - name: Video, still, contact sheets, checks
+        if: env.GO
+        run: sh launch/film/finish.sh "$FILM" "$RUNNER_TEMP/f" out
+      - uses: actions/upload-artifact@v4
+        if: env.GO
+        with: { name: "film-${{ matrix.film }}", path: out, retention-days: 30 }
