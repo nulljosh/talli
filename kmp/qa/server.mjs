@@ -3,7 +3,7 @@ import { createServer } from 'node:http';
 
 const TOKEN = 'made.up=token+1/2';
 let state, log;
-const reset = () => { state = { paidMonths: {}, reportMonths: {}, readIds: [], pwdApproved: true, syncWorks: true }; log = []; };
+const reset = () => { state = { paidMonths: {}, reportMonths: {}, readIds: [], assistance: null, syncWorks: true }; log = []; };
 reset();
 
 const dashboard = {
@@ -37,12 +37,13 @@ createServer(async (req, res) => {
   const month = (map, on) => { if (on) map[body.month] = new Date().toISOString(); else delete map[body.month]; };
   switch (`${req.method} ${url.pathname}`) {
     case 'GET /api/session-check': return send(200, { authenticated: true });
-    case 'GET /api/mobile': return send(200, dashboard);
+    case 'GET /api/mobile': return send(200, state.assistance === 'income' ? { ...dashboard, payment_amount: '$1,060', income: { kind: 'income', pwdMonthly: 1060, cdbMonthly: 0, totalMonthly: 1060 } } : dashboard);
     case 'GET /api/check': return state.syncWorks ? send(200, { success: true }) : send(502, { error: 'down' });
     case 'POST /api/paid-status': month(state.paidMonths, body.paid); // falls through
     case 'GET /api/paid-status': return send(200, { paidMonths: state.paidMonths });
     case 'POST /api/report-status': month(state.reportMonths, body.filed); // falls through
-    case 'GET /api/report-status': return send(200, { reportMonths: state.reportMonths, pwdApproved: state.pwdApproved });
+    case 'GET /api/report-status': return send(200, { reportMonths: state.reportMonths, pwdApproved: state.assistance !== 'income', assistance: state.assistance });
+    case 'POST /api/pwd-profile': state.assistance = { approved: 'pwd', income: 'income' }[body.status]; return send(200, body);
     case 'POST /api/read-messages': state.readIds = body.readIds; // falls through
     case 'GET /api/read-messages': return send(200, { readIds: state.readIds });
     default: return send(404, { error: 'No such page' });

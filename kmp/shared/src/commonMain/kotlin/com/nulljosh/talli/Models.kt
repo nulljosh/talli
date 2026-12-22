@@ -19,6 +19,8 @@ data class StatusMessage(
 
 /** Derived server-side by deriveIncome() in src/programs/profiles.js so no client re-derives it. */
 data class Income(
+    /** "pwd" or "income": what the provincial part is. */
+    val kind: String,
     val pwdMonthly: Double,
     val cdbMonthly: Double,
     val totalMonthly: Double,
@@ -47,6 +49,7 @@ object DashboardParser {
             messages = messages(root["messages"]),
             income = (root["income"] as? JsonObject)?.let {
                 Income(
+                    kind = it.str("kind") ?: "pwd",
                     pwdMonthly = it.num("pwdMonthly") ?: 0.0,
                     cdbMonthly = it.num("cdbMonthly") ?: 0.0,
                     totalMonthly = it.num("totalMonthly") ?: 0.0,

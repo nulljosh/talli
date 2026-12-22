@@ -71,12 +71,14 @@ class Linux:
     def words(self):
         """Reads the window with OCR: every line, and every run of words in it."""
         self.picture("now")
-        run("convert", f"{OUT}/now.png", "-resize", "250%", "/tmp/big.png")
+        run("convert", f"{OUT}/now.png", "-colorspace", "Gray", "-resize", "250%", "/tmp/big.png")  # in colour it reads nothing at all
+        run("convert", "/tmp/big.png", "-lat", "60x60+4%", "/tmp/edge.png")  # pale text, like a button you cannot press yet
         rows = {}
-        for line in run("tesseract", "/tmp/big.png", "-", "--psm", "11", "tsv").decode().splitlines()[1:]:
+        for line in [p + "\t" + l for p in ("big", "edge") for l in run("tesseract", f"/tmp/{p}.png", "-", "--psm", "11", "tsv").decode().splitlines()[1:]]:
             c = line.split("\t")
+            page = c.pop(0)
             if len(c) == 12 and c[11].strip():
-                rows.setdefault(tuple(c[2:5]), []).append((c[11], int(c[6]), int(c[7]), int(c[8]), int(c[9])))
+                rows.setdefault((page, *c[2:5]), []).append((c[11], int(c[6]), int(c[7]), int(c[8]), int(c[9])))
         out = []
         for ws in rows.values():
             x0, x1 = ws[0][1], ws[-1][1] + ws[-1][3]
@@ -94,11 +96,16 @@ class Linux:
 ui = Android() if KIND == "android" else Linux()
 
 
+def plain(text):
+    """I, l, 1 and | look the same to the reader, and it doubles or drops spaces."""
+    return re.sub("i+", "i", re.sub("[l1|!]", "i", re.sub(r"\s", "", text.lower())))
+
+
 def find(text, wait=20):
     end = time.time() + wait
     while time.time() < end:
         for w in ui.words():
-            if text.lower() in w[0].lower():
+            if text.lower() in w[0].lower() or (KIND == "linux" and plain(text) in plain(w[0])):
                 return w
         time.sleep(0.5)
     return None
@@ -108,6 +115,7 @@ def check(name, ok):
     print(("PASS " if ok else "FAIL ") + name, flush=True)
     if not ok:
         failed.append(name)
+        print("     on screen:", " / ".join(w[0] for w in ui.words())[:600], flush=True)
         ui.picture("fail-" + re.sub(r"\W+", "-", name.lower()))
 
 
@@ -129,7 +137,7 @@ def sign_in(password):
     ui.type(password)
     ui.hide_keys()
     time.sleep(0.5)
-    hits = [w for w in ui.words() if w[0].strip().lower() == "sign in"]
+    hits = [w for w in ui.words() if plain(w[0]) == plain("Sign in")]
     if hits:
         ui.tap(hits[-1][1], hits[-1][2])
     check("the sign-in button is there", bool(hits))
@@ -157,6 +165,13 @@ shows("signing in shows the payment", "1,750")
 shows("Home counts down to the day", "Tomorrow")
 shows("Home names the day", "December 23")
 ui.picture("2-home")
+
+shows("Home asks which assistance you are on", "PWD status?")
+tap("on PWD")
+check("the answer reaches the server", heard("POST /api/pwd-profile") == [{"status": "approved"}])
+time.sleep(1)
+check("it is asked only once", not find("PWD status?", 1))
+ui.picture("2-home-answered")
 
 tap("Paid yet")
 time.sleep(1)
@@ -191,7 +206,12 @@ check("a restart does not sign in again", len(heard("POST /api/login")) == 2)
 time.sleep(1)
 shows("the cheque stays ticked off", "Paid", 5)
 
-server("/_set", {"pwdApproved": False})
+tap("Settings")
+tap("Income assistance")
+check("Settings can change the answer", heard("POST /api/pwd-profile")[-1] == {"status": "income"})
+tap("Home")
+shows("income assistance shows its own amount", "1,060")
+shows("and its own name", "Income assistance")
 ui.start("2027-01-03")
 shows("the monthly report shows when it is due", "report is due", 60)
 ui.picture("9-report")
@@ -202,11 +222,11 @@ check("marking the report filed reaches the server", heard("POST /api/report-sta
 if KIND == "android":
     run("adb", "shell", "cmd", "uimode", "night", "yes")
     ui.start("2026-12-22")
-    shows("dark mode opens", "1,750", 60)
+    shows("dark mode opens", "1,060", 60)
     ui.picture("10-home-dark")
     run("adb", "shell", "settings", "put", "system", "font_scale", "2.0")
     ui.start("2026-12-22")
-    shows("the largest text still shows the payment", "1,750", 60)
+    shows("the largest text still shows the payment", "1,060", 60)
     ui.picture("11-home-large-text")
     run("adb", "shell", "settings", "put", "system", "font_scale", "1.0")
     ui.start("2026-12-22")

@@ -42,7 +42,14 @@ class TalliApi(
     @Serializable private data class PaidMonths(val paidMonths: Map<String, String> = emptyMap())
     @Serializable private data class FiledRequest(val month: String, val filed: Boolean)
     @Serializable private data class PayDates(val dates: List<String> = emptyList())
-    @Serializable data class Reports(val reportMonths: Map<String, String> = emptyMap(), val pwdApproved: Boolean = true)
+    @Serializable private data class ProfileRequest(val status: String)
+
+    /** [assistance] is "pwd", "income", or null until they say. Asked only once the server has answered. */
+    @Serializable data class Reports(
+        val reportMonths: Map<String, String> = emptyMap(),
+        val pwdApproved: Boolean = true,
+        val assistance: String? = null,
+    )
 
     /** Null when signed in, otherwise what to tell the person. Never tried twice: BCeID locks after a few misses. */
     suspend fun login(username: String, password: String): String? {
@@ -107,6 +114,11 @@ class TalliApi(
         json.decodeFromString(PaidMonths.serializer(), post("/api/paid-status", json.encodeToString(PaidRequest.serializer(), PaidRequest(paid, month)))).paidMonths
 
     suspend fun reports(): Reports = json.decodeFromString(Reports.serializer(), get("/api/report-status"))
+
+    /** People on PWD have no monthly report; people on income assistance do. */
+    suspend fun setAssistance(kind: String) {
+        post("/api/pwd-profile", json.encodeToString(ProfileRequest.serializer(), ProfileRequest(if (kind == "pwd") "approved" else "income")))
+    }
 
     suspend fun setFiled(month: String, filed: Boolean): Map<String, String> =
         json.decodeFromString(Reports.serializer(), post("/api/report-status", json.encodeToString(FiledRequest.serializer(), FiledRequest(month, filed)))).reportMonths

@@ -15,7 +15,7 @@ class AppModel(private val platform: Platform) {
     var dashboard by mutableStateOf<Dashboard?>(null); private set
     var readIds by mutableStateOf(emptySet<String>()); private set
     var paidMonths by mutableStateOf(emptyMap<String, String>()); private set
-    var reports by mutableStateOf(TalliApi.Reports()); private set
+    var reports by mutableStateOf<TalliApi.Reports?>(null); private set
     var payDates by mutableStateOf(emptyList<Day>()); private set
 
     val version get() = platform.version
@@ -25,7 +25,10 @@ class AppModel(private val platform: Platform) {
     val unread get() = dashboard?.messages.orEmpty().count { it.id !in readIds }
 
     /** Open to file in the first five days of the month, for people who have to. */
-    val isReportDue get() = !reports.pwdApproved && today.day <= 5 && today.monthKey !in reports.reportMonths
+    val isReportDue get() = reports?.let { !it.pwdApproved && today.day <= 5 && today.monthKey !in it.reportMonths } ?: false
+
+    /** Ask which assistance they are on, once the server has said it does not know. */
+    val asksAssistance get() = reports?.let { it.assistance == null } ?: false
 
     suspend fun start() {
         signedIn = api.isSignedIn()
@@ -59,7 +62,13 @@ class AppModel(private val platform: Platform) {
 
     suspend fun setPaid(paid: Boolean) = quietly { paidMonths = api.setPaid(today.monthKey, paid) }
 
-    suspend fun setFiled() = quietly { reports = reports.copy(reportMonths = api.setFiled(today.monthKey, true)) }
+    suspend fun setFiled() = quietly { reports = reports?.copy(reportMonths = api.setFiled(today.monthKey, true)) }
+
+    suspend fun setAssistance(kind: String) = quietly {
+        api.setAssistance(kind)
+        // The amounts depend on it, so read them again.
+        fetch()
+    }
 
     suspend fun open(message: StatusMessage) {
         if (message.id in readIds) return
@@ -104,7 +113,7 @@ class AppModel(private val platform: Platform) {
         dashboard = null
         readIds = emptySet()
         paidMonths = emptyMap()
-        reports = TalliApi.Reports()
+        reports = null
         notice = why
     }
 }

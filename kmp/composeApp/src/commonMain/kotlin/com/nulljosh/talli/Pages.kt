@@ -6,6 +6,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -13,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
@@ -26,6 +28,7 @@ import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
@@ -74,6 +77,22 @@ fun HomePage(model: AppModel, open: (Inside) -> Unit) {
                     }
                 }
             }
+            if (model.asksAssistance) {
+                Card {
+                    Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Text("Do you have PWD status?", style = MaterialTheme.typography.titleMedium)
+                        Text(
+                            "Without it, there's a report to file every month. You can change this in Settings.",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            OutlinedButton(onClick = { scope.launch { model.setAssistance("pwd") } }) { Text("Yes, I'm on PWD") }
+                            OutlinedButton(onClick = { scope.launch { model.setAssistance("income") } }) { Text("No, income assistance") }
+                        }
+                    }
+                }
+            }
             PaymentCard(model)
             Card {
                 if (isPaymentRowDue(model.today, model.next, model.isPaid)) {
@@ -87,6 +106,8 @@ fun HomePage(model: AppModel, open: (Inside) -> Unit) {
         }
     }
 }
+
+private fun assistanceName(income: Income) = if (income.kind == "income") "Income assistance" else "Disability assistance"
 
 /** The amount, when it lands, and the benefits that add up to it. */
 @Composable
@@ -116,7 +137,7 @@ private fun PaymentCard(model: AppModel) = Card {
     model.dashboard?.income?.let { income ->
         Line()
         Column(Modifier.padding(horizontal = 20.dp, vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Part("Disability assistance", income.pwdMonthly)
+            Part(assistanceName(income), income.pwdMonthly)
             if (income.cdbMonthly > 0) Part("Canada Disability Benefit", income.cdbMonthly)
         }
     }
@@ -191,7 +212,7 @@ fun StatusPage(model: AppModel) = Page {
     Heading("Active benefits")
     Card {
         model.dashboard?.income?.let { income ->
-            Fact("Disability assistance", money(income.pwdMonthly), "Monthly")
+            Fact(assistanceName(income), money(income.pwdMonthly), "Monthly")
             Line()
             if (income.cdbMonthly > 0) {
                 Fact("Canada Disability Benefit", money(income.cdbMonthly), "Monthly")
@@ -256,9 +277,28 @@ fun MessagesPage(model: AppModel) {
 }
 
 @Composable
+private fun Choice(title: String, detail: String, chosen: Boolean, onChoose: () -> Unit) = Row(
+    Modifier.fillMaxWidth().selectable(chosen, role = Role.RadioButton, onClick = onChoose).heightIn(min = 56.dp).padding(horizontal = 20.dp, vertical = 8.dp),
+    verticalAlignment = Alignment.CenterVertically,
+) {
+    Column(Modifier.weight(1f)) {
+        Text(title, style = MaterialTheme.typography.bodyLarge)
+        Text(detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+    if (chosen) Icon(Icons.Filled.Check, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+}
+
+@Composable
 fun SettingsPage(model: AppModel) = Page {
     val scope = rememberCoroutineScope()
     val web = LocalUriHandler.current
+    Heading("Assistance")
+    Card {
+        val kind = model.reports?.assistance
+        Choice("PWD", "No monthly report", kind == "pwd") { scope.launch { model.setAssistance("pwd") } }
+        Line()
+        Choice("Income assistance", "A report to file every month", kind == "income") { scope.launch { model.setAssistance("income") } }
+    }
     Card {
         RowButton(Icons.Filled.Lock, "Privacy") { web.openUri("$SITE/privacy") }
         Line(52)

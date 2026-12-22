@@ -78,7 +78,7 @@ jobs:
           sudo mkdir -p /usr/share/desktop-directories
           sudo apt-get update -q && sudo apt-get install -qy ./out/Talli-linux.deb openbox xvfb xdotool imagemagick tesseract-ocr
           node qa/server.mjs & sleep 1
-          xvfb-run -s "-screen 0 480x830x24" bash -c 'openbox & sleep 1; python3 qa/drive.py linux /opt/talli/bin/Talli shots'
+          xvfb-run -s "-screen 0 700x1000x24" bash -c 'openbox & sleep 1; python3 qa/drive.py linux /opt/talli/bin/Talli shots'
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: linux-pictures, path: kmp/shots }
