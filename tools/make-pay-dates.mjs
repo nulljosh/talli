@@ -48,7 +48,7 @@ export const page = `<!DOCTYPE html>
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">${JSON.stringify(ld)}</script>
 <link rel="stylesheet" href="/tokens.css?v=2">
-<link rel="stylesheet" href="/landing.css?v=16">
+<link rel="stylesheet" href="/landing.css?v=17">
 <style>
   .head { position: relative; isolation: isolate; overflow: hidden; padding: var(--sp-8) 20px 220px; text-align: center; color: #fff; background: var(--sky) #2c6cbf; }
   .head .hero-range { bottom: 60px; height: clamp(150px, 18vw, 300px); }
