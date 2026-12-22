@@ -155,15 +155,17 @@ function deriveIncome(pwdProfile, cdbProfile, now = new Date(), cgebProfile = nu
 
 // Year in review: every payment, credit and logged earning for one calendar year,
 // for tax time. In January it reviews the year that just ended; otherwise the
-// year so far. Only dates already passed count, so it is what actually landed.
+// year so far. Only dates already passed count. The benefit amounts are today's rate on
+// each past payday, not real history (My Self Serve shows only the latest cheque), so
+// every one is marked as an estimate, in the apps and in the exported file.
 function deriveYearReview({ pwd, cdb, cgeb, earnings, expenses = null, portalPwd = null }, now = new Date()) {
   const year = now.getMonth() === 0 ? now.getFullYear() - 1 : now.getFullYear();
   const today = isoDay(now);
   const income = deriveIncome(pwd, cdb, new Date(year, 6, 1), cgeb, portalPwd);
   const landed = (d) => String(d).startsWith(String(year)) && d < today;
   const benefits = CHEQUE_ISSUE_DATES.filter(landed).flatMap((date) => [
-    { date, what: 'PWD assistance', amount: income.pwdMonthly },
-    { date, what: 'Canada Disability Benefit', amount: income.cdbMonthly },
+    { date, what: 'PWD assistance (estimate)', amount: income.pwdMonthly },
+    { date, what: 'Canada Disability Benefit (estimate)', amount: income.cdbMonthly },
   ]).filter((p) => p.amount);
   const credits = creditSchedule(cgeb, year).filter((p) => landed(p.date)).map((p) => ({ ...p, what: 'GST/HST credit' }));
   // Logged entries count on the day they are logged, so today's expense is in today's export.
