@@ -10,7 +10,7 @@ Talli is a BC disability benefits tracker on web, iPhone and Mac at talli.jaybul
 - iPhone 4.1.0 (202612220754) is on TestFlight with the new Home. Its sign-in button and launch icon are too big; both are fixed on `ios-shots/home` and come out of the `ios shots` run 51009066889. When that is green: check the pictures, `scripts/sign-ios.sh`, `asc builds upload`, attach it to the 4.1.0 draft, merge the branch.
 - iOS 4.0.1 and Mac 4.0.0 are live. The new App Store header video waits for review on its own (submission de7ac118); once approved, swap it onto the live page.
 - Mac: `mac-shots/home` has the new look, waiting on run 51007507532. Then sign, check, merge, GitHub release, App Store draft.
-- Store and Product Hunt pictures: `launch/stills/make.mjs` draws them from the app screenshots. Redraw with the new `light-paid` before uploading.
+- Store and Product Hunt pictures: `launch/stills/make.mjs` draws them from the app screenshots. The 4.1.0 draft and `launch/ph` have the new ones.
 - Trailer: only `launch/film/shots/light-today.png` is still the old look. Replace it from the new run and push `film/dawn`.
 - GitHub's Macs can queue for an hour. If a finished run has a usable build, send that one to TestFlight and follow up with the next.
 - Apple needs the iOS 27 SDK (Xcode 27) for uploads from April 2027; it only warns today.
