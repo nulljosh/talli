@@ -74,8 +74,10 @@ private struct LateCheque: ViewModifier {
 
     #if canImport(UIKit)
     private static let base = Color(.secondarySystemGroupedBackground)
+    private static let heading = Color.orange, action = Color.orange
     #else
     private static let base = Color.macCard
+    private static let heading = Color.primary, action = Color.bcDeep
     #endif
 
     func body(content: Content) -> some View {
@@ -96,7 +98,7 @@ private struct LateCheque: ViewModifier {
     private func card(_ m: MissedPayment.Missed) -> some View {
         let due = isoDay.date(from: m.due)?.formatted(.dateTime.month(.wide).day()) ?? m.due
         return VStack(alignment: .leading, spacing: 10) {
-            Text("Has your cheque arrived?").font(.subheadline.weight(.bold)).foregroundStyle(.orange)
+            Text("Has your cheque arrived?").font(.subheadline.weight(.bold)).foregroundStyle(Self.heading)
             Text("It was due \(due)\(m.daysLate > 1 ? ", \(m.daysLate) days ago" : ""). You have not marked it received.").font(.footnote)
             HStack {
                 Button("It arrived") {
@@ -106,7 +108,7 @@ private struct LateCheque: ViewModifier {
                         await load()
                     }
                 }
-                .buttonStyle(.borderedProminent).tint(.orange)
+                .buttonStyle(.borderedProminent).tint(Self.action)
                 Button(open ? "Hide" : "Still missing") { withAnimation(.easeOut(duration: 0.2)) { open.toggle() } }
                     .buttonStyle(.bordered)
             }
@@ -129,7 +131,7 @@ private struct LateCheque: ViewModifier {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .background(RoundedRectangle(cornerRadius: 8, style: .continuous).strokeBorder(Color.secondary.opacity(0.25)))
                     HStack {
-                        if let tel = URL(string: "tel:" + m.phone.filter { !$0.isWhitespace }) { Link("Call \(m.phone)", destination: tel).buttonStyle(.borderedProminent).tint(.orange) }
+                        if let tel = URL(string: "tel:" + m.phone.filter { !$0.isWhitespace }) { Link("Call \(m.phone)", destination: tel).buttonStyle(.borderedProminent).tint(Self.action) }
                         if let url = URL(string: m.link) { Link("My Self Serve", destination: url).buttonStyle(.bordered) }
                     }
                     .font(.footnote)

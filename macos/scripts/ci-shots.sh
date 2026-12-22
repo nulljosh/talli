@@ -30,7 +30,7 @@ done
 for look in light dark; do
   shot home-late $look -demoLate YES
   shot sign-in $look -demoSignedOut YES
-  shot home-store $look -demoDays 29 -demoSize store
+  shot home-wide $look -demoDays 29 -demoSize wide
   shot home-small $look -demoDays 29 -demoSize min
   shot sign-in-small $look -demoSignedOut YES -demoSize min
 done
