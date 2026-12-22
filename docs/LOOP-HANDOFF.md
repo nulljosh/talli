@@ -6,10 +6,11 @@ Talli is a BC disability benefits tracker on web, iPhone and Mac at talli.jaybul
 
 ## Where things stand
 
-- iOS 4.0.1 and Mac 4.0.0 are live on the App Store. The 4.1.0 iPhone draft has its pictures, keywords and description; it still needs the next build attached and Joshua's yes. There is no Mac 4.1.0 draft yet.
+- iOS 4.0.1 and Mac 4.0.0 are live on the App Store. The 4.1.0 iPhone draft has its pictures, keywords and description; Joshua asked for it to ship on 2026-12-22: attach the next build, check it, submit.
 - iPhone: TestFlight has 4.1.0 (202612220754). The next build fixes What's New, the moving amount and the big sign-in button. It comes from `ios-shots/whats-new`, run 51014667367; its `store` job found no Mac, so rerun that job. Then `scripts/sign-ios.sh`, `asc builds upload`, attach it to the draft.
-- Mac: 4.1.0 (202612220856) is notarized, on GitHub releases and uploaded to TestFlight.
-- App Store pictures: 13 wait for Apple on their own (submission 770c6f93-0c8a-434f-bb52-332fb91020d9). Once approved, swap them onto the live page with `asc localizations placements swap`. TestFlight seems to copy that page.
+- Mac: 4.1.0 (202612220856) is notarized, on GitHub releases, on TestFlight, and with App Store review since 2026-12-22 (submission ffefe094-7e7c-46a7-97a7-3bd3b6aa6bbd). It goes live by itself once approved.
+- Mac store pictures: `node launch/stills/make.mjs <mac shots> <out> only=mac`.
+- iPhone and Watch store pictures: 13 wait for Apple on their own (submission 770c6f93-0c8a-434f-bb52-332fb91020d9). Once approved, swap them onto the live page with `asc localizations placements swap`. TestFlight seems to copy that page.
 - The App Store header video is approved and live.
 - Trailer: approved by Joshua on 2026-12-22 (run 51016458812). A longer recut with the Mac and the Watch is parked on `trailer-recut`.
 - Product Hunt: new pictures are in `launch/ph`, not on the page yet.
