@@ -19,7 +19,11 @@ assert.strictEqual(hasPwd(income, true), false);
 
 // PWD numbers do not move.
 const pwd = deriveIncome({}, {});
-assert.deepStrictEqual([pwd.kind, pwd.pwdMonthly, pwd.cdbMonthly, pwd.totalMonthly], ['pwd', 1450, 200, 1650]);
+assert.deepStrictEqual([pwd.kind, pwd.pwdMonthly, pwd.cdbMonthly, pwd.totalMonthly], ['pwd', 1483.5, 204.2, 1687.7]);
+const { deriveHousehold } = require('../src/programs/household');
+const { buildOpenData } = require('../src/programs/open-data');
+assert.strictEqual(pwd.cdbMonthly, buildOpenData().federal.cdb.maxMonthly, 'the default is the federal maximum');
+assert.strictEqual(pwd.pwdMonthly, deriveHousehold({ type: 'single', rent: 2000 }).expected, 'the default is the ministry table for one person');
 
 // Income assistance shows what My Self Serve says, or nothing, never the PWD rate.
 const paid = deriveIncome(income, {}, new Date(), null, 1060);
