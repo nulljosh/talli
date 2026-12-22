@@ -7,7 +7,7 @@ const { CHEQUE_ISSUE_DATES } = require('../pay-dates');
 // amount null = depends on the person's condition, they enter it.
 const CATALOG = [
   { id: 'transport', name: 'Transportation supplement', kind: 'cheque', amount: 52, max: 52, note: '$52 a month with your cheque, instead of the bus pass.' },
-  { id: 'buspass', name: 'BC Bus Pass renewal', kind: 'annual', amount: 45, max: 45, note: '$45 a year. Renew it before it runs out.' },
+  { id: 'buspass', name: 'BC Bus Pass renewal', kind: 'annual', amount: 45, max: 45, note: '$45 a year for low-income seniors. On PWD there is no fee, it replaces the $52 a month.' },
   { id: 'diet', name: 'Diet supplement', kind: 'cheque', amount: null, max: 80, note: '$15 to $80 a month depending on the condition.' },
   { id: 'nutrition', name: 'Monthly nutritional supplement', kind: 'cheque', amount: null, max: 225, note: 'Up to $180 for food and $45 for vitamins.' },
   { id: 'dog', name: 'Guide and service dog supplement', kind: 'cheque', amount: 95, max: 95, note: '$95 a month with your cheque.' },

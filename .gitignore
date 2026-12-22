@@ -6,6 +6,7 @@ chrome-data-v2/
 *.png
 !preview.png
 !web/*.png
+!Talli.icon/Assets/*.png
 !web/screenshots/*.png
 !public/qr-code.png
 !macos/fastlane/screenshots/mac/*.png

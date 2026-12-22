@@ -1,0 +1,17 @@
+# Talli
+
+> Free tracker for BC income assistance and disability assistance (PWD). It shows when the next cheque lands, how much it is, ministry messages, and how much a person can still earn. Web, iPhone, iPad, Mac and Apple Watch. Not affiliated with the Government of British Columbia.
+
+## Pages
+- [Pay dates](https://talli.jaybulb.com/pay-dates): every BC cheque day, from the province's published schedule
+- [Federal finder](https://talli.jaybulb.com/federal): seven questions, no account, federal benefits a person may be missing
+- [Legal help](https://talli.jaybulb.com/lawyers): free and low-cost legal help in BC
+
+## Open data
+- [Index](https://talli.jaybulb.com/api/open): JSON, no key
+- [Pay dates](https://talli.jaybulb.com/api/open/pay-dates)
+- [API notes](https://github.com/nulljosh/talli/blob/main/docs/API.md)
+
+## App
+- [App Store](https://apps.apple.com/app/id6782366555)
+- [Source](https://github.com/nulljosh/talli)

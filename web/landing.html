@@ -5,25 +5,25 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Talli. Your BC benefits, counted.</title>
 <meta name="description" content="Talli tracks BC disability and income assistance: when the cheque lands, how much, your ministry messages, and what you can still earn. Free, on the web, iPhone, iPad, Mac and Apple Watch.">
-<meta name="apple-itunes-app" content="app-id=6782366555">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <link rel="canonical" href="https://talli.jaybulb.com/">
 <link rel="manifest" href="/manifest.json">
-<link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml">
+<link rel="icon" href="/favicon-32.png?v=2" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Talli">
 <meta property="og:title" content="Talli. Your BC benefits, counted.">
 <meta property="og:description" content="When the cheque lands, how much, and what you can still earn.">
 <meta property="og:url" content="https://talli.jaybulb.com/">
-<meta property="og:image" content="https://talli.jaybulb.com/og.png?v=2">
+<meta property="og:image" content="https://talli.jaybulb.com/og.png?v=3">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://talli.jaybulb.com/og.png?v=2">
-<link rel="stylesheet" href="/tokens.css">
-<link rel="stylesheet" href="/landing.css?v=14">
-<script src="/landing.js" defer></script>
+<meta name="twitter:image" content="https://talli.jaybulb.com/og.png?v=3">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Talli","url":"https://talli.jaybulb.com/","applicationCategory":"FinanceApplication","operatingSystem":"Web, iOS, iPadOS, macOS, watchOS","description":"Tracks BC disability (PWD) and income assistance: the next cheque, ministry messages, and what you can still earn.","image":"https://talli.jaybulb.com/icon-512.png","installUrl":"https://apps.apple.com/app/id6782366555","offers":{"@type":"Offer","price":"0","priceCurrency":"CAD"}}</script>
+<link rel="stylesheet" href="/tokens.css?v=2">
+<link rel="stylesheet" href="/landing.css?v=17">
+<script src="/landing.js?v=2" defer></script>
 </head>
 <body>
 
@@ -31,30 +31,15 @@
   <nav class="nav-links" aria-label="Main">
     <a href="#features">Features</a>
     <a href="#open">Open data</a>
+    <a href="#get">Get it</a>
   </nav>
-  <a class="nav-brand" href="#top" aria-label="Talli home"><img src="/icon.svg" alt="" width="28" height="28"><span>Talli</span></a>
-  <div class="nav-end">
-    <a class="nav-get" href="/login">Sign in</a>
-    <a class="btn btn-solid" href="https://apps.apple.com/app/id6782366555">Get the app</a>
-  </div>
+  <a class="nav-brand" href="#top" aria-label="Talli home"><img src="/icon.svg?v=2" alt="" width="28" height="28"><span>Talli</span></a>
+  <div class="nav-end"><a class="btn btn-solid" href="/login">Sign in</a></div>
 </header>
 
 <main id="top">
 <section class="hero">
-  <!-- Talli itself behind the hero: Home, Status and Messages, running on their own with sample numbers. -->
-  <div class="hero-demo" aria-hidden="true" inert>
-    <div class="app"><div class="app-tabs"><span class="on">Home</span><span>Status</span><span>Messages</span></div>
-      <div class="app-pane"><small>Next payment</small><p class="big"><span class="cur">$</span><span data-count="1735.50">0</span></p><p class="one" data-when>Wednesday, in 2 days</p><span class="act" data-paid>It landed</span>
-        <div class="fold"><span>Disability assistance</span><span>$1,535.50</span></div><div class="fold"><span>Canada Disability Benefit</span><span>$200.00</span></div></div></div>
-    <div class="app"><div class="app-tabs"><span>Home</span><span class="on">Status</span><span>Messages</span></div>
-      <div class="app-pane"><small>Earnings this year</small><p class="big"><span class="cur">$</span><span data-count="16200">0</span></p><p class="one">left before it touches your cheque</p><div class="meter"><b data-meter></b></div>
-        <div class="fold"><span>Earned so far</span><span>$2,900</span></div><div class="fold"><span>Monthly report</span><span>Filed</span></div></div></div>
-    <div class="app"><div class="app-tabs"><span>Home</span><span>Status</span><span class="on">Messages</span></div>
-      <div class="app-pane" data-msgs><small>Messages</small>
-        <div class="msg"><b>Your monthly report was received</b><span>Ministry &middot; Oct 6</span></div>
-        <div class="msg"><b>Payment schedule for November</b><span>Ministry &middot; Oct 1</span></div>
-        <div class="msg"><b>Bus pass renewal</b><span>Ministry &middot; Sep 24</span></div></div></div>
-  </div>
+  <div class="hero-range" aria-hidden="true"></div>
   <div class="wrap center hero-copy">
     <h1 class="hero-h1">See your next cheque.</h1>
     <p class="lead">Sign in with your BCeID. Talli shows when it lands, how much, and what you can still earn.</p>
@@ -62,8 +47,21 @@
       <a class="btn btn-solid" href="/login">Check my cheque</a>
       <a class="btn btn-ghost" href="https://apps.apple.com/app/id6782366555">App Store</a>
     </div>
-    <p class="fine">Free for BC disability and income assistance. Web, iPhone, iPad, Mac and Apple Watch.</p>
+    <p class="fine">Free, for BC disability and income assistance.</p>
   </div>
+  <!-- Talli itself, standing in the hills: Status, Home and Messages, running on their own with sample numbers. -->
+  <div class="hero-demo" aria-hidden="true" inert>
+    <div class="panel"><small>Left to earn this year</small><p class="big"><span class="cur">$</span><span data-count="13300">0</span></p><p class="one">before it touches your cheque</p><div class="meter"><b data-meter></b></div>
+      <div class="fold"><span>Earned so far</span><span>$2,900</span></div><div class="fold"><span>Monthly report</span><span>Filed</span></div></div>
+    <div class="panel"><small>Next payment</small><p class="big"><span class="cur">$</span><span data-count="1735.50">0</span></p><p class="one" data-when>Wednesday, in 2 days</p>
+      <div class="fold"><span>Disability assistance</span><span>$1,535.50</span></div><div class="fold"><span>Canada Disability Benefit</span><span>$200.00</span></div>
+      <div class="fold"><span>December payment</span><span class="tick" data-paid><em style="font-style:normal">Paid yet?</em><i></i></span></div></div>
+    <div class="panel"><small>Messages</small>
+      <div class="msg"><b>Your monthly report was received</b><span>Ministry &middot; Dec 6</span></div>
+      <div class="msg"><b>Payment schedule for January</b><span>Ministry &middot; Dec 1</span></div>
+      <div class="msg"><b>Bus pass renewal</b><span>Ministry &middot; Nov 24</span></div></div>
+  </div>
+  <div class="hero-hills" aria-hidden="true"></div>
 </section>
 
 <section class="band" id="features">
@@ -83,7 +81,7 @@
     <article class="cell reveal"><p class="label">Finder</p><h3>Benefits you are missing.</h3><p>A few questions. BC and federal programs you qualify for.</p></article>
     <article class="cell reveal"><p class="label">RDSP</p><h3>Grants and bonds.</h3><p>What the government puts in, year by year, and what you leave on the table.</p></article>
     <article class="cell reveal"><p class="label">Supplements</p><h3>When to ask.</h3><p>Crisis, moving, diet and transport. What each one covers and how to ask.</p></article>
-    <article class="cell reveal"><p class="label">Reconsideration</p><h3>Denied? Push back</h3><p>The steps, the forms and the deadline, counted down.</p></article>
+    <article class="cell reveal"><p class="label">Reconsideration</p><h3>Denied? Push back.</h3><p>The steps, the forms and the deadline, counted down.</p></article>
     <article class="cell reveal"><p class="label">Vault</p><h3>Your papers, locked.</h3><p>Documents encrypted on your device. Nobody else holds the key.</p></article>
     <article class="cell reveal"><p class="label">Helper</p><h3>Bring someone in.</h3><p>A read-only link for a caseworker or family. Turn it off any time.</p></article>
   </div>
@@ -92,14 +90,12 @@
 <section class="sec" id="open">
   <div class="wrap center">
     <div class="reveal">
-      <i class="mark-i" aria-hidden="true"></i>
       <p class="eyebrow">Free and open</p>
       <h2>Open data.</h2>
       <p class="body">Pay dates, rate tables and earnings limits as plain JSON. No key, no sign-up.</p>
       <div class="cta"><a class="btn btn-ghost" href="https://github.com/nulljosh/talli/blob/main/docs/API.md">Read the API</a></div>
     </div>
     <div class="stage term-stage reveal">
-      <div class="art stage-art" style="--img: url(art/mountain.svg)" aria-hidden="true"></div>
       <figure class="term" aria-label="The open data index">
 <pre><span class="dim">$</span> curl talli.jaybulb.com/api/open
 <span class="dim">name</span>        Talli open data
@@ -111,20 +107,6 @@
         <figcaption>The real index, trimmed. Always check the linked official source.</figcaption>
       </figure>
     </div>
-    <div class="prods">
-      <article class="prod reveal">
-        <div class="art prod-art" style="--img: url(art/house.svg)" aria-hidden="true"></div>
-        <p class="label">Web</p><h3>Talli in the browser.</h3><p>Nothing to install. Sign in with your BCeID.</p><a href="/login">Sign in &gt;</a>
-      </article>
-      <article class="prod reveal">
-        <div class="art prod-art" style="--img: url(art/calendar.svg)" aria-hidden="true"></div>
-        <p class="label">Apple</p><h3>iPhone, Mac and Watch.</h3><p>Native apps with widgets and a payday reminder.</p><a href="https://apps.apple.com/app/id6782366555">App Store &gt;</a>
-      </article>
-      <article class="prod reveal">
-        <div class="art prod-art" style="--img: url(art/coins.svg)" aria-hidden="true"></div>
-        <p class="label">Federal</p><h3>Outside BC?</h3><p>The federal finder works anywhere in Canada.</p><a href="/federal">Open the finder &gt;</a>
-      </article>
-    </div>
   </div>
 </section>
 
@@ -133,33 +115,44 @@
     <p class="eyebrow reveal">Get it</p>
     <h2 class="reveal">On every screen.</h2>
     <p class="body reveal">Same account, same numbers, everywhere.</p>
-    <div class="shots reveal">
-      <img class="screen" src="screenshots/01-home.png" alt="Talli on iPhone: the next payment, its date and the month's calendar" loading="lazy" width="1284" height="2778">
-      <img class="screen" src="screenshots/02-reports.png" alt="Talli on iPhone: the monthly report, when to file it and the next deadline" loading="lazy" width="1284" height="2778">
-      <img class="screen" src="screenshots/03-benefits.png" alt="Talli on iPhone: active benefits and what each one pays" loading="lazy" width="1284" height="2778">
-    </div>
     <div class="plat-row">
-      <div class="reveal"><small>iOS 17 and up</small><b>iPhone</b><p>Home, Status and Messages, plus widgets and Apple Watch.</p><a class="btn btn-solid" href="https://apps.apple.com/app/id6782366555">App Store</a></div>
-      <div class="reveal"><small>macOS 14 and up</small><b>Mac</b><p>A native window and a menu bar glance.</p><a class="btn btn-solid" href="https://apps.apple.com/app/id6782366555">App Store</a></div>
-      <div class="reveal"><small>Any browser</small><b>Web</b><p>The full app. Nothing to install.</p><a class="btn btn-ghost" href="/login">Sign in</a></div>
+      <div class="reveal"><small>Native apps</small><b>iPhone, iPad, Mac, Watch</b><p>Widgets, a payday reminder and a menu bar glance.</p><a class="btn btn-solid" href="https://apps.apple.com/app/id6782366555">App Store</a></div>
+      <div class="reveal"><small>Any browser</small><b>Web</b><p>The full app. Nothing to install.</p><a class="btn btn-ghost" href="/login">Open in the browser</a></div>
     </div>
+    <p class="more reveal">Outside BC? <a href="/federal">The federal finder works anywhere in Canada.</a></p>
   </div>
 </section>
 </main>
 
 <footer class="foot">
-  <div class="foot-top">
-    <div class="foot-brand"><img src="/icon.svg" alt="" width="40" height="40"><b>Talli</b><p>Your BC benefits, counted.</p></div>
-    <nav class="foot-cols" aria-label="Footer">
-      <div><p class="label">Talli</p><a href="/login">Sign in</a><a href="#features">Features</a><a href="#open">Open data</a><a href="/brand">Brand kit</a><a href="/lawyers.html">Legal help</a></div>
-      <div><p class="label">Source</p><a href="https://github.com/nulljosh/talli">GitHub</a><a href="https://github.com/nulljosh/talli/releases">Releases</a><a href="https://github.com/nulljosh/talli/blob/main/docs/WHITEPAPER.md">Whitepaper</a><a href="https://github.com/nulljosh/talli/blob/main/SECURITY.md">Security</a><a href="/privacy">Privacy</a></div>
-      <div><p class="label">More</p><a href="mailto:info@jaybulb.com?subject=Talli">Feedback</a><a href="https://jaybulb.com">More apps</a><a href="#top">Back to top</a></div>
+  <div class="foot-in">
+    <div class="foot-story">
+      <img src="/icon.svg?v=2" alt="The Talli icon: four white strokes standing in blue hills at dawn, crossed by a gold one" width="72" height="72" loading="lazy">
+      <div><h2>Know before it lands.</h2><p>Talli counts what comes in, what is still owed, and what you can still earn. Free and open source.</p></div>
+    </div>
+    <nav class="foot-dir" aria-label="Footer">
+      <div><h3>Use it</h3><ul>
+        <li><a href="/login">Sign in</a></li>
+        <li><a href="/pay-dates">Pay dates</a></li>
+        <li><a href="/federal">Federal finder</a></li>
+        <li><a href="/lawyers">Legal help</a></li>
+      </ul></div>
+      <div><h3>Open</h3><ul>
+        <li><a href="https://github.com/nulljosh/talli/blob/main/docs/API.md">Open data</a></li>
+        <li><a href="https://github.com/nulljosh/talli">Source</a></li>
+        <li><a href="/brand">Brand kit</a></li>
+      </ul></div>
+      <div><h3>Project</h3><ul>
+        <li><a href="https://github.com/nulljosh/talli/releases">What&rsquo;s new</a></li>
+        <li><a href="/privacy">Privacy</a></li>
+        <li><a href="mailto:info@jaybulb.com?subject=Talli">Feedback</a></li>
+      </ul></div>
     </nav>
+    <p class="foot-bar"><span class="nb">Apache License 2.0</span> <span class="sep">&middot;</span> <span class="nb">&copy; 2026 Joshua Trommel</span> <span class="sep">&middot;</span> <span class="nb">Made with &hearts;&#xFE0E; in Vancouver, BC</span> <span class="sep">&middot;</span> <span class="nb">Not affiliated with the Government of British Columbia</span></p>
   </div>
-  <div class="word-band" aria-hidden="true"><canvas class="word-canvas"></canvas></div>
-  <p class="legal">&copy; 2026 Joshua Trommel &middot; <a href="https://github.com/nulljosh/talli/blob/main/LICENSE">Apache License 2.0</a> &middot; Not affiliated with the Government of British Columbia</p>
+  <div class="foot-scene" aria-hidden="true"><canvas></canvas></div>
 </footer>
 
-<script src="/footer-band.js" defer></script>
+<script src="/tally-scene.js?v=2" defer></script>
 </body>
 </html>
