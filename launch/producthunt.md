@@ -2,13 +2,15 @@
 
 Name: Talli
 
-Tagline (43): Disability tax credit, RDSP and CDB, sorted
+Tagline (45): See your BC disability cheque before it lands
 
-Description (183): Talli walks Canadians through the Disability Tax Credit, the RDSP and the Canada Disability Benefit. What you qualify for, what to file, and what you leave on the table if you do not.
+Description (227): Talli shows people on BC disability and income assistance when the next cheque lands, how much it is, and what they can still earn. It also finds benefits they may be missing. Free on the web, iPhone, iPad, Mac and Apple Watch.
 
 Topics: Finance, Productivity, Health
 
-Pricing: Free. Web accounts can upgrade for document storage.
+Pricing: Free
+
+Pictures: `web/icon-512.png` for the thumbnail, then `launch/ph/1.png` to `4.png` (1270 by 760).
 
 Links
 Web: https://talli.jaybulb.com
@@ -19,6 +21,8 @@ GitHub: https://github.com/nulljosh/talli
 
 Hi, I'm Josh, I built Talli.
 
-Canada offers real money to disabled people and their families, and almost none of it is claimed, because the paperwork is a maze. The DTC unlocks the RDSP, the RDSP unlocks grants and bonds, the CDB stacks on top, and every form assumes you already know the others exist. Talli is the map. It tells you what you qualify for, in what order, and what each step is worth.
+If you're on assistance in BC, the date and the amount of your next cheque sit behind a slow government login. So does every ministry message. Talli reads your account once and puts the answer on one screen: when, how much, and what it is made of.
 
-Free. Web accounts can upgrade for document storage. Happy to answer anything.
+It also keeps count of what you can still earn this year before it touches your cheque, and it asks a few questions to find benefits you may be missing. The federal finder works anywhere in Canada with no account.
+
+It's free, it has no ads, and the code is open. The pay dates and rate tables are free open data too. Happy to answer anything.
