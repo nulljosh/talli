@@ -21,6 +21,7 @@ const CHANGES = [
     you: ({ today }) => (today < '2027-01-01'
       ? 'Whatever is left of your $1,000 is gone after December 31. Book now if you can.'
       : 'You have a new $1,000 to use by December 31, 2028.'),
+    all: 'What is left of the old $1,000 is gone after December 31, 2026. The new one lasts until December 31, 2028.',
     link: 'https://www2.gov.bc.ca/gov/content/family-social-supports/income-assistance/on-assistance/supplements/dental',
     look: ['$1,000'],
   },
@@ -96,4 +97,7 @@ function deriveChanges({ kind = 'pwd', children = 0, cdb = null, now = new Date(
   return { items, checked: CHECKED };
 }
 
-module.exports = { deriveChanges, CHANGES };
+/** The same line for the public page, where nobody is signed in and the day is not known. */
+const forEveryone = (c) => c.all || c.you({ today: '', children: 1, cdb: null });
+
+module.exports = { deriveChanges, forEveryone, CHANGES };

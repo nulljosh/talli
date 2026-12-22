@@ -32,4 +32,9 @@ for (const c of CHANGES) {
   assert.match(c.link, /^https:\/\/(www2\.gov\.bc\.ca|www\.canada\.ca)\//, `${c.id} needs an official page`);
   assert.ok(c.look.length, `${c.id} needs words to look for`);
 }
+// The public page says the same things, and nothing on it goes stale by itself
+const fs = require('fs'), path = require('path');
+import('./make-pages.mjs').then(({ files }) => {
+  for (const [f, body] of Object.entries(files)) assert.strictEqual(fs.readFileSync(path.join(__dirname, '../web', f), 'utf8'), body, `web/${f}: run node tools/make-pages.mjs`);
+}).catch((e) => { console.error(e.message.slice(0, 300)); process.exit(1); });
 console.log(`changes ok (${CHANGES.length})`);
