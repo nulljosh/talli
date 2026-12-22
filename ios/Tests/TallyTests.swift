@@ -265,7 +265,7 @@ final class AppStateComputedTests: XCTestCase {
         formatter.dateFormat = "yyyy-MM-dd"
         let todayStr = formatter.string(from: Calendar.current.startOfDay(for: Date()))
         state.dashboard = DashboardData(paymentAmount: nil, nextPaymentDate: todayStr, statusMessages: [])
-        XCTAssertNil(state.daysUntilPayment) // 0 days returns nil
+        XCTAssertEqual(state.daysUntilPayment, 0) // Home says "Today"
     }
 
     func testDaysUntilPaymentFuture() {
@@ -414,11 +414,46 @@ final class ReportSubmissionResponseTests: XCTestCase {
 }
 
 final class SupplementRowsTests: XCTestCase {
-    func testOneRowPerSupplement() {
+    @MainActor func testOneRowPerSupplement() {
         let e = { (id: String, date: String) in
             Supplements.Event(id: id, name: id, date: date, amount: 52, kind: "cheque", remindOn: date, remind: true)
         }
         let rows = SupplementsView.nextOfEach([e("transport", "2026-10-21"), e("transport", "2026-11-25"), e("diet", "2026-11-25"), e("transport", "2026-12-16")])
         XCTAssertEqual(rows.map(\.key), ["transport2026-10-21", "diet2026-11-25"])
+    }
+}
+
+// MARK: - Home payment row
+
+@MainActor
+final class HomePaymentTests: XCTestCase {
+    private func state(payday offset: Int) -> AppState {
+        let state = AppState()
+        let date = Calendar.current.date(byAdding: .day, value: offset, to: Date())!
+        state.dashboard = DashboardData(
+            paymentAmount: "$1,735.50",
+            nextPaymentDate: date.formatted(Date.ISO8601FormatStyle(timeZone: .current).year().month().day()),
+            statusMessages: []
+        )
+        state.paidStatus = nil
+        return state
+    }
+
+    func testPaydayItselfCountsAsToday() {
+        XCTAssertEqual(state(payday: 0).daysUntilPayment, 0)
+        XCTAssertNil(state(payday: -1).daysUntilPayment)
+    }
+
+    func testAsksOnlyOnceTheChequeIsDue() {
+        XCTAssertTrue(state(payday: 0).isPaymentRowDue)
+        XCTAssertTrue(state(payday: 1).isPaymentRowDue)
+        // 31 days out is always next month, so this month's cheque is behind us
+        XCTAssertTrue(state(payday: 31).isPaymentRowDue)
+    }
+
+    func testCentsAreKept() {
+        let state = state(payday: 5)
+        XCTAssertTrue(state.exactMoneyText(1535.5).hasSuffix("1,535.50"))
+        XCTAssertTrue(state.exactMoneyText(200).hasSuffix("200"))
     }
 }

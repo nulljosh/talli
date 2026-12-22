@@ -28,5 +28,10 @@
   "Log Out": "خروج",
   "Tap to regenerate": "برای ساخت دوباره ضربه بزنید",
   "No messages": "پیامی نیست",
-  "Got it": "متوجه شدم"
+  "Got it": "متوجه شدم",
+  "Next payment": "پرداخت بعدی",
+  "Today": "امروز",
+  "Tomorrow": "فردا",
+  "in %lld days": "%lld روز دیگر",
+  "%@ payment": "پرداخت %@"
 }

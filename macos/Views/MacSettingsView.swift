@@ -4,139 +4,141 @@ import UserNotifications
 @MainActor
 struct MacSettingsView: View {
     @AppStorage("app_theme") private var rawTheme = "system"
-    @AppStorage("notifications_payday_enabled") private var paydayNotificationsEnabled = true
-    @AppStorage("notifications_reporting_window_enabled") private var reportingWindowNotificationsEnabled = true
+    @AppStorage("notifications_payday_enabled") private var paydayEnabled = true
+    @AppStorage("notifications_reporting_window_enabled") private var reportingWindowEnabled = true
+    @AppStorage("notifications_earnings_enabled") private var earningsEnabled = true
     @EnvironmentObject private var appState: MacAppState
 
     var body: some View {
-        ScrollView {
+        MacPage {
             VStack(alignment: .leading, spacing: 24) {
-                Text("Account")
-                    .font(.headline)
-                AccountCard(username: appState.username) {
-                    Task { await appState.logout() }
+                section("Account") {
+                    row(Text(appState.username.isEmpty ? "Unknown" : appState.username), detail: "BC Self-Serve") {
+                        Button("Sign Out") { Task { await appState.logout() } }
+                    }
                 }
-                .modifier(MacGlassCard())
 
-                Text("Notifications")
-                    .font(.headline)
-                NotificationsCard(
-                    paydayEnabled: $paydayNotificationsEnabled,
-                    reportingWindowEnabled: $reportingWindowNotificationsEnabled
-                )
-                .modifier(MacGlassCard())
+                section("Notifications") {
+                    toggle("Payday Reminder", $paydayEnabled, [PaydayNotificationScheduler.paydayId])
+                    line
+                    toggle("Reporting Window Reminder", $reportingWindowEnabled, [PaydayNotificationScheduler.reportingWindowId, PaydayNotificationScheduler.reportNudgeId])
+                    line
+                    toggle("Earnings Limit Warning", $earningsEnabled, [PaydayNotificationScheduler.earningsId])
+                }
 
-                Text("Appearance")
-                    .font(.headline)
-                AppearancePicker(rawTheme: $rawTheme)
-                    .modifier(MacGlassCard())
+                section("Appearance") {
+                    AppearancePicker(rawTheme: $rawTheme).padding(20)
+                }
             }
-            // a tab now, not a sheet: same reading column as Messages, no title (the nav bar names it)
-            .frame(maxWidth: 680)
-            .padding(24)
-            .frame(maxWidth: .infinity)
         }
     }
-}
 
-@MainActor
-private struct AccountCard: View {
-    let username: String
-    let signOut: () -> Void
+    private var line: some View { Divider().padding(.leading, 20) }
 
-    var body: some View {
-        HStack {
+    private func section(_ title: LocalizedStringKey, @ViewBuilder rows: () -> some View) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(title)
+                .font(.title3.weight(.semibold))
+                .padding(.leading, 20)
+                .accessibilityAddTraits(.isHeader)
+            VStack(spacing: 0) { rows() }
+                .macCard(padding: 0)
+        }
+    }
+
+    private func row(_ title: Text, detail: LocalizedStringKey? = nil, @ViewBuilder control: () -> some View) -> some View {
+        HStack(spacing: 12) {
             VStack(alignment: .leading, spacing: 4) {
-                Text("Signed in as")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                Text(username.isEmpty ? "Unknown" : username)
-                    .font(.body.weight(.medium))
+                title.font(.title3)
+                if let detail { Text(detail).font(.body).foregroundStyle(.secondary) }
             }
-            Spacer()
-            Button("Sign Out", action: signOut)
-                .buttonStyle(.bordered)
+            Spacer(minLength: 12)
+            control()
         }
+        .padding(.horizontal, 20)
+        .padding(.vertical, detail == nil ? 0 : 12)
+        .frame(minHeight: 48)
     }
-}
-
-@MainActor
-private struct NotificationsCard: View {
-    @Binding var paydayEnabled: Bool
-    @Binding var reportingWindowEnabled: Bool
-    @AppStorage("notifications_earnings_enabled") private var earningsEnabled = true
 
     // Off takes effect now; back on waits for the next refresh's reschedule.
-    private func cancel(_ id: String) {
-        UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [id])
-    }
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Toggle("Payday Reminder", isOn: $paydayEnabled)
-                .onChange(of: paydayEnabled) { on in
-                    if !on { cancel(PaydayNotificationScheduler.paydayId) }
-                }
-            Toggle("Reporting Window Reminder", isOn: $reportingWindowEnabled)
-                .onChange(of: reportingWindowEnabled) { on in
-                    if !on { cancel(PaydayNotificationScheduler.reportingWindowId); cancel(PaydayNotificationScheduler.reportNudgeId) }
-                }
-            Toggle("Earnings Limit Warning", isOn: $earningsEnabled)
-                .onChange(of: earningsEnabled) { on in
-                    if !on { cancel(PaydayNotificationScheduler.earningsId) }
+    private func toggle(_ title: LocalizedStringKey, _ on: Binding<Bool>, _ ids: [String]) -> some View {
+        row(Text(title)) {
+            Toggle(title, isOn: on)
+                .labelsHidden()
+                .toggleStyle(.switch)
+                .tint(Color.bcDeep)
+                .onChange(of: on.wrappedValue) { on in
+                    if !on { UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: ids) }
                 }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 
+/// The same three tiles as iPhone's Settings, each a small Talli window in that look.
 @MainActor
 private struct AppearancePicker: View {
     @Binding var rawTheme: String
-    private let options = [("light", "Light"), ("dark", "Dark"), ("system", "System")]
+    private let options: [(id: String, name: LocalizedStringKey)] = [("light", "Light"), ("dark", "Dark"), ("system", "System")]
 
     var body: some View {
-        HStack(spacing: 12) {
-            ForEach(options, id: \.0) { id, label in
+        HStack(spacing: 16) {
+            ForEach(options, id: \.id) { id, name in
+                let on = rawTheme == id
                 Button { rawTheme = id } label: {
                     VStack(spacing: 8) {
-                        themePreview(id)
-                            .frame(height: 56)
-                            .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
-                            .overlay(
-                                RoundedRectangle(cornerRadius: 20, style: .continuous)
-                                    .stroke(rawTheme == id ? Color.accentColor : Color.primary.opacity(0.12), lineWidth: 2)
-                            )
-                        Text(label)
-                            .font(.caption.weight(.medium))
-                            .foregroundStyle(rawTheme == id ? AnyShapeStyle(Color.accentColor) : AnyShapeStyle(.secondary))
+                        preview(id)
+                            .frame(height: 88)
+                            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                            .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(on ? Color.bcLink : Color.primary.opacity(0.12), lineWidth: on ? 3 : 1))
+                        Text(name)
+                            .font(.body.weight(on ? .semibold : .regular))
+                            .foregroundStyle(on ? Color.bcLink : .secondary)
                     }
+                    .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .frame(maxWidth: .infinity)
+                .accessibilityAddTraits(on ? .isSelected : [])
             }
         }
     }
 
     @ViewBuilder
-    private func themePreview(_ id: String) -> some View {
+    private func preview(_ id: String) -> some View {
         switch id {
-        case "light":
-            RoundedRectangle(cornerRadius: 20, style: .continuous).fill(Color(white: 0.92))
-        case "dark":
-            RoundedRectangle(cornerRadius: 20, style: .continuous).fill(Color(white: 0.12))
+        case "light": window(dark: false)
+        case "dark": window(dark: true)
         default:
-            GeometryReader { geo in
-                ZStack {
-                    Color(white: 0.92)
-                    Path { p in
-                        p.move(to: CGPoint(x: geo.size.width, y: 0))
-                        p.addLine(to: CGPoint(x: geo.size.width, y: geo.size.height))
-                        p.addLine(to: CGPoint(x: 0, y: geo.size.height))
-                        p.closeSubpath()
-                    }.fill(Color(white: 0.12))
+            window(dark: false).overlay {
+                window(dark: true).mask {
+                    GeometryReader { geo in
+                        Path { p in
+                            p.move(to: CGPoint(x: geo.size.width, y: 0))
+                            p.addLine(to: CGPoint(x: geo.size.width, y: geo.size.height))
+                            p.addLine(to: CGPoint(x: 0, y: geo.size.height))
+                            p.closeSubpath()
+                        }
+                    }
                 }
             }
         }
+    }
+
+    /// The payment card on the page's grey: the amount, a line under it, and two rows.
+    private func window(dark: Bool) -> some View {
+        let ink = dark ? Color.white : Color.black
+        return ZStack {
+            Color(white: dark ? 0.11 : 0.95)
+            VStack(alignment: .leading, spacing: 6) {
+                Capsule().fill(ink.opacity(0.85)).frame(width: 44, height: 10)
+                Capsule().fill(ink.opacity(0.25)).frame(height: 5)
+                Capsule().fill(ink.opacity(0.25)).frame(width: 64, height: 5)
+            }
+            .padding(10)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(Color(white: dark ? 0.18 : 1), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+            .padding(12)
+        }
+        .accessibilityHidden(true)
     }
 }

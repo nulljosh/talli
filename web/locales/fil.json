@@ -28,5 +28,10 @@
   "Log Out": "Mag-log Out",
   "Tap to regenerate": "I-tap para gumawa ulit",
   "No messages": "Walang mensahe",
-  "Got it": "Sige"
+  "Got it": "Sige",
+  "Next payment": "Susunod na bayad",
+  "Today": "Ngayon",
+  "Tomorrow": "Bukas",
+  "in %lld days": "sa loob ng %lld araw",
+  "%@ payment": "Bayad sa %@"
 }

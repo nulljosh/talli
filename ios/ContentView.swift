@@ -80,89 +80,99 @@ private struct LoginScreen: View {
         GeometryReader { geo in
             ScrollView {
                 VStack(spacing: 20) {
-                    Spacer()
+                    Spacer(minLength: 0)
 
                     VStack(spacing: 8) {
                         Image("LaunchIcon")
                             .resizable()
                             .scaledToFit()
-                            .frame(width: 72, height: 72)
-                        Text("Talli")
+                            .frame(width: 88, height: 88)
+                            .padding(.bottom, 8)
+                            .accessibilityHidden(true)
+                        Text("See your next cheque.")
                             .font(.largeTitle.bold())
-                        Text("Your benefits. No bureaucracy.")
-                            .font(.subheadline)
-                            .fixedSize(horizontal: false, vertical: true)
-                            .foregroundStyle(.secondary)
+                        Text("Sign in with your BCeID.")
+                            .font(.body)
                     }
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .foregroundStyle(.white)
 
-                    VStack(alignment: .leading, spacing: 12) {
-                        VStack(alignment: .leading, spacing: 6) {
-                            Text("BCEID USERNAME")
-                                .sectionLabel()
-                            TextField("your.username", text: $username)
-                                .textInputAutocapitalization(.never)
-                                .autocorrectionDisabled()
-                                .minimumScaleFactor(0.5)
-                                .padding(.horizontal, 20)
-                                .frame(minHeight: 48)
-                                .background(Color(.secondarySystemGroupedBackground), in: Capsule())
+                    // The landing's card, standing in the hills
+                    VStack(spacing: 16) {
+                        VStack(alignment: .leading, spacing: 12) {
+                            VStack(alignment: .leading, spacing: 6) {
+                                Text("BCEID USERNAME")
+                                    .sectionLabel()
+                                TextField("your.username", text: $username)
+                                    .textInputAutocapitalization(.never)
+                                    .autocorrectionDisabled()
+                                    .minimumScaleFactor(0.5)
+                                    .padding(.horizontal, 20)
+                                    .frame(minHeight: 48)
+                                    .background(Color(.tertiarySystemGroupedBackground), in: Capsule())
+                            }
+
+                            VStack(alignment: .leading, spacing: 6) {
+                                Text("PASSWORD")
+                                    .sectionLabel()
+                                SecureField("••••••••", text: $password)
+                                    .minimumScaleFactor(0.5)
+                                    .padding(.horizontal, 20)
+                                    .frame(minHeight: 48)
+                                    .background(Color(.tertiarySystemGroupedBackground), in: Capsule())
+                            }
                         }
 
-                        VStack(alignment: .leading, spacing: 6) {
-                            Text("PASSWORD")
-                                .sectionLabel()
-                            SecureField("••••••••", text: $password)
-                                .minimumScaleFactor(0.5)
-                                .padding(.horizontal, 20)
-                                .frame(minHeight: 48)
-                                .background(Color(.secondarySystemGroupedBackground), in: Capsule())
+                        Button {
+                            Task { await appState.login(username: username, password: password) }
+                        } label: {
+                            HStack(spacing: 8) {
+                                if appState.isLoading { ProgressView().tint(.white) }
+                                Text("Sign In")
+                            }
+                        }
+                        .buttonStyle(SolidCapsuleStyle())
+                        .disabled(username.isEmpty || password.isEmpty || appState.isLoading)
+
+                        if let error = appState.errorMessage {
+                            Text(error)
+                                .font(.caption)
+                                .foregroundStyle(.red)
+                                .multilineTextAlignment(.center)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+
+                        VStack(spacing: 0) {
+                            Button { showFederal = true } label: {
+                                Text("Federal benefits, no account needed")
+                                    .font(.footnote)
+                                    .frame(minHeight: 44)
+                                    .contentShape(Rectangle())
+                            }
+                            .tint(Color.talliLink)
+                            Button { showProvince = true } label: {
+                                Text("Alberta or Ontario? See your rules")
+                                    .font(.footnote)
+                                    .frame(minHeight: 44)
+                                    .contentShape(Rectangle())
+                            }
+                            .tint(Color.talliLink)
                         }
                     }
+                    .padding(20)
+                    .frame(maxWidth: 440)
+                    .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 28, style: .continuous))
 
-                    Button {
-                        Task { await appState.login(username: username, password: password) }
-                    } label: {
-                        HStack {
-                            if appState.isLoading { ProgressView() }
-                            Text("Sign In").fontWeight(.semibold)
-                        }
-                        .frame(maxWidth: .infinity, minHeight: 48)
-                    }
-                    .capsuleAction()
-                    .tint(Color.talliBlueDeep)
-                    .disabled(username.isEmpty || password.isEmpty || appState.isLoading)
-
-                    if let error = appState.errorMessage {
-                        Text(error)
-                            .font(.caption)
-                            .foregroundStyle(.red)
-                            .multilineTextAlignment(.center)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-
-                    Button { showFederal = true } label: {
-                        Text("Federal benefits, no account needed")
-                            .font(.footnote)
-                            .frame(minHeight: 44)
-                            .contentShape(Rectangle())
-                    }
-                    .tint(Color.talliLink)
-                    Button { showProvince = true } label: {
-                        Text("Alberta or Ontario? See your rules")
-                            .font(.footnote)
-                            .frame(minHeight: 44)
-                            .contentShape(Rectangle())
-                    }
-                    .tint(Color.talliLink)
-
-                    Spacer()
+                    Spacer(minLength: 0)
+                    Spacer(minLength: 0)
                 }
-                .padding(24)
-                .frame(minHeight: geo.size.height)
+                .padding(20)
+                .frame(maxWidth: .infinity, minHeight: geo.size.height)
             }
             .scrollBounceBehavior(.basedOnSize)
         }
-        .background(Color(.systemBackground).ignoresSafeArea())
+        .background(SkyScene().ignoresSafeArea())
         .toolbar(.hidden, for: .navigationBar)
         .sheet(isPresented: $showFederal) {
             NavigationStack {
@@ -224,11 +234,15 @@ private struct DashboardScreen: View {
     @State private var now = Date()
     /// The screen's content size, for the hero amount.
     @State private var viewport: CGSize = .zero
+    /// The rows' icon column grows with the text.
+    @ScaledMetric(relativeTo: .body) private var iconWidth: CGFloat = 24
+    /// The late-cheque card asks the same question as the payment row, so only one of them shows.
+    @State private var askingAboutLateCheque = false
 
     var body: some View {
         GeometryReader { geo in
         ScrollView {
-            VStack(spacing: 24) {
+            VStack(spacing: 16) {
                 if appState.isOffline {
                     OfflineBanner()
                 } else if appState.isSyncStale {
@@ -243,30 +257,27 @@ private struct DashboardScreen: View {
                     ReportFiledBanner()
                 }
 
-                MissedPaymentView(
-                    fetch: { try await APIClient.shared.missedPayment() },
-                    arrived: { await appState.markPaid(month: $0) }
-                )
-
-                // One number, one line, one action, then what is worth a glance. No forced empty band.
-                VStack(alignment: .leading, spacing: 24) {
-                    paymentCard
-                    if appState.daysUntilPayment != nil {
-                        paymentProgress
-                    }
-                    paidToggle
-                }
-                .padding(.top, 8)
-
-                incomeTiles
-
+                // Two cards: what is coming and what it is made of, then what you can do.
+                paymentCard
+                    .lateCheque(
+                        fetch: { try await APIClient.shared.missedPayment() },
+                        arrived: { await appState.markPaid(month: $0) },
+                        showing: $askingAboutLateCheque
+                    )
                 more
             }
             .padding(.horizontal, 20)
+            .padding(.top, 8)
             .padding(.bottom, 24)
         }
-        // grouped background so the white cards read as cards in light mode
-        .background(Color(.systemGroupedBackground))
+        // grouped background so the white cards read as cards in light mode, with the icon's hills at the foot
+        .background(alignment: .bottom) {
+            Color(.systemGroupedBackground)
+                .overlay(alignment: .bottom) {
+                    Hills(width: geo.size.width, height: max(300, geo.size.width * 0.35))
+                }
+                .ignoresSafeArea()
+        }
         .onAppear { viewport = geo.size }
         .onChange(of: geo.size) { _, size in viewport = size }
         }
@@ -287,64 +298,90 @@ private struct DashboardScreen: View {
         !appState.pwdApproved && Calendar.current.component(.day, from: now) <= 5 && appState.isCurrentMonthFiled
     }
 
-    // Same hero as web and Mac: SF Pro Rounded bold, 56pt at most, the $ small and raised.
+    /// The amount, when it lands, and the benefits that add up to it.
     private var paymentCard: some View {
-        VStack(spacing: 8) {
-            Text("NEXT PAYMENT")
-                .font(.system(.footnote, weight: .semibold))
-                .ltrTracking(1.5)
-                .foregroundStyle(.secondary)
-                .padding(.bottom, 8)
+        VStack(alignment: .leading, spacing: 0) {
+            VStack(alignment: .leading, spacing: 12) {
+                Text("Next payment")
+                    .font(.subheadline.weight(.medium))
+                    .foregroundStyle(.secondary)
 
-            HeroAmountView(
-                digits: appState.paymentAmountText.replacingOccurrences(of: ".00", with: "").replacingOccurrences(of: "$", with: ""),
-                width: max(0, viewport.width - 40) * 0.6,
-                maxHeight: viewport.height * 0.2
-            )
-            .padding(.bottom, 8)
+                HeroAmountView(
+                    digits: appState.paymentAmountText.replacingOccurrences(of: ".00", with: "").replacingOccurrences(of: "$", with: ""),
+                    width: max(0, viewport.width - 80) + 2 * HeroAmountView.inset,
+                    maxHeight: viewport.height * 0.2,
+                    alignment: .leading
+                )
 
-            if let days = appState.daysUntilPayment {
-                Group {
-                    switch days {
-                    case 0: Text("Today")
-                    case 1: Text("Tomorrow")
-                    default: Text("in \(days) days")
+                // Side by side, or stacked when the text is large
+                ViewThatFits(in: .horizontal) {
+                    HStack(alignment: .firstTextBaseline) { paydayText; Spacer(minLength: 12); countdown }
+                    VStack(alignment: .leading, spacing: 4) { paydayText; countdown }
+                }
+            }
+            .padding(20)
+
+            if let income = appState.income {
+                Divider().padding(.leading, 20)
+                VStack(spacing: 12) {
+                    amountRow("Disability assistance", income.pwdMonthly)
+                    if income.cdbMonthly > 0 {
+                        amountRow("Canada Disability Benefit", income.cdbMonthly)
+                    }
+                    // Only when it says something the big number does not
+                    if abs(income.totalMonthly - (appState.parsedPaymentAmount ?? 0)) >= 0.01 {
+                        amountRow("Total a month", income.totalMonthly)
                     }
                 }
-                .font(.system(.largeTitle, weight: .semibold))
-                .foregroundStyle(Color.talliBlue)
+                .padding(.horizontal, 20)
+                .padding(.vertical, 16)
             }
-
-            Text(appState.nextPaymentDateText)
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
         }
-        .frame(maxWidth: .infinity)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(Color(.secondarySystemGroupedBackground)))
     }
 
-    /// PWD + CDB breakdown, mirroring the web dashboard's Bennies income block so
-    /// the platforms agree. Hidden entirely when the server sends no income block.
-    /// PWD, CDB and total at a glance, right under the hero.
+    private var paydayText: some View {
+        Text(appState.parsedNextPaymentDate?.formatted(.dateTime.weekday(.wide).month(.wide).day()) ?? "--")
+            .font(.body)
+    }
+
     @ViewBuilder
-    private var incomeTiles: some View {
-        if let income = appState.income {
-            HStack(spacing: 12) {
-                incomeCell(label: "PWD", value: appState.moneyText(income.pwdMonthly))
-                incomeCell(label: "CDB", value: appState.moneyText(income.cdbMonthly))
-                incomeCell(label: "TOTAL", value: appState.moneyText(income.totalMonthly))
+    private var countdown: some View {
+        if let days = appState.daysUntilPayment {
+            Group {
+                switch days {
+                case 0: Text("Today")
+                case 1: Text("Tomorrow")
+                default: Text("in \(days) days")
+                }
             }
-            .padding(16)
-            .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(Color(.secondarySystemGroupedBackground)))
+            .font(.body.weight(.semibold))
+            .foregroundStyle(Color.talliLink)
         }
     }
 
-    /// Home fits one screen: the number, one action, the tiles, then these rows. The calendar and the
+    private func amountRow(_ label: LocalizedStringKey, _ amount: Double) -> some View {
+        HStack(alignment: .firstTextBaseline) {
+            Text(label).foregroundStyle(.secondary)
+            Spacer(minLength: 12)
+            Text(appState.exactMoneyText(amount)).monospacedDigit()
+        }
+        .font(.subheadline)
+        .accessibilityElement(children: .combine)
+    }
+
+    /// Home fits one screen: the payment, then these rows. The calendar and the
     /// breakdown are one page in, the same as the groups on Status.
     private var more: some View {
         VStack(spacing: 0) {
+            if appState.isPaymentRowDue && !askingAboutLateCheque {
+                receivedRow
+                Divider().padding(.leading, iconWidth + 28)
+            }
             page("Paydays", "calendar") { dateCard }
             if appState.income != nil {
-                Divider().padding(.leading, 52)
+                Divider().padding(.leading, iconWidth + 28)
                 page("Details", "list.bullet") { incomeBreakdown }
             }
         }
@@ -361,7 +398,7 @@ private struct DashboardScreen: View {
             HStack(spacing: 12) {
                 Image(systemName: symbol)
                     .foregroundStyle(Color.talliBlue)
-                    .frame(width: 24)
+                    .frame(width: iconWidth)
                 Text(title)
                 Spacer()
                 Image(systemName: "chevron.right")
@@ -370,7 +407,8 @@ private struct DashboardScreen: View {
                     .accessibilityHidden(true)
             }
             .padding(.horizontal, 16)
-            .padding(.vertical, 14)
+            .padding(.vertical, 8)
+            .frame(minHeight: 52)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -408,7 +446,7 @@ private struct DashboardScreen: View {
 
                 if let review = appState.yearReview, !review.items.isEmpty {
                     HStack {
-                        Text("\(String(review.year)) in review\(review.complete ? "" : " so far")").foregroundStyle(.secondary)
+                        Text("\(String(review.year)) in review\(review.complete ? "" : " so far"), estimated").foregroundStyle(.secondary)
                         Spacer()
                         Text(appState.moneyText(review.totals.all)).fontWeight(.semibold)
                     }
@@ -419,6 +457,8 @@ private struct DashboardScreen: View {
                         Label("Export for tax time", systemImage: "square.and.arrow.up")
                     }
                     .font(.footnote)
+                    Text("Benefits are counted at today's rate. Use your tax slips for the real totals.")
+                        .font(.caption).foregroundStyle(.secondary)
                 }
 
                 ForEach(appState.incomeRates, id: \.label) { rate in
@@ -444,49 +484,52 @@ private struct DashboardScreen: View {
         }
     }
 
-    private func incomeCell(label: String, value: String) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(label)
-                .font(.system(.caption2, weight: .semibold))
-                .ltrTracking(1.2)
-                .foregroundStyle(.secondary)
-            Text(value)
-                .font(.system(.callout, weight: .semibold))
-                .minimumScaleFactor(0.8)
-                .lineLimit(1)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
-    private var paymentProgress: some View {
-        GeometryReader { geo in
-            let days = Double(appState.daysUntilPayment ?? 28)
-            let pct = CGFloat(max(0, min(1, (28 - days) / 28)))
-            let fillW = geo.size.width * pct
-            ZStack(alignment: .leading) {
-                Capsule().fill(Color(.tertiarySystemFill)).frame(height: 3)
-                Capsule().fill(Color.talliBlue).frame(width: max(0, fillW), height: 3)
-                Circle()
-                    .fill(Color.talliBlue)
-                    .frame(width: 7, height: 7)
-                    .offset(x: max(0, fillW - 3.5), y: 0)
-            }
-        }
-        .frame(height: 7)
-    }
-
-    private var paidToggle: some View {
+    /// Tick off this month's cheque, the way a reminder is ticked. Tap again to undo.
+    private var receivedRow: some View {
         Button {
             Task { await appState.togglePaid() }
         } label: {
-            Label(LocalizedStringKey(appState.isPaid ? "Paid" : "Paid yet?"),
-                  systemImage: appState.isPaid ? "checkmark.circle.fill" : "circle")
-                .font(.body.weight(.semibold))
-                .frame(maxWidth: .infinity)
+            HStack(spacing: 12) {
+                Image(systemName: appState.isPaid ? "checkmark.circle.fill" : "circle")
+                    .font(.title3)
+                    .symbolRenderingMode(.palette)
+                    .foregroundStyle(appState.isPaid ? Color.talliGround : Color.talliBlue, SkyScene.gold)
+                    .frame(width: iconWidth)
+                    .contentTransition(.symbolEffect(.replace))
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 0) {
+                        receivedLabel
+                        Spacer(minLength: 12)
+                        receivedStatus
+                    }
+                    VStack(alignment: .leading, spacing: 4) {
+                        receivedLabel
+                        receivedStatus
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                }
+            }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 8)
+            .frame(minHeight: 52)
+            .contentShape(Rectangle())
         }
-        // prominent until it lands, then it steps back
-        .capsuleAction(prominent: !appState.isPaid)
-        .tint(Color.talliBlue)
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(appState.isPaid ? .isSelected : [])
+    }
+
+    private var receivedLabel: some View {
+        Text("\(now.formatted(.dateTime.month(.wide))) payment")
+    }
+
+    @ViewBuilder
+    private var receivedStatus: some View {
+        if appState.isPaid {
+            Text(appState.paidDateText ?? String(localized: "Paid")).foregroundStyle(.secondary)
+        } else {
+            Text("Paid yet?").fontWeight(.semibold).foregroundStyle(Color.talliLink)
+        }
     }
 
     private var dateCard: some View {
@@ -500,4 +543,19 @@ private struct DashboardScreen: View {
             .fill(Color(.secondarySystemGroupedBackground)))
     }
 
+}
+
+/// The one solid button, 48 points tall like the landing's. Glass adds its own padding and looks grey on a white card.
+struct SolidCapsuleStyle: ButtonStyle {
+    @Environment(\.isEnabled) private var isEnabled
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .fontWeight(.semibold)
+            .foregroundStyle(.white)
+            .frame(maxWidth: .infinity, minHeight: 48)
+            .background(Color.talliBlueDeep, in: Capsule())
+            .contentShape(Capsule())
+            .opacity(isEnabled ? (configuration.isPressed ? 0.8 : 1) : 0.4)
+    }
 }

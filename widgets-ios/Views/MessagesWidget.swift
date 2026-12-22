@@ -141,6 +141,7 @@ struct MessagesWidgetView: View {
 // MARK: - Color Extension
 
 extension Color {
-    static let bcBlue = Color(red: 26/255, green: 90/255, blue: 150/255)
-    static let bcAccent = Color(red: 78/255, green: 156/255, blue: 215/255)
+    /// Brand blue that reads at 4.5:1 on both widget backgrounds.
+    static let bcBlue = Color(UIColor { $0.userInterfaceStyle == .dark ? UIColor(red: 0x5B/255, green: 0x9B/255, blue: 0xD5/255, alpha: 1) : UIColor(red: 0x2F/255, green: 0x6F/255, blue: 0xB0/255, alpha: 1) })
+    static let bcAccent = Color(red: 0x5B/255, green: 0x9B/255, blue: 0xD5/255)
 }
