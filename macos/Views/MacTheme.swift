@@ -23,6 +23,14 @@ private extension NSColor {
     }
 }
 
+/// The small text styles are 10 and 11 points on a Mac, too small to read across a desk. The pages shared with iPhone use
+/// them for real content, so inside this app they are a size up. Swift picks these over SwiftUI's own.
+extension Font {
+    static let subheadline = Font.system(size: 13)
+    static let footnote = Font.system(size: 12)
+    static let caption = Font.system(size: 11)
+}
+
 /// Every page: one centred column on the grouped grey, the same width on every tab. Home stands in the icon's hills.
 @MainActor
 struct MacPage<Content: View>: View {

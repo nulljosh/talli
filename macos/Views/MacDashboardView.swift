@@ -200,7 +200,9 @@ private struct MacIncomeDetails: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             if let income = appState.income, let year = income.yearTotal, let left = income.yearRemaining, year > 0 {
-                line("This year", "\(appState.moneyText(year)) at today's rate: \(appState.moneyText(year - left)) in, \(appState.moneyText(left)) to come")
+                line("This year", appState.moneyText(year))
+                Text("At today's rate: \(appState.moneyText(year - left)) in, \(appState.moneyText(left)) to come")
+                    .font(.body).foregroundStyle(.secondary)
             }
 
             if let earnings = appState.earnings, let exemption = earnings.exemption, exemption > 0, let earned = earnings.earned, let y = earnings.year {
@@ -215,12 +217,15 @@ private struct MacIncomeDetails: View {
             }
 
             if let review = appState.yearReview, !review.items.isEmpty {
-                line("\(String(review.year)) in review\(review.complete ? "" : " so far")", appState.moneyText(review.totals.all))
+                // An estimate: Talli only sees the latest cheque, so past paydays are counted at today's rate
+                line(review.complete ? "\(String(review.year)) in review, estimated" : "\(String(review.year)) so far, estimated", appState.moneyText(review.totals.all))
                 Text("\(appState.moneyText(review.totals.benefits)) benefits, \(appState.moneyText(review.totals.credits)) credits, \(appState.moneyText(review.totals.earnings)) work earnings")
                     .font(.body).foregroundStyle(.secondary)
                 ShareLink(item: review.csvFile()) {
                     Label("Export for tax time", systemImage: "square.and.arrow.up")
                 }
+                Text("Benefits are counted at today's rate. Use your tax slips for the real totals.")
+                    .font(.body).foregroundStyle(.secondary)
             }
 
             ForEach(IncomeRates.list(monthly: appState.income?.totalMonthly), id: \.label) { line(LocalizedStringKey($0.label), $0.value) }

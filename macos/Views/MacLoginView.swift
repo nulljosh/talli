@@ -5,8 +5,11 @@ struct MacLoginView: View {
     @EnvironmentObject private var appState: MacAppState
     @State private var username = ""
     @State private var password = ""
+    @FocusState private var focus: Field?
     @State private var showFederal = false
     @State private var showProvince = false
+
+    private enum Field { case username, password }
 
     private var canSignIn: Bool { !username.isEmpty && !password.isEmpty && !appState.isLoading }
 
@@ -60,12 +63,25 @@ struct MacLoginView: View {
         }
     }
 
+    /// Filled, because the system's outline is all but invisible on a white card. It draws its own focus ring.
+    private func field(_ content: some View, _ which: Field) -> some View {
+        let shape = RoundedRectangle(cornerRadius: 12, style: .continuous)
+        return content
+            .textFieldStyle(.plain)
+            .focused($focus, equals: which)
+            .padding(.horizontal, 12)
+            .frame(height: 36)
+            .background(Color.macPage, in: shape)
+            .overlay { shape.strokeBorder(Color.bcPrimary, lineWidth: 2).opacity(focus == which ? 1 : 0) }
+            .contentShape(shape)
+            .onTapGesture { focus = which }
+    }
+
     private var card: some View {
         VStack(spacing: 16) {
             VStack(spacing: 12) {
-                TextField("Username", text: $username)
-                SecureField("Password", text: $password)
-                    .onSubmit { signIn() }
+                field(TextField("Username", text: $username), .username)
+                field(SecureField("Password", text: $password).onSubmit { signIn() }, .password)
                 Button(action: signIn) {
                     HStack(spacing: 8) {
                         if appState.isLoading { ProgressView().controlSize(.small) }
@@ -77,7 +93,6 @@ struct MacLoginView: View {
                 .tint(Color.bcDeep)
                 .disabled(!canSignIn)
             }
-            .textFieldStyle(.roundedBorder)
             .controlSize(.large)
 
             if let error = appState.errorMessage {

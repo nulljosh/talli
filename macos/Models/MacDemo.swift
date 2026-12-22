@@ -7,7 +7,7 @@ import Foundation
 ///   -demoTab 2        the tab to open on, 0 to 3
 ///   -demoLate YES     last month's cheque has not turned up
 ///   -demoSignedOut YES
-///   -demoSize min     the window at its smallest, or "store" for 1280 by 800, the App Store's picture size
+///   -demoSize min     the window at its smallest, or "wide" for 1280 by 800, less if the screen is shorter
 enum MacDemo {
     static let on = ProcessInfo.processInfo.environment["UITEST_SNAPSHOT"] != nil
     static var tab: Int { UserDefaults.standard.integer(forKey: "demoTab") }
@@ -31,7 +31,9 @@ enum MacDemo {
                 .init(text: "PWD application resubmitted.", timestamp: day(-12), kind: "general")
             ],
             income: .init(pwdMonthly: 1550, cdbMonthly: 200, totalMonthly: 1750, yearTotal: 21000, yearRemaining: 1750, paymentsLeft: 1),
-            earnings: .init(year: Calendar.current.component(.year, from: Date()), earned: 2900, exemption: 16200, left: 13300, over: 0)
+            earnings: .init(year: Calendar.current.component(.year, from: Date()), earned: 2900, exemption: 16200, left: 13300, over: 0),
+            yearReview: .init(year: Calendar.current.component(.year, from: Date()), complete: false, items: [.init(date: day(-30), what: "Disability assistance", amount: 1550)],
+                              totals: .init(benefits: 19250, credits: 600, earnings: 2900, all: 22750))
         )
     }
 

@@ -17,7 +17,7 @@ struct TalliMacApp: App {
                     await appState.bootstrap()
                     guard MacDemo.on, let size = MacDemo.size else { return }
                     try? await Task.sleep(for: .seconds(1)) // until SwiftUI has told the window its smallest size
-                    if let w = NSApp.windows.first(where: \.canBecomeMain) { w.setContentSize(size == "store" ? NSSize(width: 1280, height: 800) : w.contentMinSize) }
+                    if let w = NSApp.windows.first(where: \.canBecomeMain) { w.setContentSize(size == "wide" ? NSSize(width: 1280, height: 800) : w.contentMinSize) }
                 }
         }
         .windowStyle(.titleBar)
