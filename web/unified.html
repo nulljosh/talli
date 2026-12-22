@@ -1290,23 +1290,26 @@ function Fold({dark, title, summary, defaultOpen, children}) {
 // Which supplements land on the calendar. Maths and dates: src/programs/supplements.js via /api/supplements.
 const MONTH_NAMES = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 
-function SupplementsManage({dark, data, onSave}) {
+function SupplementsTool({dark}) {
   const t = tk(dark);
   const T = window.I18N.t;
-  if (!data) return null;
+  const [data, setData] = useState(null);
+  useEffect(() => { fetch('/api/supplements', {credentials:'include'}).then(r=>r.json()).then(setData).catch(()=>{}); }, []);
+  if (!data) return <Skel w="100%" h={90} r={12} dark={dark}/>;
+  const onSave = async (body) => { try { const r = await fetch('/api/supplements', {method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}); if (r.ok) setData(await r.json()); } catch (e) {} };
   const saved = data.profile.items;
   const set = (id, patch) => onSave({items: {...saved, [id]: {...(saved[id]||{}), ...patch}}});
   const input = {width:78,boxSizing:'border-box',padding:'6px 8px',borderRadius:8,border:`1px solid ${t.border2}`,background:'transparent',color:t.text,fontSize:13,fontFamily:'inherit'};
   return (
-    <div style={{marginTop:24}}>
-      <div style={{fontSize:13,fontWeight:600,color:t.muted,marginBottom:6}}>{T('Your supplements')}</div>
-      <div style={{fontSize:12,color:t.mutedMid,lineHeight:1.5,marginBottom:12}}>{T('Tick the ones you get. They show on the calendar and Talli reminds you the day before.')}</div>
+    <div style={{marginBottom:24}}>
+      <div style={{fontSize:13,fontWeight:600,color:t.muted,marginBottom:8}}>{T('Supplements')}</div>
+      <div style={{fontSize:13,color:t.mutedMid,lineHeight:1.4,marginBottom:12}}>{T('Tick the ones you get. The iPhone and Mac apps remind you the day before each one.')}</div>
       {(data.derived.useBy||[]).map(u => <div key={u.id} role="note" style={{padding:'12px 16px',background:t.bg2,borderRadius:20,marginBottom:12}}>
         <div style={{fontSize:13,fontWeight:600,color:t.text}}>{T(u.name)}</div><div style={{fontSize:13,color:t.mutedMid,marginTop:4,lineHeight:1.4}}>{T(u.note)}</div></div>)}
       {data.derived.monthly > 0 && <div style={{fontSize:13,color:t.text,fontWeight:600,marginBottom:10}}>+${Math.round(data.derived.monthly).toLocaleString()} {T('a month on top of your cheque')}</div>}
       <div style={{display:'flex',flexDirection:'column',gap:8}}>
         {data.derived.items.map(it => (
-          <div key={it.id} style={{padding:'12px 14px',background:t.bg2,borderRadius:10,border:`1px solid ${it.on?t.accent+'50':t.border}`}}>
+          <div key={it.id} style={{padding:'12px 16px',background:t.bg2,borderRadius:20}}>
             <button onClick={()=>set(it.id,{on:!it.on})} aria-pressed={it.on} style={{display:'flex',gap:10,alignItems:'flex-start',width:'100%',textAlign:'start',background:'none',border:'none',padding:0,cursor:'pointer',fontFamily:'inherit'}}>
               <span style={{width:16,height:16,borderRadius:'50%',border:`1.5px solid ${it.on?t.accent:t.border2}`,background:it.on?t.accent:'none',flexShrink:0,marginTop:2,display:'flex',alignItems:'center',justifyContent:'center'}}>
                 {it.on&&<svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"/></svg>}
@@ -1676,7 +1679,7 @@ function BenniesSection({dark, yearIncome, applications, appsSummary, appsOpen})
         ))}
       </div>
 
-      <Fold dark={dark} title="Money tools" summary="Log money, budget, benefit finder, RDSP">
+      <Fold dark={dark} title="Money tools" summary="Log money, budget, benefit finder, supplements">
         <FoldTool dark={dark} title="Log money in or out" url="/api/money-log" summarize={d=>{const n=(d.earnings||[]).length+(d.expenses||[]).length;return n?n+(n===1?' entry':' entries')+' logged':'Work earnings, expenses and accounts';}}>
           <MoneyLogTool dark={dark}/>
         </FoldTool>
@@ -1685,6 +1688,9 @@ function BenniesSection({dark, yearIncome, applications, appsSummary, appsOpen})
         </FoldTool>
         <FoldTool dark={dark} title="Benefit finder" url="/api/benefit-finder" summarize={d=>d.complete?(d.missingYearly>0?'Up to $'+d.missingYearly.toLocaleString()+' a year you may be missing':'You are getting the big ones'):'Find what you are missing'}>
           <BenefitFinder dark={dark}/>
+        </FoldTool>
+        <FoldTool dark={dark} title="Supplements" url="/api/supplements" summarize={d=>(d.derived.useBy||[]).length?'Use your dental money by December 31':d.derived.monthly>0?'+$'+Math.round(d.derived.monthly).toLocaleString()+' a month on top of your cheque':'Bus pass, diet, service dog and more'}>
+          <SupplementsTool dark={dark}/>
         </FoldTool>
         <FoldTool dark={dark} title="RDSP grants and bonds" url="/api/rdsp-tracker" summarize={d=>d.derived?(d.derived.eligible?'$'+Math.round(d.derived.missing).toLocaleString()+' still on the table this year':'Grants stop after the year you turn 49'):'See what your RDSP is owed'}>
           <RdspTracker dark={dark}/>
