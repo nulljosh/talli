@@ -27,7 +27,9 @@ test('PWD renter with no DTC: real numbers', () => {
   const r = findBenefits({ ...base, status: ['pwd'] });
   assert.ok(r.complete);
   for (const id of ['dtc', 'cdb', 'rdsp', 'transport', 'renters_credit', 'dental', 'winter', 'advocate']) assert.ok(ids(r).includes(id), id);
-  for (const id of ['pwd', 'ia', 'fuel', 'crisis', 'cdcp', 'oas']) assert.ok(!ids(r).includes(id), `no ${id}`);
+  for (const id of ['pwd', 'ia', 'fuel', 'crisis', 'oas']) assert.ok(!ids(r).includes(id), `no ${id}`);
+  // a government dental plan does not rule out the federal one (canada.ca, checked 2026-12-22)
+  assert.ok(ids(r).includes('cdcp'), 'cdcp on PWD');
   assert.strictEqual(r.results.find((x) => x.id === 'cdb').first, 'Get the Disability Tax Credit first');
   // cdb 2450 + rdsp 1000 + transport 624 + dental 500 + renters 400 + winter 60
   assert.strictEqual(r.missingYearly, 5034);

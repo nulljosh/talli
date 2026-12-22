@@ -1,7 +1,14 @@
-/* Talli brand tokens. The accent is the only colour this app owns; spacing, radii and type come from the shared system. */
+/* Talli brand tokens. Blue is the accent, for actions and links. Gold is the fifth stroke: it marks what has been counted, never a button.
+   Spacing, radii and type come from the shared system. web/tokens.css carries the same values for the site. */
 :root {
   --accent: #2F6FB0;
   --accent-light: #5B9BD5;
   --accent-deep: #2F6FB0;
   --accent-ring: color-mix(in srgb, #2F6FB0 30%, transparent);
+  /* the icon's own scene: sky from top to horizon, the hills, and the gold fifth stroke. Dawn in light mode, night in dark. */
+  --sky-top: #1A4C9C; --sky-mid: #2F74C8; --sky-low: #8FC4F2; --sky-warm: #FFD9A0; --sky-sun: #FFB067;
+  --hill: #2A5CA0; --ground: #0A2850; --gold: #FFBC2F; --gold-deep: #FF9A1F;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --sky-top: #050E22; --sky-mid: #0F2C5E; --sky-low: #1F4A8C; --sky-warm: #B8735A; --sky-sun: #E0884C; --hill: #0F2A58; --ground: #030B1C; }
 }
