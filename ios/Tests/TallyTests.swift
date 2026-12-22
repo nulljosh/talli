@@ -265,7 +265,7 @@ final class AppStateComputedTests: XCTestCase {
         formatter.dateFormat = "yyyy-MM-dd"
         let todayStr = formatter.string(from: Calendar.current.startOfDay(for: Date()))
         state.dashboard = DashboardData(paymentAmount: nil, nextPaymentDate: todayStr, statusMessages: [])
-        XCTAssertNil(state.daysUntilPayment) // 0 days returns nil
+        XCTAssertEqual(state.daysUntilPayment, 0) // Home says "Today"
     }
 
     func testDaysUntilPaymentFuture() {
