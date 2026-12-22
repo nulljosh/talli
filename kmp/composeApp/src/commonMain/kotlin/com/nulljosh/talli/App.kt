@@ -78,7 +78,8 @@ enum class Inside(val title: String) { Paydays("Paydays"), Details("Details") }
 
 @Composable
 fun App(platform: Platform) = TalliTheme {
-    val model = remember { AppModel(platform) }
+    val scope = rememberCoroutineScope()
+    val model = remember { AppModel(platform, scope) }
     LaunchedEffect(Unit) { model.start() }
     when {
         model.starting -> Sky {}
@@ -143,11 +144,10 @@ private fun Tabs(model: AppModel) {
 
 @Composable
 private fun SignIn(model: AppModel) {
-    val scope = rememberCoroutineScope()
     var user by remember { mutableStateOf("") }
     var pass by remember { mutableStateOf("") }
     val ready = user.isNotBlank() && pass.isNotEmpty() && !model.busy
-    val submit = { if (ready) scope.launch { model.signIn(user.trim(), pass) } }
+    val submit = { if (ready) model.scope.launch { model.signIn(user.trim(), pass) } }
 
     Sky {
         Column(

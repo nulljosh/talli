@@ -23,7 +23,8 @@ class SavedCookies(private val host: String, private val store: SessionStore) : 
 
     override suspend fun get(requestUrl: Url): List<Cookie> = lock.withLock {
         if (requestUrl.host != host) return emptyList()
-        jar.map { (name, value) -> Cookie(name, value, CookieEncoding.URI_ENCODING) }
+        // Sent back exactly as they came. Encoding them again made the server reject the sign-in.
+        jar.map { (name, value) -> Cookie(name, value, CookieEncoding.RAW) }
     }
 
     override suspend fun addCookie(requestUrl: Url, cookie: Cookie): Unit = lock.withLock {

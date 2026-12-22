@@ -1,6 +1,13 @@
 package com.nulljosh.talli
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Window
@@ -32,6 +39,11 @@ fun main() {
             title = "Talli",
             icon = painterResource(Res.drawable.icon),
             state = rememberWindowState(size = DpSize(480.dp, 800.dp)),
+            onKeyEvent = { key ->
+                val back = escape?.takeIf { key.key == Key.Escape && key.type == KeyEventType.KeyDown }
+                back?.invoke()
+                back != null
+            },
         ) {
             window.minimumSize = Dimension(360, 560)
             App(platform)
@@ -62,7 +74,16 @@ private class FileStore : SessionStore {
 }
 
 @Composable
-actual fun SystemBack(enabled: Boolean, onBack: () -> Unit) = Unit
+actual fun SystemBack(enabled: Boolean, onBack: () -> Unit) {
+    val latest by rememberUpdatedState(onBack)
+    DisposableEffect(enabled) {
+        escape = if (enabled) ({ latest() }) else null
+        onDispose { escape = null }
+    }
+}
+
+/** What the Escape key does now. */
+private var escape: (() -> Unit)? = null
 
 @Composable
 actual fun WhiteClock() = Unit

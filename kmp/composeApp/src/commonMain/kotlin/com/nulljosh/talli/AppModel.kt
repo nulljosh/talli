@@ -3,9 +3,14 @@ package com.nulljosh.talli
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import kotlinx.coroutines.CoroutineScope
 
 /** Everything the screens show. */
-class AppModel(private val platform: Platform) {
+class AppModel(
+    private val platform: Platform,
+    /** Lives as long as the app, so leaving a page never cuts off what it started. */
+    val scope: CoroutineScope,
+) {
     private val api = TalliApi(platform.store, platform.server)
 
     var starting by mutableStateOf(true); private set

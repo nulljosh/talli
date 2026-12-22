@@ -30,13 +30,11 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -55,24 +53,30 @@ import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
 
 private const val SELF_SERVE = "https://myselfserve.gov.bc.ca"
+private const val REPORT = "$SELF_SERVE/Auth/MonthlyReports"
 private const val SITE = "https://talli.jaybulb.com"
 private const val CALENDAR = "https://calendar.google.com/calendar/render?cid=webcal://talli.jaybulb.com/api/open/pay-dates.ics"
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomePage(model: AppModel, open: (Inside) -> Unit) {
-    val scope = rememberCoroutineScope()
+    val scope = model.scope
     val web = LocalUriHandler.current
     PullToRefreshBox(isRefreshing = model.busy, onRefresh = { scope.launch { model.refresh() } }) {
         Page {
             model.notice?.let { Card { Text(it, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(20.dp)) } }
             if (model.isReportDue) {
                 Card {
-                    Column(Modifier.padding(start = 20.dp, end = 8.dp, top = 20.dp, bottom = 8.dp)) {
-                        Text("Your monthly report is due by the 5th", style = MaterialTheme.typography.titleMedium)
-                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                            TextButton(onClick = { scope.launch { model.setFiled() } }) { Text("I've filed it") }
-                            TextButton(onClick = { web.openUri(SELF_SERVE) }) { Text("File it") }
+                    Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Text("Your monthly report is due", style = MaterialTheme.typography.titleMedium)
+                        Text(
+                            "File it in My Self Serve by the 5th, or the next cheque can be held.",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            OutlinedButton(onClick = { web.openUri(REPORT) }) { Text("Open the report") }
+                            OutlinedButton(onClick = { scope.launch { model.setFiled() } }) { Text("I filed it") }
                         }
                     }
                 }
@@ -232,7 +236,7 @@ fun StatusPage(model: AppModel) = Page {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MessagesPage(model: AppModel) {
-    val scope = rememberCoroutineScope()
+    val scope = model.scope
     var open by remember { mutableStateOf<String?>(null) }
     val messages = model.dashboard?.messages.orEmpty()
     PullToRefreshBox(isRefreshing = model.busy, onRefresh = { scope.launch { model.refresh() } }, modifier = Modifier.fillMaxSize()) {
@@ -290,7 +294,7 @@ private fun Choice(title: String, detail: String, chosen: Boolean, onChoose: () 
 
 @Composable
 fun SettingsPage(model: AppModel) = Page {
-    val scope = rememberCoroutineScope()
+    val scope = model.scope
     val web = LocalUriHandler.current
     Heading("Assistance")
     Card {

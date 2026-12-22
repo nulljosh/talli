@@ -71,10 +71,12 @@ class Linux:
     def words(self):
         """Reads the window with OCR: every line, and every run of words in it."""
         self.picture("now")
-        run("convert", f"{OUT}/now.png", "-colorspace", "Gray", "-resize", "250%", "/tmp/big.png")  # in colour it reads nothing at all
-        run("convert", "/tmp/big.png", "-lat", "60x60+4%", "/tmp/edge.png")  # pale text, like a button you cannot press yet
-        rows = {}
-        for line in [p + "\t" + l for p in ("big", "edge") for l in run("tesseract", f"/tmp/{p}.png", "-", "--psm", "11", "tsv").decode().splitlines()[1:]]:
+        # One pass for dark text on white, one for a pale button, one for white text on the sky.
+        rows, lines = {}, []
+        for page, look, layout in (("dark", ["-threshold", "62%"], "6"), ("pale", ["-threshold", "82%"], "11"), ("white", ["-threshold", "88%", "-negate"], "11")):
+            run("convert", f"{OUT}/now.png", "-colorspace", "Gray", "-resize", "250%", *look, f"/tmp/{page}.png")
+            lines += [f"{page}\t{l}" for l in run("tesseract", f"/tmp/{page}.png", "-", "--psm", layout, "tsv").decode().splitlines()[1:]]
+        for line in lines:
             c = line.split("\t")
             page = c.pop(0)
             if len(c) == 12 and c[11].strip():
@@ -89,7 +91,7 @@ class Linux:
     def type(self, text): run("xdotool", "type", "--delay", "40", text)
     def clear(self): run("xdotool", "key", "ctrl+a", "BackSpace")
     def hide_keys(self): pass
-    def back(self): self.tap(28, find("Paydays")[2])
+    def back(self): run("xdotool", "key", "Escape")
     def picture(self, name): run("import", "-window", "root", f"{OUT}/{name}.png")
 
 
@@ -115,6 +117,8 @@ def check(name, ok):
     print(("PASS " if ok else "FAIL ") + name, flush=True)
     if not ok:
         failed.append(name)
+        if len(failed) > 6:
+            sys.exit("Too much is wrong to go on.")  # each miss waits, so a broken app would take half an hour
         print("     on screen:", " / ".join(w[0] for w in ui.words())[:600], flush=True)
         ui.picture("fail-" + re.sub(r"\W+", "-", name.lower()))
 
@@ -208,7 +212,8 @@ shows("the cheque stays ticked off", "Paid", 5)
 
 tap("Settings")
 tap("Income assistance")
-check("Settings can change the answer", heard("POST /api/pwd-profile")[-1] == {"status": "income"})
+time.sleep(1)
+check("Settings can change the answer", heard("POST /api/pwd-profile")[-1:] == [{"status": "income"}])
 tap("Home")
 shows("income assistance shows its own amount", "1,060")
 shows("and its own name", "Income assistance")

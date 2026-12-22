@@ -2,6 +2,8 @@ package com.nulljosh.talli
 
 import io.ktor.http.Cookie
 import io.ktor.http.Url
+import io.ktor.http.encodeCookieValue
+import io.ktor.http.parseServerSetCookieHeader
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -73,5 +75,17 @@ class DayTest {
         assertTrue(next.get(Url("https://example.com")).isEmpty())
         next.clear()
         assertNull(disk)
+    }
+
+    @Test
+    fun sendsTheSignInBackExactlyAsItCame() = runTest {
+        val home = Url("https://talli.jaybulb.com")
+        val cookies = SavedCookies(home.host, object : SessionStore {
+            override fun load(): String? = null
+            override fun save(value: String?) = Unit
+        })
+        cookies.addCookie(home, parseServerSetCookieHeader("talli_auth=a.b%3Dc%2B1; Path=/; Max-Age=7200; HttpOnly"))
+        val sent = cookies.get(home).single()
+        assertEquals("a.b%3Dc%2B1", encodeCookieValue(sent.value, sent.encoding))
     }
 }
