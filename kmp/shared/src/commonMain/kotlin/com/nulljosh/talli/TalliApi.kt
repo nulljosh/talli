@@ -49,7 +49,11 @@ class TalliApi(
         val reportMonths: Map<String, String> = emptyMap(),
         val pwdApproved: Boolean = true,
         val assistance: String? = null,
+        val report: Report? = null,
     )
+
+    /** Last month's report from the money log (src/programs/report.js). On PWD only a month with earnings needs one. */
+    @Serializable data class Report(val coversName: String = "", val needed: Boolean = false, val total: Double = 0.0)
 
     /** Null when signed in, otherwise what to tell the person. Never tried twice: BCeID locks after a few misses. */
     suspend fun login(username: String, password: String): String? {
@@ -115,7 +119,7 @@ class TalliApi(
 
     suspend fun reports(): Reports = json.decodeFromString(Reports.serializer(), get("/api/report-status"))
 
-    /** People on PWD have no monthly report; people on income assistance do. */
+    /** On PWD only a month with earnings needs a report; on income assistance every month does. */
     suspend fun setAssistance(kind: String) {
         post("/api/pwd-profile", json.encodeToString(ProfileRequest.serializer(), ProfileRequest(if (kind == "pwd") "approved" else "income")))
     }

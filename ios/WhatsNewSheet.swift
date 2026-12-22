@@ -2,6 +2,7 @@ import SwiftUI
 
 private let whatsNewVersion = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.0"
 private let whatsNewBullets = [
+    "Your monthly report, filled in from your money log. On PWD you report any month you earn, and Talli now reminds you",
     "What changed: rates and rules that moved, and what they do to your money. It is under Status, Money tools",
     "Supplements say when your dental money runs out",
     "Home asks once if you are on PWD or income assistance. Change it any time in Settings",

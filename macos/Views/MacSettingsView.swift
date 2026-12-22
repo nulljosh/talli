@@ -20,7 +20,7 @@ struct MacSettingsView: View {
                         }
                     }
                     line
-                    row(Text("Assistance"), detail: "Income assistance has a report to file every month. PWD doesn't.") {
+                    row(Text("Assistance"), detail: "On income assistance, report every month. On PWD, report any month you earn, or when something changes.") {
                         AssistancePicker(kind: appState.assistance) { await appState.setAssistance($0) }
                             .labelsHidden()
                             .fixedSize()

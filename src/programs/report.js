@@ -18,9 +18,11 @@ function deriveReport({ kind = null, entries = [], reportMonths = {}, now = new 
   const total = Math.round(earned.reduce((a, e) => a + e.amount, 0) * 100) / 100;
   const needed = kind === 'income' || (kind === 'pwd' && total > 0);
   const filed = !!reportMonths[month];
+  // This month's report is due next month: the apps set their reminders ahead from it.
+  const next = kind === 'income' || (kind === 'pwd' && cleanEntries(entries).some((e) => e.date.startsWith(month)));
   const name = monthName(covers);
   return {
-    month, covers, coversName: name, due: `${month}-05`, needed, filed,
+    month, covers, coversName: name, due: `${month}-05`, needed, next, filed,
     open: needed && !filed && day <= 5,
     total, earned,
     lines: [{ label: 'Your net employment income', amount: total }],

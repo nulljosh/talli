@@ -44,6 +44,13 @@ test('PWD reports a month with earnings, and only then is asked to', () => {
   assert.ok(/new money/.test(none.why) && /rent/.test(none.why), 'still says what else must be reported');
 });
 
+test('next month is known ahead, so reminders can be set', () => {
+  const now = at('2026-12-20T20:00:00Z');
+  assert.strictEqual(deriveReport({ kind: 'pwd', entries: [{ date: '2026-12-10', amount: 50 }], now }).next, true);
+  assert.strictEqual(deriveReport({ kind: 'pwd', entries: [{ date: '2026-11-10', amount: 50 }], now }).next, false);
+  assert.strictEqual(deriveReport({ kind: 'income', now }).next, true);
+});
+
 test('filed, late or unanswered: nobody is chased', () => {
   assert.strictEqual(deriveReport({ kind: 'pwd', entries, reportMonths: { '2027-01': 'x' }, now: at('2027-01-03T20:00:00Z') }).open, false);
   assert.strictEqual(deriveReport({ kind: 'pwd', entries, now: at('2027-01-06T20:00:00Z') }).open, false);

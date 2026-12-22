@@ -1826,15 +1826,17 @@ app.get('/api/report-status', requireAuth, async (req, res) => {
     const pwdProfile = await loadUserBlob(userId, 'pwd-profile', {}).catch(() => ({}));
     // assistance is null until someone answers; the apps ask while it is.
     const kind = { pwdApproved: hasPwd(pwdProfile, PWD_APPROVED), assistance: assistanceKind(pwdProfile) };
+    const entries = (await loadUserBlob(userId, 'earnings-profile', null).catch(() => null))?.entries;
+    const report = (reportMonths) => deriveReport({ kind: kind.pwdApproved ? 'pwd' : 'income', entries, reportMonths });
     const cached = req.session.reportStatus;
     if (cached && cached.reportMonths) {
-      return res.json({ ...cached, ...kind });
+      return res.json({ ...cached, ...kind, report: report(cached.reportMonths) });
     }
     const defaultData = { reportMonths: {} };
     const stored = await loadUserBlob(userId, 'report-status', defaultData);
     const data = stored.reportMonths ? stored : defaultData;
     req.session.reportStatus = data;
-    res.json({ ...data, ...kind });
+    res.json({ ...data, ...kind, report: report(data.reportMonths) });
   } catch (err) {
     log('[REPORT] GET error:', err.message);
     res.json({ reportMonths: {} });

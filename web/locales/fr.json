@@ -62,7 +62,7 @@
   "No, income assistance": "Non, aide au revenu",
   "Assistance": "Aide",
   "Income assistance": "Aide au revenu",
-  "Income assistance has a report to file every month. PWD doesn't.": "L'aide au revenu demande un rapport chaque mois. Le statut PWD, non.",
+  "On income assistance, report every month. On PWD, report any month you earn, or when something changes.": "Avec l'aide au revenu, faites un rapport chaque mois. Avec le statut PWD, faites-en un pour chaque mois où vous gagnez de l'argent, ou si quelque chose change.",
   "Your monthly report is due": "Votre rapport mensuel est à remettre",
   "File it in My Self Serve by the 5th, or the next cheque can be held.": "Remettez-le dans My Self Serve avant le 5, sinon le prochain chèque peut être retenu.",
   "Open the report": "Ouvrir le rapport",
@@ -71,5 +71,15 @@
   "What changed": "Ce qui a changé",
   "Official page": "Page officielle",
   "Nothing new in the last year": "Rien de nouveau depuis un an",
-  "Groceries and Essentials Benefit": "Allocation pour l'épicerie et les besoins essentiels"
+  "Groceries and Essentials Benefit": "Allocation pour l'épicerie et les besoins essentiels",
+  "Monthly report": "Rapport mensuel",
+  "Before you send it": "Avant de l'envoyer",
+  "Your report for": "Votre rapport pour",
+  "Your report for %@": "Votre rapport pour %@",
+  "Your net employment income": "Votre revenu d'emploi net",
+  "Enter what you were paid after tax, CPP, EI and union dues.": "Inscrivez ce que vous avez reçu après l'impôt, le RPC, l'AE et les cotisations syndicales.",
+  "Add any other money you got, like EI, support, a pension or a gift.": "Ajoutez tout autre argent reçu, comme l'AE, une pension alimentaire, une pension ou un cadeau.",
+  "Say if your rent, address, work, school or household changed.": "Indiquez si votre loyer, adresse, travail, école ou ménage a changé.",
+  "Attach your pay stubs.": "Joignez vos talons de paie.",
+  "On income assistance you report every month.": "Avec l'aide au revenu, vous faites un rapport chaque mois."
 }

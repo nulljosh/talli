@@ -595,15 +595,9 @@
     "ar": "مساعدة الدخل",
     "fa": "کمک درآمد"
   },
-  "Income assistance has a report to file every month. PWD doesn't.": {
-    "en": "Income assistance has a report to file every month. PWD doesn't.",
-    "fr": "L'aide au revenu demande un rapport chaque mois. Le statut PWD, non.",
-    "zh": "收入援助每月需要提交报告，PWD 不需要。",
-    "pa": "ਆਮਦਨ ਸਹਾਇਤਾ ਲਈ ਹਰ ਮਹੀਨੇ ਰਿਪੋਰਟ ਭਰਨੀ ਪੈਂਦੀ ਹੈ। PWD ਲਈ ਨਹੀਂ।",
-    "es": "La asistencia de ingresos requiere un informe cada mes. PWD no.",
-    "fil": "May buwanang report ang income assistance. Wala ang PWD.",
-    "ar": "تتطلب مساعدة الدخل تقريرًا كل شهر، أما PWD فلا.",
-    "fa": "کمک درآمد هر ماه گزارش می‌خواهد. PWD نمی‌خواهد."
+  "On income assistance, report every month. On PWD, report any month you earn, or when something changes.": {
+    "en": "On income assistance, report every month. On PWD, report any month you earn, or when something changes.",
+    "fr": "Avec l'aide au revenu, faites un rapport chaque mois. Avec le statut PWD, faites-en un pour chaque mois où vous gagnez de l'argent, ou si quelque chose change."
   },
   "Your monthly report is due": {
     "en": "Your monthly report is due",
@@ -691,5 +685,45 @@
     "zh": "",
     "pa": "",
     "review": true
+  },
+  "Monthly report": {
+    "en": "Monthly report",
+    "fr": "Rapport mensuel"
+  },
+  "Before you send it": {
+    "en": "Before you send it",
+    "fr": "Avant de l'envoyer"
+  },
+  "Your report for": {
+    "en": "Your report for",
+    "fr": "Votre rapport pour"
+  },
+  "Your report for %@": {
+    "en": "Your report for %@",
+    "fr": "Votre rapport pour %@"
+  },
+  "Your net employment income": {
+    "en": "Your net employment income",
+    "fr": "Votre revenu d'emploi net"
+  },
+  "Enter what you were paid after tax, CPP, EI and union dues.": {
+    "en": "Enter what you were paid after tax, CPP, EI and union dues.",
+    "fr": "Inscrivez ce que vous avez reçu après l'impôt, le RPC, l'AE et les cotisations syndicales."
+  },
+  "Add any other money you got, like EI, support, a pension or a gift.": {
+    "en": "Add any other money you got, like EI, support, a pension or a gift.",
+    "fr": "Ajoutez tout autre argent reçu, comme l'AE, une pension alimentaire, une pension ou un cadeau."
+  },
+  "Say if your rent, address, work, school or household changed.": {
+    "en": "Say if your rent, address, work, school or household changed.",
+    "fr": "Indiquez si votre loyer, adresse, travail, école ou ménage a changé."
+  },
+  "Attach your pay stubs.": {
+    "en": "Attach your pay stubs.",
+    "fr": "Joignez vos talons de paie."
+  },
+  "On income assistance you report every month.": {
+    "en": "On income assistance you report every month.",
+    "fr": "Avec l'aide au revenu, vous faites un rapport chaque mois."
   }
 }

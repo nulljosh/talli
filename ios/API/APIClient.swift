@@ -131,10 +131,10 @@ final class APIClient: @unchecked Sendable {
         )
     }
 
-    func getReportStatus() async throws -> (months: [String: String], pwdApproved: Bool, assistance: AssistanceKind?) {
-        struct R: Decodable { let reportMonths: [String: String]?; let pwdApproved: Bool?; let assistance: String? }
+    func getReportStatus() async throws -> (months: [String: String], pwdApproved: Bool, assistance: AssistanceKind?, report: ReportDraft?) {
+        struct R: Decodable { let reportMonths: [String: String]?; let pwdApproved: Bool?; let assistance: String?; let report: ReportDraft? }
         let r = try await send(path: "api/report-status", responseType: R.self)
-        return (r.reportMonths ?? [:], r.pwdApproved ?? false, r.assistance.flatMap(AssistanceKind.init))
+        return (r.reportMonths ?? [:], r.pwdApproved ?? false, r.assistance.flatMap(AssistanceKind.init), r.report)
     }
 
     func setAssistance(_ kind: AssistanceKind) async throws {
@@ -249,6 +249,10 @@ final class APIClient: @unchecked Sendable {
             return try await send(path: "api/household", method: "POST", body: save, responseType: Household.self)
         }
         return try await send(path: "api/household", responseType: Household.self)
+    }
+
+    func monthlyReport() async throws -> ReportDraft {
+        try await send(path: "api/report", responseType: ReportDraft.self)
     }
 
     func changes() async throws -> RuleChanges {

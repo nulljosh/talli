@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Which assistance someone is on. People on PWD have no monthly report; everyone else does. Shared with the Mac app.
+/// Which assistance someone is on. On PWD only a month with earnings needs a report; everyone else files every month. Shared with the Mac app.
 enum AssistanceKind: String, Codable, Sendable, CaseIterable, Identifiable {
     case pwd, income
 

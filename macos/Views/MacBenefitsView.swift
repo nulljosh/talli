@@ -65,6 +65,7 @@ struct MacBenefitsView: View {
         let api = MacAPIClient.shared
         return [
             Tool(title: "Money in and out", symbol: "list.bullet.rectangle", view: AnyView(MoneyLogView { try await api.moneyLog(save: $0) })),
+            Tool(title: "Monthly report", symbol: "calendar.badge.checkmark", view: AnyView(MonthlyReportView { try await MacDemo.on ? .sample : api.monthlyReport() })),
             Tool(title: "Budget against paydays", symbol: "chart.bar", view: AnyView(BudgetView { try await api.budget(save: $0) })),
             Tool(title: "Benefit finder", symbol: "magnifyingglass", view: AnyView(BenefitFinderView { try await api.benefitFinder(answers: $0) })),
             Tool(title: "What changed", symbol: "arrow.up.arrow.down", view: AnyView(ChangesView { try await MacDemo.on ? .sample : api.changes() })),

@@ -250,7 +250,7 @@ private struct DashboardScreen: View {
                 }
 
                 if isFilingWindowOpen {
-                    MonthlyReportCard { await appState.markMonthFiled() }
+                    MonthlyReportCard(draft: appState.report) { await appState.markMonthFiled() }
                         .tint(Color.talliLink)
                         .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(Color(.secondarySystemGroupedBackground)))
                 }
@@ -301,11 +301,11 @@ private struct DashboardScreen: View {
     private var isFilingWindowOpen: Bool {
         // -demoReport YES: a report is due, whatever the date
         (AppState.isSnapshot && UserDefaults.standard.bool(forKey: "demoReport"))
-            || (!appState.pwdApproved && Calendar.current.component(.day, from: now) <= 5 && !appState.isCurrentMonthFiled)
+            || ((!appState.pwdApproved || appState.report?.needed == true) && Calendar.current.component(.day, from: now) <= 5 && !appState.isCurrentMonthFiled)
     }
 
     private var isFiledThisWindow: Bool {
-        !appState.pwdApproved && Calendar.current.component(.day, from: now) <= 5 && appState.isCurrentMonthFiled
+        (!appState.pwdApproved || appState.report?.needed == true) && Calendar.current.component(.day, from: now) <= 5 && appState.isCurrentMonthFiled
     }
 
     /// The amount, when it lands, and the benefits that add up to it.

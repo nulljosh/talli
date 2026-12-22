@@ -53,6 +53,11 @@ final class PreviewScreenshot: XCTestCase {
                 attach("page-What-changed")
                 app.navigationBars.buttons.firstMatch.tap()
                 sleep(1)
+                app.buttons["Monthly report"].firstMatch.tap()
+                XCTAssertTrue(app.staticTexts["Before you send it"].waitForExistence(timeout: 5))
+                attach("page-Monthly-report")
+                app.navigationBars.buttons.firstMatch.tap()
+                sleep(1)
             }
             app.navigationBars.buttons.firstMatch.tap()
         }

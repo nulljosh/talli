@@ -5,7 +5,7 @@ plugins {
     alias(libs.plugins.androidApplication)
 }
 
-val appVersion = "4.3.0"
+val appVersion = "4.4.0"
 
 kotlin {
     androidTarget()

@@ -41,6 +41,8 @@ final class AppState {
     var avatarImageData: Data? = nil
     var reportMonths: [String: String] = [:]
     var pwdApproved: Bool = false
+    /// Last month's report from the money log, and whether one is needed. On PWD only a month with work earnings needs one.
+    var report: ReportDraft?
     /// Nil until they answer the question on Home.
     var assistance: AssistanceKind? = nil
     var asksAssistance: Bool = false
@@ -62,6 +64,11 @@ final class AppState {
     var earningsForWarning: (year: Int, earned: Double, exemption: Double)? {
         guard let e = earnings, let y = e.year, let earned = e.earned, let ex = e.exemption else { return nil }
         return (y, earned, ex)
+    }
+
+    /// Last month needs a report, and this month will. Nobody has said yet: remind them, as before.
+    var filesReport: (now: Bool, next: Bool) {
+        (assistance != .pwd || report?.needed == true, assistance != .pwd || report?.next == true)
     }
 
     var isCurrentMonthFiled: Bool {
@@ -116,7 +123,8 @@ final class AppState {
             }
             // -demoAsk YES: nobody has said which assistance they are on
             asksAssistance = UserDefaults.standard.bool(forKey: "demoAsk")
-            assistance = asksAssistance ? nil : UserDefaults.standard.bool(forKey: "demoReport") ? .income : .pwd
+            assistance = asksAssistance ? nil : .pwd
+            if UserDefaults.standard.bool(forKey: "demoReport") { report = .sample }
             lastSyncDate = Date()
             UserDefaults.standard.set(Date(), forKey: "report-last-submitted-at")
             reportMonths = [String(format: "%04d-%02d", Calendar.current.component(.year, from: Date()), Calendar.current.component(.month, from: Date())): "filed"]
@@ -278,6 +286,7 @@ final class AppState {
         if let status = try? await APIClient.shared.getReportStatus() {
             reportMonths = status.months
             pwdApproved = status.pwdApproved
+            report = status.report
             assistance = status.assistance
             asksAssistance = status.assistance == nil
         }
@@ -305,7 +314,7 @@ final class AppState {
         let key = String(format: "%04d-%02d", c.component(.year, from: now), c.component(.month, from: now))
         try? await APIClient.shared.setReportStatus(month: key, filed: true)
         await refreshReportStatus()
-        await PaydayNotificationScheduler.reschedule(nextPaymentDate: parsedNextPaymentDate, currentMonthFiled: isCurrentMonthFiled, filesReports: assistance != .pwd, earnings: earningsForWarning, lastIssued: dashboard?.lastIssued)
+        await PaydayNotificationScheduler.reschedule(nextPaymentDate: parsedNextPaymentDate, currentMonthFiled: isCurrentMonthFiled, filesReport: filesReport, earnings: earningsForWarning, lastIssued: dashboard?.lastIssued)
     }
 
     func loadPaidStatus() async {
@@ -561,12 +570,13 @@ final class AppState {
             if let status = try? await APIClient.shared.getReportStatus() {
                 reportMonths = status.months
                 pwdApproved = status.pwdApproved
+                report = status.report
                 assistance = status.assistance
                 asksAssistance = status.assistance == nil
             }
             await updateWidgetToken()
             await PaydayNotificationScheduler.requestAuthorizationIfNeeded()
-            await PaydayNotificationScheduler.reschedule(nextPaymentDate: parsedNextPaymentDate, currentMonthFiled: isCurrentMonthFiled, filesReports: assistance != .pwd, earnings: earningsForWarning, lastIssued: dashboard?.lastIssued)
+            await PaydayNotificationScheduler.reschedule(nextPaymentDate: parsedNextPaymentDate, currentMonthFiled: isCurrentMonthFiled, filesReport: filesReport, earnings: earningsForWarning, lastIssued: dashboard?.lastIssued)
         } catch APIClientError.unauthorized {
             isAuthenticated = false
             errorMessage = "Session expired. Please sign in again."
@@ -630,6 +640,7 @@ final class AppState {
         readMessageIds = []
         reportMonths = [:]
         pwdApproved = false
+        report = nil
         assistance = nil
         asksAssistance = false
     }
