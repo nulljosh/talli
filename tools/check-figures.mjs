@@ -55,8 +55,16 @@ async function main() {
     }
     if (wrong.length) { bad++; console.log(`[LOOK] ${p.id}\n  ${wrong.join('\n  ')}`); } else checked[p.id] = today;
   }
+  const { CHANGES } = createRequire(import.meta.url)('../src/programs/changes.js');
+  let stale = 0;
+  for (const c of CHANGES) {
+    const page = await load(c.link);
+    const gone = c.look.filter((x) => (/^\$|%$/.test(x) ? !says(page.text, x) : !page.text.includes(x)));
+    if (gone.length) { stale++; console.log(`[LOOK] change ${c.id}: ${gone.join(' and ')} not on ${c.link}${page.ok ? '' : ` (${page.status})`}`); }
+  }
+  console.log(`${CHANGES.length - stale} of ${CHANGES.length} changes match their official page.`);
   console.log(`${PROGRAMS.length - bad} of ${PROGRAMS.length} programs match their official page.`);
   if (process.argv.includes('--save')) writeFileSync(at('data/checked.json'), JSON.stringify(checked, null, 2) + '\n');
-  if (bad) process.exitCode = 1;
+  if (bad || stale) process.exitCode = 1;
 }
 if (process.argv[1] === fileURLToPath(import.meta.url)) await main();

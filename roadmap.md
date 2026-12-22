@@ -29,7 +29,7 @@ Talli is free and stays free. The job is accuracy: what lands, when, and what yo
 
 ## 8 to 10: nothing missed
 - [x] 8: every program in the finder has the day it was last checked, and `npm run check-figures` reads all 40 official pages for the figures Talli quotes (2026-12-22). Run it before each release.
-- [ ] 9: "What changed": when a rate or rule moves, say what it does to your own cheque.
+- [x] 9: "What changed": when a rate or rule moves, Talli says what it does to your own money (2026-12-22, on the web; iPhone, Mac and Android in 4.3). Add one to `src/programs/changes.js` with its official page, and `check-figures` reads it too.
 - [ ] 10: the monthly report filled in from the money log, ready for you to read and send.
 
 ## 11 to 20: depth in BC

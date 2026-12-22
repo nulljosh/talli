@@ -432,7 +432,7 @@ const PROGRAMS = [
     how: [
       'Ask in My Self Serve or by phone. Say what happened and that you have no other way to cover it.',
       'Food is up to $50 a person each month. Clothing is up to $110 a year. Shelter can cover rent or a utility bill to stop an eviction or shutoff.',
-      'You can ask every month there is a real need. A no can be reconsidered.',
+      'Food help can come again another month. Rent help is once in any 12 months, with exceptions such as fleeing abuse or being about to lose your home. A no can be reconsidered.',
     ],
     say: 'I need a crisis supplement. This was unexpected, I have no other resources, and without it I will go without food (or lose my housing).',
     phone: MINISTRY_PHONE,

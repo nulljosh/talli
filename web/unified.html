@@ -1279,6 +1279,32 @@ function Fold({dark, title, summary, defaultOpen, children}) {
 // Which supplements land on the calendar. Maths and dates: src/programs/supplements.js via /api/supplements.
 const MONTH_NAMES = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 
+// What changed in the rates and rules, and what it means for you. Entries: src/programs/changes.js via /api/changes.
+function ChangesTool({dark}) {
+  const t = tk(dark);
+  const T = window.I18N.t;
+  const [data, setData] = useState(null);
+  useEffect(() => { fetch('/api/changes', {credentials:'include'}).then(r=>r.json()).then(setData).catch(()=>{}); }, []);
+  if (!data) return <Skel w="100%" h={90} r={20} dark={dark}/>;
+  const day = (d) => new Date(d+'T12:00:00').toLocaleDateString('en-CA',{month:'long',day:'numeric',year:'numeric'});
+  return (
+    <div style={{marginBottom:24}}>
+      <div style={{fontSize:13,fontWeight:600,color:t.muted,marginBottom:8}}>{T('What changed')}</div>
+      <div style={{display:'flex',flexDirection:'column',gap:8}}>
+        {data.items.map(c => (
+          <div key={c.id} style={{padding:'12px 16px',background:t.bg2,borderRadius:20}}>
+            <div style={{fontSize:13,color:t.muted}}>{c.upcoming ? T('Starts') : T('Since')} {day(c.date)}</div>
+            <div style={{fontSize:15,fontWeight:600,color:t.text,marginTop:4}}>{T(c.title)}</div>
+            <div style={{fontSize:13,color:t.mutedMid,marginTop:4,lineHeight:1.4}}>{T(c.what)}</div>
+            <div style={{fontSize:13,color:t.text,marginTop:8,lineHeight:1.4}}>{T(c.you)}</div>
+            <a href={c.link} target="_blank" rel="noopener noreferrer" style={{display:'inline-block',marginTop:8,fontSize:13,fontWeight:500,color:t.accent,textDecoration:'none'}}>{T('Official page')}</a>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 function SupplementsTool({dark}) {
   const t = tk(dark);
   const T = window.I18N.t;
@@ -1680,6 +1706,9 @@ function BenniesSection({dark, yearIncome, applications, appsSummary, appsOpen})
         </FoldTool>
         <FoldTool dark={dark} title="Supplements" url="/api/supplements" summarize={d=>(d.derived.useBy||[]).length?'Use your dental money by December 31':d.derived.monthly>0?'+$'+Math.round(d.derived.monthly).toLocaleString()+' a month on top of your cheque':'Bus pass, diet, service dog and more'}>
           <SupplementsTool dark={dark}/>
+        </FoldTool>
+        <FoldTool dark={dark} title="What changed" url="/api/changes" summarize={d=>d.items[0]?d.items[0].title:'Nothing new in the last year'}>
+          <ChangesTool dark={dark}/>
         </FoldTool>
         <FoldTool dark={dark} title="RDSP grants and bonds" url="/api/rdsp-tracker" summarize={d=>d.derived?(d.derived.eligible?'$'+Math.round(d.derived.missing).toLocaleString()+' still on the table this year':'Grants stop after the year you turn 49'):'See what your RDSP is owed'}>
           <RdspTracker dark={dark}/>
