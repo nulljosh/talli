@@ -108,8 +108,8 @@ def plain(text):
 def find(text, wait=20):
     end = time.time() + wait
     while time.time() < end:
-        # the whole words first: "Password" is the field, not "doesn't keep your password"
-        for w in sorted(ui.words(), key=lambda w: w[0].strip().lower() != text.lower()):
+        # an exact match first: "Password" is the field, "password" is in the small print
+        for w in sorted(ui.words(), key=lambda w: w[0].strip() != text):
             if text.lower() in w[0].lower() or (KIND == "linux" and plain(text) in plain(w[0])):
                 return w
         time.sleep(0.5)
