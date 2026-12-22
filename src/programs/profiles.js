@@ -106,8 +106,9 @@ const PROFILE_PROGRAMS = [
 ];
 
 // Current monthly rates, used only when the user has not recorded a real amount.
-// BC PWD single-person support+shelter, and the federal CDB maximum.
-const DEFAULT_MONTHLY_RATES = { pwd: 1450, cdb: 200 };
+// BC PWD for a single person: $983.50 support and $500 shelter (table of 2025-12-01). CDB: the most it pays,
+// July 2026 to June 2027. tools/test-assistance.js holds both to the tables in household.js and open-data.js.
+const DEFAULT_MONTHLY_RATES = { pwd: 1483.5, cdb: 204.2 };
 
 // Single source of truth for "what does this person actually receive per month".
 // Everything that shows income -- the web dashboard, /api/mobile for the native
@@ -162,8 +163,8 @@ function deriveIncome(pwdProfile, cdbProfile, now = new Date(), cgebProfile = nu
   return {
     kind: onIncome ? 'income' : 'pwd',
     pwdMonthly, cdbMonthly, totalMonthly,
-    yearTotal: totalMonthly * thisYear.length + yearCredits,
-    yearRemaining: totalMonthly * left + creditsLeft,
+    yearTotal: Math.round((totalMonthly * thisYear.length + yearCredits) * 100) / 100,
+    yearRemaining: Math.round((totalMonthly * left + creditsLeft) * 100) / 100,
     paymentsLeft: left,
     yearCredits,
   };
@@ -217,15 +218,23 @@ function cleanEntries(raw) {
 // Add each year when BC posts it (gov.bc.ca "Annual earnings exemption").
 const EARNINGS_EXEMPTION = { 2026: { single: 16200, couple_one: 23400, couple_both: 32400 } };
 
-// Entries are {date: 'YYYY-MM-DD', amount}. Null exemption = year not posted yet. `over` is dollars past the
+// The limit for `year`. A limit stays in force until BC posts a new one, so a year BC hasn't posted uses the year
+// before and says so with `assumed`. Further ahead is null: that would be a guess.
+function exemptionFor(year, type) {
+  const exact = EARNINGS_EXEMPTION[year]?.[type];
+  if (exact != null) return { amount: exact, assumed: false };
+  return { amount: EARNINGS_EXEMPTION[year - 1]?.[type] ?? null, assumed: true };
+}
+
+// Entries are {date: 'YYYY-MM-DD', amount}. `assumed`: BC hasn't posted this year's limit yet. `over` is dollars past the
 // exemption (the native apps decode it as a number; a boolean here blanked their whole dashboard).
 function deriveEarnings(earningsProfile, now = new Date(), household = 'single') {
   const year = now.getFullYear();
   const earned = Math.round(cleanEntries(earningsProfile?.entries)
     .filter((e) => e.date.startsWith(String(year)))
     .reduce((a, e) => a + e.amount, 0) * 100) / 100;
-  const exemption = EARNINGS_EXEMPTION[year]?.[household] ?? null;
-  return { year, earned, exemption, left: exemption == null ? null : Math.max(0, exemption - earned), over: exemption == null ? null : Math.max(0, Math.round((earned - exemption) * 100) / 100) };
+  const { amount: exemption, assumed } = exemptionFor(year, household);
+  return { year, earned, exemption, ...(assumed && exemption != null && { assumed }), left: exemption == null ? null : Math.max(0, exemption - earned), over: exemption == null ? null : Math.max(0, Math.round((earned - exemption) * 100) / 100) };
 }
 
 // BC PWD single person asset limit; RDSP and exempt accounts don't count.
@@ -247,4 +256,4 @@ function deriveAssets(assetsProfile) {
 // The cheque as people read it: "$1,260" for whole dollars, "$1,735.50" with cents (never "$1,735.5").
 const moneyText = (n) => '$' + n.toLocaleString('en-CA', { minimumFractionDigits: Number.isInteger(n) ? 0 : 2, maximumFractionDigits: 2 });
 
-module.exports = { assistanceKind, hasPwd, moneyText, PROFILE_PROGRAMS, DEFAULT_MONTHLY_RATES, deriveIncome, deriveYearReview, deriveEarnings, cleanEntries, EARNINGS_EXEMPTION, ASSET_LIMIT, deriveAssets };
+module.exports = { assistanceKind, hasPwd, moneyText, PROFILE_PROGRAMS, DEFAULT_MONTHLY_RATES, deriveIncome, deriveYearReview, deriveEarnings, cleanEntries, EARNINGS_EXEMPTION, exemptionFor, ASSET_LIMIT, deriveAssets };

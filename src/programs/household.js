@@ -3,7 +3,7 @@
 // and a maximum for the unit size. Figures are the ministry's table effective
 // 2025-12-01 (checked 2026-10-02); the annual earnings exemption lives in
 // profiles.js. Talli shows the table; the cheque stub is the truth.
-const { EARNINGS_EXEMPTION } = require('./profiles');
+const { exemptionFor } = require('./profiles');
 
 const TYPES = ['single', 'couple_one', 'couple_both', 'single_parent'];
 const TRANSPORT = 52; // per adult with PWD, paid on top
@@ -65,7 +65,7 @@ function deriveHousehold(raw, { actual = null, now = new Date() } = {}) {
     youCover: h.rent == null ? null : cents(Math.max(0, h.rent - max)),
     monthlyMax: cents(support + max),
     expected,
-    earningsExemption: EARNINGS_EXEMPTION[year]?.[h.type] ?? null,
+    earningsExemption: exemptionFor(year, h.type).amount,
     shared: adults === 2,
     mismatch,
     say: mismatch

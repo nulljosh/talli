@@ -264,6 +264,8 @@ function parseMessages(sections) {
 }
 
 function parseDollar(s) { return parseFloat((s||'').replace(/[^0-9.]/g,'')) || 0; }
+// 1264.2 is written 1,264.20, and 1060 stays 1,060
+function dollars(n) { const c = Math.round(n * 100) / 100; return c.toLocaleString('en-CA', {minimumFractionDigits: Number.isInteger(c) ? 0 : 2, maximumFractionDigits: 2}); }
 
 // ── static past payments ──────────────────────────────
 // Built from PAY_SCHEDULE rather than a literal list: the old hardcoded array froze at
@@ -277,20 +279,6 @@ function pastPayments(amount) {
     for (const [m, day] of Object.entries(months))
       if (new Date(+y, +m, day) < now) out.push({year:+y, month:+m, day, amount});
   return out.sort((a,b)=>new Date(b.year,b.month,b.day)-new Date(a.year,a.month,a.day));
-}
-
-// ── count-up ──────────────────────────────────────────
-function useCountUp(target, ms=750) {
-  const [v, setV] = useState(0);
-  const raf = useRef();
-  useEffect(() => {
-    if (!target) return;
-    const t0 = performance.now();
-    const run = (now) => { const p = Math.min((now-t0)/ms,1); setV(target*(1-Math.pow(1-p,4))); if(p<1) raf.current=requestAnimationFrame(run); };
-    raf.current = requestAnimationFrame(run);
-    return () => cancelAnimationFrame(raf.current);
-  }, [target, ms]);
-  return v;
 }
 
 // ── skeleton ──────────────────────────────────────────
@@ -546,8 +534,8 @@ function HomeTab({dark, amount, yearIncome, yearReview, earnings, assets, daysUn
       if (!paid) onPaidChange(true);
     }
   }, [loaded]);
-  const counted   = useCountUp(loaded ? parseDollar(amount) : 0, 750);
-  const digits    = Math.round(counted).toLocaleString('en-CA');
+  const due       = loaded ? parseDollar(amount) : 0;
+  const digits    = dollars(due);
   const urgent    = daysUntil !== null && daysUntil <= 3;
   const isToday   = daysUntil === 0;
   const pct       = daysUntil !== null ? Math.max(0, Math.min(100, ((28-daysUntil)/28)*100)) : 0;
@@ -632,23 +620,24 @@ function HomeTab({dark, amount, yearIncome, yearReview, earnings, assets, daysUn
       {/* Monthly amount -- always visible */}
       <div style={{marginTop:24,animation:'fadeUp 0.45s 0.5s ease both'}}>
         <div style={{fontSize:13,fontWeight:600,color:t.muted,marginBottom:6}}>Monthly amount</div>
-        <div style={{fontSize:22,fontWeight:700,letterSpacing:'-1px',color:t.text}}>{amount || '$1,060'}</div>
+        <div style={{fontSize:22,fontWeight:700,letterSpacing:'-1px',color:t.text}}>{amount || '--'}</div>
         {yearIncome?.yearTotal > 0 && (
           <div style={{fontSize:12,color:t.mutedMid,marginTop:4}}>
-            ${yearIncome.yearTotal.toLocaleString('en-CA')} this year at today's rate: ${(yearIncome.yearTotal - yearIncome.yearRemaining).toLocaleString('en-CA')} in, ${yearIncome.yearRemaining.toLocaleString('en-CA')} to come
+            ${dollars(yearIncome.yearTotal)} this year at today's rate: ${dollars(yearIncome.yearTotal - yearIncome.yearRemaining)} in, ${dollars(yearIncome.yearRemaining)} to come
           </div>
         )}
         {earnings?.exemption > 0 && (
           <div style={{fontSize:12,color:earnings.over > 0 ? t.warning : t.mutedMid,marginTop:4}}>
-            Work earnings {earnings.year}: ${earnings.earned.toLocaleString('en-CA')} of ${earnings.exemption.toLocaleString('en-CA')}, {earnings.over > 0 ? `$${earnings.over.toLocaleString('en-CA')} over` : `$${earnings.left.toLocaleString('en-CA')} left`}
+            Work earnings {earnings.year}: ${dollars(earnings.earned)} of ${dollars(earnings.exemption)}, {earnings.over > 0 ? `$${dollars(earnings.over)} over` : `$${dollars(earnings.left)} left`}
             <div role="progressbar" aria-label="Earnings limit used" aria-valuemin={0} aria-valuemax={earnings.exemption} aria-valuenow={Math.min(earnings.earned, earnings.exemption)} style={{height:6,borderRadius:3,background:t.border,marginTop:4,overflow:'hidden'}}>
               <div style={{height:'100%',width:`${Math.min(100, earnings.earned / earnings.exemption * 100)}%`,background:earnings.over > 0 ? t.warning : t.accent}}/>
             </div>
+            {earnings.assumed && <div style={{marginTop:4}}>{window.I18N.t('BC has not posted this limit yet. Talli uses last year\u2019s, which counts until it does.')}</div>}
           </div>
         )}
         {assets?.counted >= 0 && (
           <div style={{fontSize:12,color:assets.over ? t.warning : t.mutedMid,marginTop:4}}>
-            Assets: ${assets.counted.toLocaleString('en-CA')} counted of ${assets.limit.toLocaleString('en-CA')}, ${assets.left.toLocaleString('en-CA')} left{assets.exempt > 0 && ` (RDSP $${assets.exempt.toLocaleString('en-CA')} not counted)`}
+            Assets: ${dollars(assets.counted)} counted of ${dollars(assets.limit)}, ${dollars(assets.left)} left{assets.exempt > 0 && ` (RDSP $${dollars(assets.exempt)} not counted)`}
           </div>
         )}
       </div>
@@ -656,9 +645,9 @@ function HomeTab({dark, amount, yearIncome, yearReview, earnings, assets, daysUn
       {yearReview?.items?.length > 0 && (
         <div style={{marginTop:24,animation:'fadeUp 0.45s 0.5s ease both'}}>
           <div style={{fontSize:13,fontWeight:600,color:t.muted,marginBottom:6}}>{yearReview.year} in review{yearReview.complete ? '' : ' so far'}, estimated</div>
-          <div style={{fontSize:22,fontWeight:700,letterSpacing:'-1px',color:t.text}}>${yearReview.totals.all.toLocaleString('en-CA')}</div>
+          <div style={{fontSize:22,fontWeight:700,letterSpacing:'-1px',color:t.text}}>${dollars(yearReview.totals.all)}</div>
           <div style={{fontSize:12,color:t.mutedMid,marginTop:4}}>
-            ${yearReview.totals.benefits.toLocaleString('en-CA')} benefits, ${yearReview.totals.credits.toLocaleString('en-CA')} credits, ${yearReview.totals.earnings.toLocaleString('en-CA')} work earnings{yearReview.totals.expenses > 0 && `, $${yearReview.totals.expenses.toLocaleString('en-CA')} spent`}
+            ${dollars(yearReview.totals.benefits)} benefits, ${dollars(yearReview.totals.credits)} credits, ${dollars(yearReview.totals.earnings)} work earnings{yearReview.totals.expenses > 0 && `, $${dollars(yearReview.totals.expenses)} spent`}
           </div>
           <button onClick={()=>downloadYearReview(yearReview)} style={{marginTop:10,padding:'6px 14px',borderRadius:100,border:`1px solid ${t.border}`,background:'none',cursor:'pointer',fontSize:13,fontWeight:500,color:t.text,fontFamily:'inherit'}}>Download for tax time (CSV)</button>
           <div style={{fontSize:13,lineHeight:'18px',color:t.mutedMid,marginTop:8}}>Benefits are counted at today's rate. Use your tax slips for the real totals.</div>
@@ -670,8 +659,8 @@ function HomeTab({dark, amount, yearIncome, yearReview, earnings, assets, daysUn
           {/* An estimate: My Self Serve shows only the latest cheque, so past ones are counted at today's rate. */}
           <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:1,marginTop:24,animation:'fadeUp 0.45s 0.5s ease both'}}>
             {[
-              {label:`${new Date().getFullYear()} so far, estimated`, value:`$${ytd.toLocaleString('en-CA')}`},
-              {label:'Monthly amount', value: amount || '$1,060'},
+              {label:`${new Date().getFullYear()} so far, estimated`, value:`$${dollars(ytd)}`},
+              {label:'Monthly amount', value: amount || '--'},
             ].map(({label,value},i)=>(
               <div key={i} style={{padding:'16px 0',borderRight:i===0?`1px solid ${t.border}`:'none',paddingRight:i===0?16:0,paddingLeft:i===1?16:0}}>
                 <div style={{fontSize:13,fontWeight:600,color:t.muted,marginBottom:6}}>{label}</div>
@@ -1384,7 +1373,7 @@ function BenefitFinder({dark}) {
   const [step, setStep] = useState(null); // question id being asked, null when not asking
   const [open, setOpen] = useState(null);
   const [copied, setCopied] = useState(null);
-  const total = useCountUp(data?.missingYearly || 0);
+  const total = data?.missingYearly || 0;
 
   const take = (d) => { setData(d); setAnswers(d.answers || {}); };
   useEffect(() => { fetch('/api/benefit-finder', {credentials:'include'}).then(r=>r.json()).then(take).catch(()=>{}); }, []);
@@ -1526,7 +1515,7 @@ function RdspTracker({dark}) {
   const [editing, setEditing] = useState(false);
   const [form, setForm] = useState({birthYear:'', dtcYear:'', band:'low'});
   const [row, setRow] = useState({year:String(new Date().getFullYear()), contribution:'', grant:'', bond:''});
-  const left = useCountUp(data?.derived?.missing || 0);
+  const left = data?.derived?.missing || 0;
   const usd = (n) => '$' + Math.round(n).toLocaleString();
 
   const post = async (patch) => {
@@ -1649,8 +1638,8 @@ function BenniesSection({dark, yearIncome, applications, appsSummary, appsOpen})
   // fallback rates in sync with DEFAULT_MONTHLY_RATES there. ?? not ||, so a real
   // recorded 0 survives.
   // The server's derived income is the real figure (it matches Home); recorded and default rates are fallbacks.
-  const pwdMonthly = yearIncome?.pwdMonthly ?? pwd?.monthlyAmount ?? 1450;
-  const cdbMonthly = yearIncome?.cdbMonthly ?? cdb?.monthlyAmount ?? 200;
+  const pwdMonthly = yearIncome?.pwdMonthly ?? pwd?.monthlyAmount ?? 1483.5;
+  const cdbMonthly = yearIncome?.cdbMonthly ?? cdb?.monthlyAmount ?? 204.2;
   const totalMonthly = pwdMonthly + cdbMonthly;
   const totalDebt = debt?.totalDebt || 0;
   const paidToDate = debt?.paidToDate || 0;
@@ -1671,7 +1660,7 @@ function BenniesSection({dark, yearIncome, applications, appsSummary, appsOpen})
   return (
     <div style={{animation:'fadeIn 0.2s ease both'}}>
       <div style={{display:'grid',gridTemplateColumns:'1fr 1fr 1fr',gap:1,marginBottom:20,border:`1px solid ${t.border}`,borderRadius:10,overflow:'hidden'}}>
-        {[[yearIncome?.kind==='income'?'BC monthly':'PWD monthly',(n=>'$'+n.toLocaleString('en-CA',{minimumFractionDigits:Number.isInteger(n)?0:2,maximumFractionDigits:2}))(pwdMonthly)],['CDB monthly',(n=>'$'+n.toLocaleString('en-CA',{minimumFractionDigits:Number.isInteger(n)?0:2,maximumFractionDigits:2}))(cdbMonthly)],['Total monthly',(n=>'$'+n.toLocaleString('en-CA',{minimumFractionDigits:Number.isInteger(n)?0:2,maximumFractionDigits:2}))(totalMonthly)]].map(([label,val],i)=>(
+        {[[yearIncome?.kind==='income'?'BC monthly':'PWD monthly','$'+dollars(pwdMonthly)],['CDB monthly','$'+dollars(cdbMonthly)],['Total monthly','$'+dollars(totalMonthly)]].map(([label,val],i)=>(
           <div key={i} style={{padding:'14px 12px',background:t.bg2}}>
             <div style={{fontSize:13,fontWeight:500,color:t.muted,marginBottom:6}}>{label}</div>
             <div style={{fontSize:17,fontWeight:700,letterSpacing:'-0.5px',color:t.text}}>{val}</div>
@@ -1705,7 +1694,7 @@ function BenniesSection({dark, yearIncome, applications, appsSummary, appsOpen})
         <div style={{padding:'14px 16px',background:t.bg2,borderRadius:10,border:`1px solid ${t.border}`,marginBottom:28}}>
           <div style={{fontSize:13,fontWeight:600,color:t.muted,marginBottom:8}}>Daily disability income</div>
           <div style={{fontSize:20,fontWeight:700,letterSpacing:'-0.5px',color:t.text}}>${(totalMonthly/30).toFixed(2)}<span style={{fontSize:12,fontWeight:500,color:t.mutedMid}}>/day</span></div>
-          <div style={{fontSize:12,color:t.mutedMid,marginTop:4}}>${totalMonthly.toLocaleString()}/month ({pwdMonthly.toLocaleString()} PWD + {cdbMonthly.toLocaleString()} CDB)</div>
+          <div style={{fontSize:12,color:t.mutedMid,marginTop:4}}>${dollars(totalMonthly)}/month ({dollars(pwdMonthly)} PWD + {dollars(cdbMonthly)} CDB)</div>
           {(()=>{
             // ponytail: BC minimum wage, indexed every June 1. Update the constant, nothing else.
             const MIN_WAGE = 17.85;
@@ -2297,7 +2286,7 @@ function App() {
       // Payment Info line -- My Self Serve only ever shows the provincial PWD half, so
       // scraping it silently dropped the federal CDB and showed a low monthly total.
       const total = json.uiConfig?.income?.totalMonthly;
-      if (total != null) setAmount('$' + total.toLocaleString('en-CA'));
+      if (total != null) setAmount('$' + dollars(total));
       else setAmount(prev => prev ?? '$0');
       setYearIncome(json.uiConfig?.income ?? null);
       setEarnings(json.uiConfig?.earnings ?? null);

@@ -86,6 +86,8 @@ t('earnings exemption: this year only, flags going over', () => {
   assert.deepStrictEqual(e, { year: 2026, earned: 1000, exemption: 16200, left: 15200, over: 0 });
   assert.strictEqual(deriveEarnings({ entries: [{ date: '2026-05-01', amount: 17000 }] }, new Date(2026, 9, 2)).over, 800);
   assert.strictEqual(deriveEarnings(null, new Date(2031, 0, 1)).exemption, null);
+  // January, before BC posts the new limit: last year's still counts, and Talli says it is last year's.
+  assert.deepStrictEqual(deriveEarnings(null, new Date(2027, 0, 1)), { year: 2027, earned: 0, exemption: 16200, assumed: true, left: 16200, over: 0 });
 });
 
 t('assets: RDSP excluded, flags over', () => {

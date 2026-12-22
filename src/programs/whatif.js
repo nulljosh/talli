@@ -4,19 +4,11 @@
 // nothing changes; past it, assistance is reduced by the amount over. Gross pay,
 // before tax. Federal benefits (CDB, GST credit) also move with income and are not
 // modelled here. Exemption figures live in profiles.js.
-const { EARNINGS_EXEMPTION } = require('./profiles');
+const { exemptionFor } = require('./profiles');
 const { getProvince, monthlyDeduction, tiersFor, describeRule } = require('./provinces');
 
 const pad = (n) => String(n).padStart(2, '0');
 const r2 = (n) => Math.round(n * 100) / 100;
-
-// Latest published exemption for this household at or before `year`; flagged when assumed.
-function exemptionFor(year, type) {
-  const exact = EARNINGS_EXEMPTION[year]?.[type];
-  if (exact != null) return { amount: exact, assumed: false };
-  const known = Object.keys(EARNINGS_EXEMPTION).map(Number).filter((y) => EARNINGS_EXEMPTION[y]?.[type] != null).sort((a, b) => b - a);
-  return known.length ? { amount: EARNINGS_EXEMPTION[known[0]][type], assumed: true } : { amount: null, assumed: true };
-}
 
 function cleanInputs(raw, now) {
   const r = raw && typeof raw === 'object' ? raw : {};
