@@ -59,20 +59,23 @@ enum MissedPaymentReminders {
     }
 }
 
+/// Puts the late-cheque card above a view, 16 points apart. The view carries the .task: an empty view never appears, so a
+/// card that waits for its own data on its own would never load it.
 @MainActor
-struct MissedPaymentView: View {
+private struct LateCheque: ViewModifier {
     let fetch: () async throws -> MissedPayment
     /// Marks the cheque for this month key (YYYY-MM) as received.
     let arrived: (_ month: String) async -> Void
     /// True while the card is up, so Home can drop its own "Paid yet?".
-    var showing: Binding<Bool> = .constant(false)
+    let showing: Binding<Bool>
 
     @State private var data: MissedPayment?
     @State private var open = false
 
-    var body: some View {
-        Group {
+    func body(content: Content) -> some View {
+        VStack(spacing: 16) {
             if let m = data?.missed { card(m) }
+            content
         }
         .task { await load() }
     }
@@ -132,4 +135,20 @@ struct MissedPaymentView: View {
         .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(Color.orange.opacity(0.08)))
         .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(Color.orange.opacity(0.35)))
     }
+}
+
+extension View {
+    func lateCheque(fetch: @escaping () async throws -> MissedPayment, arrived: @escaping (_ month: String) async -> Void, showing: Binding<Bool>) -> some View {
+        modifier(LateCheque(fetch: fetch, arrived: arrived, showing: showing))
+    }
+}
+
+/// The old way in, for iPhone Home until it uses `.lateCheque` on its payment card.
+@MainActor
+struct MissedPaymentView: View {
+    let fetch: () async throws -> MissedPayment
+    let arrived: (_ month: String) async -> Void
+    var showing: Binding<Bool> = .constant(false)
+
+    var body: some View { EmptyView().lateCheque(fetch: fetch, arrived: arrived, showing: showing) }
 }
