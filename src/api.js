@@ -31,6 +31,7 @@ const { deriveReconsideration } = require('./programs/reconsideration');
 const { deriveMissedPayment } = require('./programs/missed');
 const { deriveSupplements, cleanSupplements } = require('./programs/supplements');
 const { deriveChanges } = require('./programs/changes');
+const { deriveReport } = require('./programs/report');
 const { deriveRdsp, cleanRdsp } = require('./programs/rdsp');
 const { findBenefits, prefill: prefillFinder } = require('./programs/finder');
 const { assistanceKind, hasPwd, moneyText, PROFILE_PROGRAMS, DEFAULT_MONTHLY_RATES, deriveIncome, deriveEarnings, deriveAssets, deriveYearReview, cleanEntries } = require('./programs/profiles');
@@ -2406,6 +2407,21 @@ app.get('/api/changes', requireAuth, async (req, res) => {
     children: Number(household?.children) || 0,
     cdb: cdb?.status === 'rejected' ? false : null,
   }));
+});
+
+// The monthly report, filled in from the money log (src/programs/report.js). Read only: people send it themselves.
+app.get('/api/report', requireAuth, async (req, res) => {
+  try {
+    const userId = req.session?.userId;
+    const [pwd, earnings, status] = await Promise.all([
+      loadUserBlob(userId, 'pwd-profile', {}), loadUserBlob(userId, 'earnings-profile', null),
+      req.session.reportStatus?.reportMonths ? req.session.reportStatus : loadUserBlob(userId, 'report-status', { reportMonths: {} }),
+    ]);
+    res.json(deriveReport({ kind: hasPwd(pwd, PWD_APPROVED) ? 'pwd' : 'income', entries: earnings?.entries, reportMonths: status?.reportMonths || {} }));
+  } catch (err) {
+    log('[REPORT] derive error:', err.message);
+    res.status(500).json({ error: 'Failed to load the report' });
+  }
 });
 
 // Supplements on the calendar (src/programs/supplements.js).
