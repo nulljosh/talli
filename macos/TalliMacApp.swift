@@ -22,7 +22,7 @@ struct TalliMacApp: App {
         }
         .windowStyle(.titleBar)
         .windowToolbarStyle(.unified)
-        .defaultSize(width: 800, height: 620)
+        .defaultSize(width: 800, height: 760)
         .windowResizability(.contentMinSize)
 
         MenuBarExtra("Talli", systemImage: "chart.bar.doc.horizontal") {

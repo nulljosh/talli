@@ -40,7 +40,7 @@ final class MacAppState: ObservableObject {
     /// nil lastSyncDate means no successful sync has ever been recorded.
     var isSyncStale: Bool {
         guard isAuthenticated, dashboard != nil else { return false }
-        guard let lastSyncDate else { return true }
+        guard let lastSyncDate else { return !isLoading } // the first sync is still running right after sign-in
         return Date().timeIntervalSince(lastSyncDate) > Self.staleSyncHours * 3600
     }
 

@@ -34,10 +34,11 @@ jobs:
           xcrun simctl bootstatus "$D" -b > /dev/null
           xcrun simctl status_bar "$D" override --time 9:41 --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3
           xcrun simctl install "$D" "$APP"; V=$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' "$APP/Info.plist")
-          shot() { local n=$1; shift; xcrun simctl launch --terminate-running-process "$D" $ID UITEST_SNAPSHOT -whats_new_seen_version "$V" "$@" > /dev/null; sleep 8; xcrun simctl io "$D" screenshot "out/$n.png"; }
+          shot() { local n=$1; shift; xcrun simctl launch --terminate-running-process "$D" $ID UITEST_SNAPSHOT -whats_new_seen_version "$V" "$@" > /dev/null; sleep 12; xcrun simctl io "$D" screenshot "out/$n.png"; }
           xcrun simctl ui "$D" appearance light; sleep 20
           shot warmup; rm out/warmup.png
           xcrun simctl launch --terminate-running-process "$D" $ID -whats_new_seen_version "$V" > /dev/null; sleep 10; xcrun simctl io "$D" screenshot out/sign-in.png
+          xcrun simctl launch --terminate-running-process "$D" $ID UITEST_SNAPSHOT -whats_new_seen_version none > /dev/null; sleep 10; xcrun simctl io "$D" screenshot out/whats-new.png
           shot light-far -demoDays 31; shot light-tomorrow; shot light-today -demoDays 0; shot light-paid -demoDays 29 -demoPaid YES
           for t in 1 2 3; do shot light-tab$t -demoTab $t; done
           xcrun simctl ui "$D" appearance dark; shot dark-far -demoDays 31; shot dark-paid -demoDays 29 -demoPaid YES

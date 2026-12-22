@@ -27,17 +27,7 @@ struct MacSettingsView: View {
                 }
 
                 section("Appearance") {
-                    row(Text("Theme")) {
-                        Picker("Theme", selection: $rawTheme) {
-                            Text("Light").tag("light")
-                            Text("Dark").tag("dark")
-                            Text("System").tag("system")
-                        }
-                        .pickerStyle(.segmented)
-                        .tint(Color.bcDeep)
-                        .labelsHidden()
-                        .fixedSize()
-                    }
+                    AppearancePicker(rawTheme: $rawTheme).padding(20)
                 }
             }
         }
@@ -81,5 +71,74 @@ struct MacSettingsView: View {
                     if !on { UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: ids) }
                 }
         }
+    }
+}
+
+/// The same three tiles as iPhone's Settings, each a small Talli window in that look.
+@MainActor
+private struct AppearancePicker: View {
+    @Binding var rawTheme: String
+    private let options: [(id: String, name: LocalizedStringKey)] = [("light", "Light"), ("dark", "Dark"), ("system", "System")]
+
+    var body: some View {
+        HStack(spacing: 16) {
+            ForEach(options, id: \.id) { id, name in
+                let on = rawTheme == id
+                Button { rawTheme = id } label: {
+                    VStack(spacing: 8) {
+                        preview(id)
+                            .frame(height: 88)
+                            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                            .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(on ? Color.bcLink : Color.primary.opacity(0.12), lineWidth: on ? 3 : 1))
+                        Text(name)
+                            .font(.body.weight(on ? .semibold : .regular))
+                            .foregroundStyle(on ? Color.bcLink : .secondary)
+                    }
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .frame(maxWidth: .infinity)
+                .accessibilityAddTraits(on ? .isSelected : [])
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func preview(_ id: String) -> some View {
+        switch id {
+        case "light": window(dark: false)
+        case "dark": window(dark: true)
+        default:
+            window(dark: false).overlay {
+                window(dark: true).mask {
+                    GeometryReader { geo in
+                        Path { p in
+                            p.move(to: CGPoint(x: geo.size.width, y: 0))
+                            p.addLine(to: CGPoint(x: geo.size.width, y: geo.size.height))
+                            p.addLine(to: CGPoint(x: 0, y: geo.size.height))
+                            p.closeSubpath()
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    /// The payment card on the page's grey: the amount, a line under it, and two rows.
+    private func window(dark: Bool) -> some View {
+        let ink = dark ? Color.white : Color.black
+        return ZStack {
+            Color(white: dark ? 0.11 : 0.95)
+            VStack(alignment: .leading, spacing: 6) {
+                Capsule().fill(ink.opacity(0.85)).frame(width: 44, height: 10)
+                Capsule().fill(ink.opacity(0.25)).frame(height: 5)
+                Capsule().fill(ink.opacity(0.25)).frame(width: 64, height: 5)
+            }
+            .padding(10)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(Color(white: dark ? 0.18 : 1), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+            .padding(12)
+        }
+        .accessibilityHidden(true)
     }
 }
