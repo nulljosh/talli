@@ -289,7 +289,60 @@ async function run() {
     );
   });
 
-  await test('loginWithRetries retries after a failed login and succeeds on the next attempt', async () => {
+  await test('loginWithRetries retries after a server error and succeeds on the next attempt', async () => {
+    let attempt = 0;
+
+    installMockFetch((call) => {
+      if (call.url === BASE_URL && call.method === 'GET') {
+        attempt += 1;
+        return {
+          status: 200,
+          body: '<html><body><a href="/signin">Sign In</a></body></html>'
+        };
+      }
+
+      if (call.url === `${BASE_URL}/signin` && call.method === 'GET') {
+        return {
+          status: 200,
+          body: LOGIN_PAGE_HTML
+        };
+      }
+
+      if (call.url === `${BASE_URL}/auth/submit` && call.method === 'POST') {
+        if (attempt === 1) {
+          return {
+            status: 503,
+            body: 'Service Unavailable'
+          };
+        }
+
+        return {
+          status: 302,
+          headers: {
+            location: '/Auth',
+            'set-cookie': ['SMSESSION=good-session; Path=/']
+          }
+        };
+      }
+
+      if (call.url === `${BASE_URL}/Auth` && call.method === 'GET') {
+        return {
+          status: 200,
+          body: AUTH_PAGE_HTML
+        };
+      }
+
+      return null;
+    });
+
+    const result = await loginWithRetries('alice', 'wonderland', 2);
+
+    assert.strictEqual(attempt, 2);
+    assert.strictEqual(result.finalUrl, `${BASE_URL}/Auth`);
+    assert.strictEqual(result.jar.SMSESSION, 'good-session');
+  });
+
+  await test('loginWithRetries never sends a password again once BC has refused it', async () => {
     let attempt = 0;
 
     installMockFetch((call) => {
@@ -345,11 +398,8 @@ async function run() {
       return null;
     });
 
-    const result = await loginWithRetries('alice', 'wonderland', 2);
-
-    assert.strictEqual(attempt, 2);
-    assert.strictEqual(result.finalUrl, `${BASE_URL}/Auth`);
-    assert.strictEqual(result.jar.SMSESSION, 'good-session');
+    await assert.rejects(loginWithRetries('alice', 'wonderland', 2), /returned to the login page/);
+    assert.strictEqual(attempt, 1);
   });
 
   await test('fetchProtectedPage throws when the session has expired and redirects to login', async () => {

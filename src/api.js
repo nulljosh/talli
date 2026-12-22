@@ -114,6 +114,7 @@ const inFlightRefresh = new Set();
 const log = (...args) => DEBUG && console.log(...args);
 
 const { isDemoLogin, demoResults } = require('./demo');
+const { createSignInGuard } = require('./signin-guard');
 
 function deriveUserId(username) {
   return crypto.createHash('sha256').update(username).digest('hex').slice(0, 16);
@@ -308,7 +309,14 @@ async function attemptBCLogin(username, password) {
   }
 }
 
-async function fetchAllSectionsWithHybridAuth(username, password) {
+// Every live pull goes through the guard, so a password BC refused is never sent twice (src/signin-guard.js).
+const signInGuard = createSignInGuard({
+  load: (...a) => loadUserBlob(...a), save: (...a) => saveUserBlob(...a), secret: ENCRYPTION_KEY,
+});
+const fetchAllSectionsWithHybridAuth = (username, password) =>
+  signInGuard.pull(deriveUserId(username), password, () => pullAllSections(username, password));
+
+async function pullAllSections(username, password) {
   // On Vercel, skip Puppeteer entirely -- it will never work (function size limits)
   if (IS_PRODUCTION) {
     log(`[SCRAPE] Vercel: using HTTP-only scrape`);
@@ -316,7 +324,7 @@ async function fetchAllSectionsWithHybridAuth(username, password) {
     if (result?.success) return result;
     const internalError = result?.error || 'HTTP-only scrape failed';
     log(`[SCRAPE] HTTP scrape failed: ${internalError}`);
-    return { success: false, error: userFacingLoginError(internalError) };
+    return { success: false, error: userFacingLoginError(internalError), unclear: /smsession/i.test(internalError) };
   }
 
   try {
@@ -654,7 +662,7 @@ app.post('/api/login', loginLimiter, async (req, res) => {
         log('[LOGIN] Local: Credentials match .env, skipping live validation');
       } else {
         log('[LOGIN] Local: Validating credentials with BC Self-Serve...');
-        const result = await attemptBCLogin(username, password);
+        const result = await signInGuard.signIn(deriveUserId(username), password, () => attemptBCLogin(username, password));
         if (!result.success) {
           const status = isServiceUnavailableError(result.error) ? 503 : 401;
           log('[LOGIN] BC login validation failed:', result.error);
@@ -668,7 +676,7 @@ app.post('/api/login', loginLimiter, async (req, res) => {
       log('[LOGIN] Local: Using .env credentials fallback (no live validation)');
     } else {
       log('[LOGIN] Vercel: Validating credentials with BC Self-Serve...');
-      const result = await attemptBCLogin(username, password);
+      const result = await signInGuard.signIn(deriveUserId(username), password, () => attemptBCLogin(username, password));
       if (!result.success) {
         const status = isServiceUnavailableError(result.error) ? 503 : 401;
         log('[LOGIN] Vercel: BC login validation failed:', result.error);

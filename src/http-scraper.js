@@ -704,6 +704,8 @@ async function loginWithRetries(username, password, attempts = LOGIN_RETRIES) {
     } catch (error) {
       lastError = error;
       log(`Login attempt ${attempt} failed: ${error.message}`);
+      // BC said no. Sending the same password again only gets the account locked.
+      if (/invalid bceid credentials|password expired|smsession cookie not found|returned to the login page/i.test(error.message)) break;
       if (attempt < attempts) {
         const delay = backoffDelay(attempt - 1);
         log(`Waiting ${Math.round(delay)}ms before retry`);
