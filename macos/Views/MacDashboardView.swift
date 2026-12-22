@@ -21,7 +21,7 @@ struct MacDashboardView: View {
                     if appState.isCurrentMonthFiled {
                         banner("checkmark.circle.fill", Text("Report filed this month"), counted: true)
                     } else {
-                        MonthlyReportCard { await appState.markMonthFiled() }
+                        MonthlyReportCard(draft: appState.report) { await appState.markMonthFiled() }
                             .macCard(padding: 0)
                     }
                 }

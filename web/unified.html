@@ -543,7 +543,10 @@ function HomeTab({dark, amount, yearIncome, yearReview, earnings, assets, daysUn
   const now2 = new Date();
   const payments = pastPayments(amount || '$0');
   const ytd = payments.filter(p=>p.year===now2.getFullYear()&&new Date(p.year,p.month,p.day)<now2).reduce((acc,p)=>acc+parseDollar(p.amount),0);
-  const isReportingWindow = !pwdApproved && now2.getDate() >= 1 && now2.getDate() <= 5;
+  // On PWD a report is due for any month with work earnings, so the server says (src/programs/report.js).
+  const [report, setReport] = useState(null);
+  useEffect(() => { fetch('/api/report',{credentials:'include'}).then(r=>r.ok?r.json():null).then(setReport).catch(()=>{}); }, [assistance]);
+  const isReportingWindow = (!pwdApproved || !!report?.needed) && now2.getDate() >= 1 && now2.getDate() <= 5;
   const M=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
   const nextIncomeLabel = `${M[new Date(now2.getFullYear(), now2.getMonth()+1, 1).getMonth()]} 1`;
   const homeMonthKey = `${now2.getFullYear()}-${String(now2.getMonth()+1).padStart(2,'0')}`;
@@ -565,6 +568,7 @@ function HomeTab({dark, amount, yearIncome, yearReview, earnings, assets, daysUn
       {isReportingWindow&&!reportFiled&&<div style={{background:t.bg2,borderRadius:20,padding:20,marginBottom:16,flexShrink:0,animation:'fadeUp 0.3s ease both'}}>
         <div style={{fontSize:17,lineHeight:'22px',fontWeight:600}}>Your monthly report is due</div>
         <div style={{fontSize:15,lineHeight:'20px',color:t.muted,margin:'4px 0 12px'}}>File it in My Self Serve by the 5th, or the next cheque can be held.</div>
+        {report?.total>0&&<div style={{fontSize:15,lineHeight:'20px',margin:'0 0 12px'}}>Net employment income for {report.coversName}: <b>{report.total.toLocaleString('en-CA',{style:'currency',currency:'CAD',currencyDisplay:'narrowSymbol'})}</b></div>}
         <div style={{display:'flex',flexWrap:'wrap',gap:8}}>
           <a href={REPORT_URL} target="_blank" rel="noopener noreferrer" style={{minHeight:48,display:'inline-flex',alignItems:'center',padding:'0 20px',borderRadius:100,background:t.accentBg,color:t.accent,fontSize:17,fontWeight:600,textDecoration:'none'}}>Open the report</a>
           <button onClick={()=>onMarkFiled(homeMonthKey)} style={{minHeight:48,padding:'0 20px',borderRadius:100,background:'none',color:t.muted,border:`1px solid ${t.border2}`,font:'inherit',fontSize:17,fontWeight:600,cursor:'pointer'}}>I filed it</button>
@@ -1280,6 +1284,42 @@ function Fold({dark, title, summary, defaultOpen, children}) {
 const MONTH_NAMES = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 
 // What changed in the rates and rules, and what it means for you. Entries: src/programs/changes.js via /api/changes.
+// The monthly report, filled in from the money log (src/programs/report.js). They send it themselves.
+function ReportTool({dark}) {
+  const t = tk(dark);
+  const T = window.I18N.t;
+  const [d, setD] = useState(null);
+  const load = () => fetch('/api/report', {credentials:'include'}).then(r=>r.ok?r.json():null).then(x=>x&&setD(x)).catch(()=>{});
+  useEffect(() => { load(); window.addEventListener('talli:reload', load); return () => window.removeEventListener('talli:reload', load); }, []);
+  if (!d) return <Skel w="100%" h={90} r={20} dark={dark}/>;
+  const day = (s) => new Date(s+'T12:00:00').toLocaleDateString('en-CA',{month:'long',day:'numeric'});
+  const usd = (n) => n.toLocaleString('en-CA',{style:'currency',currency:'CAD',currencyDisplay:'narrowSymbol'});
+  return (
+    <div>
+      <div style={{padding:16,background:t.bg2,borderRadius:20}}>
+        <div style={{fontSize:17,lineHeight:'22px',fontWeight:600,color:t.text}}>{T('Your report for')} {d.coversName}</div>
+        <div style={{fontSize:13,color:t.muted,marginTop:4,lineHeight:1.4}}>{T(d.why)}</div>
+        {d.lines.map(l=>(
+          <div key={l.label} style={{display:'flex',justifyContent:'space-between',gap:16,marginTop:16,fontSize:15,color:t.text}}>
+            <span>{T(l.label)}</span><b style={{fontVariantNumeric:'tabular-nums'}}>{usd(l.amount)}</b>
+          </div>
+        ))}
+        {d.earned.map((e,i)=>(
+          <div key={i} style={{display:'flex',justifyContent:'space-between',gap:16,marginTop:4,fontSize:13,color:t.muted}}>
+            <span>{day(e.date)}{e.note?', '+e.note:''}</span><span style={{fontVariantNumeric:'tabular-nums'}}>{usd(e.amount)}</span>
+          </div>
+        ))}
+        <div style={{fontSize:13,fontWeight:600,color:t.text,marginTop:16}}>{T('Before you send it')}</div>
+        <ul style={{margin:'4px 0 0',paddingLeft:20,fontSize:13,color:t.mutedMid,lineHeight:1.5}}>{d.check.map(c=><li key={c}>{T(c)}</li>)}</ul>
+        <div style={{display:'flex',flexWrap:'wrap',gap:16,alignItems:'center',marginTop:16}}>
+          <a href={REPORT_URL} target="_blank" rel="noopener noreferrer" style={{minHeight:48,display:'inline-flex',alignItems:'center',padding:'0 20px',borderRadius:100,background:t.accentBg,color:t.accent,fontSize:17,fontWeight:600,textDecoration:'none'}}>{T('Open the report')}</a>
+          <a href={d.source} target="_blank" rel="noopener noreferrer" style={{fontSize:13,fontWeight:500,color:t.accent,textDecoration:'none'}}>{T('Official page')}</a>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function ChangesTool({dark}) {
   const t = tk(dark);
   const T = window.I18N.t;
@@ -1697,6 +1737,9 @@ function BenniesSection({dark, yearIncome, applications, appsSummary, appsOpen})
       <Fold dark={dark} title="Money tools" summary="Log money, budget, benefit finder, supplements">
         <FoldTool dark={dark} title="Log money in or out" url="/api/money-log" summarize={d=>{const n=(d.earnings||[]).length+(d.expenses||[]).length;return n?n+(n===1?' entry':' entries')+' logged':'Work earnings, expenses and accounts';}}>
           <MoneyLogTool dark={dark}/>
+        </FoldTool>
+        <FoldTool dark={dark} title="Monthly report" url="/api/report" summarize={d=>d.needed&&!d.filed?'Ready for '+d.coversName:'What to send, and when'}>
+          <ReportTool dark={dark}/>
         </FoldTool>
         <FoldTool dark={dark} title="Budget against paydays" url="/api/budget" summarize={d=>d.short.length?'A bill lands before the money does':d.bills.length?d.bills.length+(d.bills.length===1?' bill':' bills')+', '+'$'+Math.round(d.monthlyBills).toLocaleString()+' a month':'Line your bills up with your cheques'}>
           <BudgetTool dark={dark}/>
@@ -2171,7 +2214,7 @@ function SettingsTab({dark, assistance, onAssistance, username, avatarUrl, onAva
       <div style={{marginBottom:24}}>
         <div id="assistance-label" style={{fontSize:13,fontWeight:600,color:t.muted,margin:'0 0 8px 16px'}}>Assistance</div>
         <div className="group" role="radiogroup" aria-labelledby="assistance-label">
-          {[['pwd','PWD','No monthly report'],['income','Income assistance','A report to file every month']].map(([kind,label,note])=>(
+          {[['pwd','PWD','Report any month you earn, or when something changes'],['income','Income assistance','A report to file every month']].map(([kind,label,note])=>(
             <button key={kind} className="fold" role="radio" aria-checked={assistance===kind} onClick={()=>onAssistance(kind)}>
               <span>{label}<small>{note}</small></span>
               {assistance===kind&&<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke={t.accent} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>}

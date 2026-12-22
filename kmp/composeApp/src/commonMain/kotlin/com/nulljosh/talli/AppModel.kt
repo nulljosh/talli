@@ -30,7 +30,7 @@ class AppModel(
     val unread get() = dashboard?.messages.orEmpty().count { it.id !in readIds }
 
     /** Open to file in the first five days of the month, for people who have to. */
-    val isReportDue get() = reports?.let { !it.pwdApproved && today.day <= 5 && today.monthKey !in it.reportMonths } ?: false
+    val isReportDue get() = reports?.let { (!it.pwdApproved || it.report?.needed == true) && today.day <= 5 && today.monthKey !in it.reportMonths } ?: false
 
     /** Ask which assistance they are on, once the server has said it does not know. */
     val asksAssistance get() = reports?.let { it.assistance == null } ?: false

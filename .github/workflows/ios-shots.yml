@@ -11,8 +11,8 @@ permissions:
 concurrency: { group: "ios-shots-${{ github.ref }}", cancel-in-progress: true }
 jobs:
   shots:
-    runs-on: macos-26
-    timeout-minutes: 30
+    runs-on: macos-26-intel   # the Apple-chip machines often never pick up a job
+    timeout-minutes: 60
     defaults: { run: { working-directory: ios } }
     steps:
       - uses: actions/checkout@v4

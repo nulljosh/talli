@@ -15,6 +15,10 @@ enum Scheduler {
         return calendar.date(from: components)
     }
 
+    static func needsReport(on fireDate: Date, from now: Date, _ files: (now: Bool, next: Bool), calendar: Calendar = .current) -> Bool {
+        calendar.isDate(fireDate, equalTo: now, toGranularity: .month) ? files.now : files.next
+    }
+
     static func reportNudgeFireDate(from now: Date, currentMonthFiled: Bool, calendar: Calendar = .current) -> Date? {
         var components = calendar.dateComponents([.year, .month], from: now)
         components.day = 4
@@ -94,6 +98,11 @@ assertDay(Scheduler.reportNudgeFireDate(from: date(2026, 9, 4, 14), currentMonth
 
 // December -> January rollover.
 assertDay(Scheduler.reportNudgeFireDate(from: date(2026, 12, 20), currentMonthFiled: false, calendar: cal), 2027, 1, 4, 9, "nudge december -> january")
+
+// On PWD: pay logged in December means a reminder in January, and none this month when November had no pay.
+precondition(Scheduler.needsReport(on: date(2027, 1, 1), from: date(2026, 12, 20), (now: false, next: true), calendar: cal), "FAIL reminder for this month's pay")
+precondition(!Scheduler.needsReport(on: date(2026, 12, 4), from: date(2026, 12, 2), (now: false, next: true), calendar: cal), "FAIL no report due this month")
+print("ok  reminders follow the months with pay")
 
 // Earnings limit: quiet under 80 percent, "near" from 80, "over" past the limit, nothing with no exemption.
 precondition(Scheduler.earningsWarning(earned: 10_000, exemption: 18_000) == nil, "FAIL earnings under 80%")

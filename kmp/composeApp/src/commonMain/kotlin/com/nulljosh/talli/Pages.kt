@@ -73,6 +73,9 @@ fun HomePage(model: AppModel, open: (Inside) -> Unit) {
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
+                        model.reports?.report?.takeIf { it.total > 0 }?.let {
+                            Text("Net employment income for ${it.coversName}: ${money(it.total)}", style = MaterialTheme.typography.bodyMedium)
+                        }
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             SmallButton("Open the report") { web.openUri(REPORT) }
                             SmallButton("I filed it") { scope.launch { model.setFiled() } }
@@ -298,7 +301,7 @@ fun SettingsPage(model: AppModel) = Page {
     Heading("Assistance")
     Card {
         val kind = model.reports?.assistance
-        Choice("PWD", "No monthly report", kind == "pwd") { scope.launch { model.setAssistance("pwd") } }
+        Choice("PWD", "Report any month you earn, or when something changes", kind == "pwd") { scope.launch { model.setAssistance("pwd") } }
         Line()
         Choice("Income assistance", "A report to file every month", kind == "income") { scope.launch { model.setAssistance("income") } }
     }

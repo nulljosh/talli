@@ -31,6 +31,7 @@ const { deriveReconsideration } = require('./programs/reconsideration');
 const { deriveMissedPayment } = require('./programs/missed');
 const { deriveSupplements, cleanSupplements } = require('./programs/supplements');
 const { deriveChanges } = require('./programs/changes');
+const { deriveReport } = require('./programs/report');
 const { deriveRdsp, cleanRdsp } = require('./programs/rdsp');
 const { findBenefits, prefill: prefillFinder } = require('./programs/finder');
 const { assistanceKind, hasPwd, moneyText, PROFILE_PROGRAMS, DEFAULT_MONTHLY_RATES, deriveIncome, deriveEarnings, deriveAssets, deriveYearReview, cleanEntries } = require('./programs/profiles');
@@ -113,6 +114,7 @@ const inFlightRefresh = new Set();
 const log = (...args) => DEBUG && console.log(...args);
 
 const { isDemoLogin, demoResults } = require('./demo');
+const { createSignInGuard } = require('./signin-guard');
 
 function deriveUserId(username) {
   return crypto.createHash('sha256').update(username).digest('hex').slice(0, 16);
@@ -307,7 +309,14 @@ async function attemptBCLogin(username, password) {
   }
 }
 
-async function fetchAllSectionsWithHybridAuth(username, password) {
+// Every live pull goes through the guard, so a password BC refused is never sent twice (src/signin-guard.js).
+const signInGuard = createSignInGuard({
+  load: (...a) => loadUserBlob(...a), save: (...a) => saveUserBlob(...a), secret: ENCRYPTION_KEY,
+});
+const fetchAllSectionsWithHybridAuth = (username, password) =>
+  signInGuard.pull(deriveUserId(username), password, () => pullAllSections(username, password));
+
+async function pullAllSections(username, password) {
   // On Vercel, skip Puppeteer entirely -- it will never work (function size limits)
   if (IS_PRODUCTION) {
     log(`[SCRAPE] Vercel: using HTTP-only scrape`);
@@ -315,7 +324,7 @@ async function fetchAllSectionsWithHybridAuth(username, password) {
     if (result?.success) return result;
     const internalError = result?.error || 'HTTP-only scrape failed';
     log(`[SCRAPE] HTTP scrape failed: ${internalError}`);
-    return { success: false, error: userFacingLoginError(internalError) };
+    return { success: false, error: userFacingLoginError(internalError), unclear: /smsession/i.test(internalError) };
   }
 
   try {
@@ -653,7 +662,7 @@ app.post('/api/login', loginLimiter, async (req, res) => {
         log('[LOGIN] Local: Credentials match .env, skipping live validation');
       } else {
         log('[LOGIN] Local: Validating credentials with BC Self-Serve...');
-        const result = await attemptBCLogin(username, password);
+        const result = await signInGuard.signIn(deriveUserId(username), password, () => attemptBCLogin(username, password));
         if (!result.success) {
           const status = isServiceUnavailableError(result.error) ? 503 : 401;
           log('[LOGIN] BC login validation failed:', result.error);
@@ -667,7 +676,7 @@ app.post('/api/login', loginLimiter, async (req, res) => {
       log('[LOGIN] Local: Using .env credentials fallback (no live validation)');
     } else {
       log('[LOGIN] Vercel: Validating credentials with BC Self-Serve...');
-      const result = await attemptBCLogin(username, password);
+      const result = await signInGuard.signIn(deriveUserId(username), password, () => attemptBCLogin(username, password));
       if (!result.success) {
         const status = isServiceUnavailableError(result.error) ? 503 : 401;
         log('[LOGIN] Vercel: BC login validation failed:', result.error);
@@ -1825,15 +1834,17 @@ app.get('/api/report-status', requireAuth, async (req, res) => {
     const pwdProfile = await loadUserBlob(userId, 'pwd-profile', {}).catch(() => ({}));
     // assistance is null until someone answers; the apps ask while it is.
     const kind = { pwdApproved: hasPwd(pwdProfile, PWD_APPROVED), assistance: assistanceKind(pwdProfile) };
+    const entries = (await loadUserBlob(userId, 'earnings-profile', null).catch(() => null))?.entries;
+    const report = (reportMonths) => deriveReport({ kind: kind.pwdApproved ? 'pwd' : 'income', entries, reportMonths });
     const cached = req.session.reportStatus;
     if (cached && cached.reportMonths) {
-      return res.json({ ...cached, ...kind });
+      return res.json({ ...cached, ...kind, report: report(cached.reportMonths) });
     }
     const defaultData = { reportMonths: {} };
     const stored = await loadUserBlob(userId, 'report-status', defaultData);
     const data = stored.reportMonths ? stored : defaultData;
     req.session.reportStatus = data;
-    res.json({ ...data, ...kind });
+    res.json({ ...data, ...kind, report: report(data.reportMonths) });
   } catch (err) {
     log('[REPORT] GET error:', err.message);
     res.json({ reportMonths: {} });
@@ -2406,6 +2417,21 @@ app.get('/api/changes', requireAuth, async (req, res) => {
     children: Number(household?.children) || 0,
     cdb: cdb?.status === 'rejected' ? false : null,
   }));
+});
+
+// The monthly report, filled in from the money log (src/programs/report.js). Read only: people send it themselves.
+app.get('/api/report', requireAuth, async (req, res) => {
+  try {
+    const userId = req.session?.userId;
+    const [pwd, earnings, status] = await Promise.all([
+      loadUserBlob(userId, 'pwd-profile', {}), loadUserBlob(userId, 'earnings-profile', null),
+      req.session.reportStatus?.reportMonths ? req.session.reportStatus : loadUserBlob(userId, 'report-status', { reportMonths: {} }),
+    ]);
+    res.json(deriveReport({ kind: hasPwd(pwd, PWD_APPROVED) ? 'pwd' : 'income', entries: earnings?.entries, reportMonths: status?.reportMonths || {} }));
+  } catch (err) {
+    log('[REPORT] derive error:', err.message);
+    res.status(500).json({ error: 'Failed to load the report' });
+  }
 });
 
 // Supplements on the calendar (src/programs/supplements.js).

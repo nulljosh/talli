@@ -29,8 +29,8 @@ Talli is free and stays free. The job is accuracy: what lands, when, and what yo
 
 ## 8 to 10: nothing missed
 - [x] 8: every program in the finder has the day it was last checked, and `npm run check-figures` reads all 40 official pages for the figures Talli quotes (2026-12-22). Run it before each release.
-- [x] 9: "What changed": when a rate or rule moves, Talli says what it does to your own money (2026-12-22, on the web; iPhone, Mac and Android in 4.3). Add one to `src/programs/changes.js` with its official page, and `check-figures` reads it too.
-- [ ] 10: the monthly report filled in from the money log, ready for you to read and send.
+- [x] 9: "What changed": when a rate or rule moves, Talli says what it does to your own money (2026-12-22, on the web, and in 4.3 on iPhone and Mac). Add one to `src/programs/changes.js` with its official page, and `check-figures` reads it too.
+- [ ] 10: the monthly report filled in from the money log, ready for you to read and send. On the web 2026-12-22 (`src/programs/report.js`); iPhone, Mac and Android next. People on PWD report too, for any month they earn.
 
 ## 11 to 20: depth in BC
 - [ ] 11 to 13: RDSP planner, housing and shelter, moving and crisis help.

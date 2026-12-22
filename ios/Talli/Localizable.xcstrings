@@ -1212,23 +1212,6 @@
         }
       }
     },
-    "GST/HST Credit": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "GST/HST Credit"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Crédit pour la TPS/TVH"
-          }
-        }
-      }
-    },
     "BC Renter's Tax Credit": {
       "extractionState": "manual",
       "localizations": {
@@ -2673,55 +2656,19 @@
         }
       }
     },
-    "Income assistance has a report to file every month. PWD doesn't.": {
+    "On income assistance, report every month. On PWD, report any month you earn, or when something changes.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Income assistance has a report to file every month. PWD doesn't."
+            "value": "On income assistance, report every month. On PWD, report any month you earn, or when something changes."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "L'aide au revenu demande un rapport chaque mois. Le statut PWD, non."
-          }
-        },
-        "zh": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "收入援助每月需要提交报告，PWD 不需要。"
-          }
-        },
-        "pa": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ਆਮਦਨ ਸਹਾਇਤਾ ਲਈ ਹਰ ਮਹੀਨੇ ਰਿਪੋਰਟ ਭਰਨੀ ਪੈਂਦੀ ਹੈ। PWD ਲਈ ਨਹੀਂ।"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "La asistencia de ingresos requiere un informe cada mes. PWD no."
-          }
-        },
-        "fil": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "May buwanang report ang income assistance. Wala ang PWD."
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "تتطلب مساعدة الدخل تقريرًا كل شهر، أما PWD فلا."
-          }
-        },
-        "fa": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "کمک درآمد هر ماه گزارش می‌خواهد. PWD نمی‌خواهد."
+            "value": "Avec l'aide au revenu, faites un rapport chaque mois. Avec le statut PWD, faites-en un pour chaque mois où vous gagnez de l'argent, ou si quelque chose change."
           }
         }
       }
@@ -2987,6 +2934,352 @@
           "stringUnit": {
             "state": "translated",
             "value": "پاسخ داده نشده"
+          }
+        }
+      }
+    },
+    "What changed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What changed"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce qui a changé"
+          }
+        },
+        "zh": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "有哪些变化"
+          }
+        },
+        "pa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ਕੀ ਬਦਲਿਆ"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Qué cambió"
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ano ang nagbago"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ما الذي تغيّر"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "چه چیزی تغییر کرد"
+          }
+        }
+      }
+    },
+    "Official page": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Official page"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Page officielle"
+          }
+        },
+        "zh": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "官方网页"
+          }
+        },
+        "pa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ਅਧਿਕਾਰਤ ਪੰਨਾ"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Página oficial"
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opisyal na pahina"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الصفحة الرسمية"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "صفحهٔ رسمی"
+          }
+        }
+      }
+    },
+    "Nothing new in the last year": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing new in the last year"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rien de nouveau depuis un an"
+          }
+        },
+        "zh": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "过去一年没有变化"
+          }
+        },
+        "pa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ਪਿਛਲੇ ਸਾਲ ਵਿੱਚ ਕੁਝ ਨਵਾਂ ਨਹੀਂ"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nada nuevo en el último año"
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Walang bago sa nakaraang taon"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا جديد خلال العام الماضي"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "در یک سال گذشته چیز تازه‌ای نیست"
+          }
+        }
+      }
+    },
+    "Groceries and Essentials Benefit": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Groceries and Essentials Benefit"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Allocation pour l'épicerie et les besoins essentiels"
+          }
+        }
+      }
+    },
+    "Monthly report": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Monthly report"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rapport mensuel"
+          }
+        }
+      }
+    },
+    "Before you send it": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Before you send it"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avant de l'envoyer"
+          }
+        }
+      }
+    },
+    "Your report for": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your report for"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre rapport pour"
+          }
+        }
+      }
+    },
+    "Your report for %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your report for %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre rapport pour %@"
+          }
+        }
+      }
+    },
+    "Your net employment income": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your net employment income"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre revenu d'emploi net"
+          }
+        }
+      }
+    },
+    "Enter what you were paid after tax, CPP, EI and union dues.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter what you were paid after tax, CPP, EI and union dues."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inscrivez ce que vous avez reçu après l'impôt, le RPC, l'AE et les cotisations syndicales."
+          }
+        }
+      }
+    },
+    "Add any other money you got, like EI, support, a pension or a gift.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add any other money you got, like EI, support, a pension or a gift."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajoutez tout autre argent reçu, comme l'AE, une pension alimentaire, une pension ou un cadeau."
+          }
+        }
+      }
+    },
+    "Say if your rent, address, work, school or household changed.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Say if your rent, address, work, school or household changed."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Indiquez si votre loyer, adresse, travail, école ou ménage a changé."
+          }
+        }
+      }
+    },
+    "Attach your pay stubs.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Attach your pay stubs."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Joignez vos talons de paie."
+          }
+        }
+      }
+    },
+    "On income assistance you report every month.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On income assistance you report every month."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avec l'aide au revenu, vous faites un rapport chaque mois."
           }
         }
       }

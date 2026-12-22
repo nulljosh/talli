@@ -34,6 +34,14 @@ const CHANGES = [
     look: ['$204.20', '$200'],
   },
   {
+    id: 'cgeb-2026', date: '2026-07-01', kinds: ['pwd', 'income'],
+    title: 'The GST credit has a new name and pays more',
+    what: 'It is now the Canada Groceries and Essentials Benefit. It went up 25% in July 2026 and stays up until 2031.',
+    you: () => 'There is nothing to apply for. File your taxes every year, even with no income, and it comes every three months.',
+    link: 'https://www.canada.ca/en/revenue-agency/services/child-family-benefits/canada-groceries-essentials-benefit.html',
+    look: ['25% increase', 'replaced the GST/HST credit'],
+  },
+  {
     id: 'ccb-2026', date: '2026-07-01', kinds: ['pwd', 'income'],
     title: 'The Canada Child Benefit went up',
     what: `The most it pays is now ${money(CCB.under6.now)} a year for a child under 6, up from ${money(CCB.under6.was)}. For ages 6 to 17 it is ${money(CCB.older.now)}, up from ${money(CCB.older.was)}.`,

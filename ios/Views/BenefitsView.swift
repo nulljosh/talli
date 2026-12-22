@@ -14,7 +14,7 @@ struct BenefitsView: View {
                         benefitRow("Canada Disability Benefit", appState.moneyText(income.cdbMonthly), "Monthly")
                     }
                 }
-                benefitRow("GST/HST Credit", "\(CRADates.lastKnownGSTQuarterlyText) next \(CRADates.nextGSTPaymentText)", "Automatic")
+                benefitRow("Groceries and Essentials Benefit", CRADates.nextGSTPaymentText, "Next date. It was the GST credit")
             }
 
             Section {
@@ -28,8 +28,10 @@ struct BenefitsView: View {
 
     @ViewBuilder private var moneyTools: some View {
         tool("Money in and out") { MoneyLogView { try await APIClient.shared.moneyLog(save: $0) } }
+        tool("Monthly report") { MonthlyReportView { try await AppState.isSnapshot ? .sample : APIClient.shared.monthlyReport() } }
         tool("Budget against paydays") { BudgetView { try await APIClient.shared.budget(save: $0) } }
         tool("Benefit finder") { BenefitFinderView { try await APIClient.shared.benefitFinder(answers: $0) } }
+        tool("What changed") { ChangesView { try await AppState.isSnapshot ? .sample : APIClient.shared.changes() } }
         tool("RDSP grants and bonds") { RdspTrackerView { try await APIClient.shared.rdspTracker(patch: $0) } }
         tool("What if I take a job") { WhatIfView { try await APIClient.shared.whatIf($0) } }
         tool("My household and rent") { HouseholdView { try await APIClient.shared.household(save: $0) } }

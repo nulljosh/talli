@@ -7,8 +7,8 @@ const now = new Date('2026-12-22T20:00:00Z');
 const ids = (o) => deriveChanges({ now, ...o }).items.map((c) => c.id);
 const you = (id, o) => deriveChanges({ now, ...o }).items.find((c) => c.id === id)?.you;
 
-assert.deepStrictEqual(ids({ kind: 'pwd' }), ['dental-2027', 'cdb-2026', 'crisis-2026', 'moving-2026', 'deposit-2026']);
-assert.deepStrictEqual(ids({ kind: 'income' }), ['crisis-2026', 'moving-2026', 'deposit-2026'], 'no disability money on income assistance');
+assert.deepStrictEqual(ids({ kind: 'pwd' }), ['dental-2027', 'cdb-2026', 'cgeb-2026', 'crisis-2026', 'moving-2026', 'deposit-2026']);
+assert.deepStrictEqual(ids({ kind: 'income' }), ['cgeb-2026', 'crisis-2026', 'moving-2026', 'deposit-2026'], 'no disability money on income assistance');
 assert.ok(ids({ kind: 'income', children: 1 }).includes('ccb-2026'), 'child money only with children');
 assert.ok(!ids({ kind: 'pwd', cdb: false }).includes('cdb-2026'), 'refused the CDB, so its increase is not theirs');
 

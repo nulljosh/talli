@@ -38,6 +38,11 @@ enum PaydayNotificationScheduler {
         return calendar.date(byAdding: .month, value: 1, to: thisMonth)
     }
 
+    /// A reminder later this month is about last month's report; one next month is about this month's.
+    static func needsReport(on fireDate: Date, from now: Date, _ files: (now: Bool, next: Bool), calendar: Calendar = .current) -> Bool {
+        calendar.isDate(fireDate, equalTo: now, toGranularity: .month) ? files.now : files.next
+    }
+
     /// The warning for this year's work earnings, or nil: "near" once 80 percent of the
     /// exemption is used, "over" past it. Each level fires once a year.
     static func earningsWarning(earned: Double, exemption: Double) -> (level: String, title: String, body: String)? {
@@ -77,8 +82,8 @@ enum PaydayNotificationScheduler {
 
     /// Reschedules both reminders. Safe to call after every dashboard refresh -- replacing
     /// a pending request with the same identifier is a no-op if the date hasn't moved.
-    /// filesReports: people on PWD have no monthly report, so they get no reminders for one.
-    static func reschedule(nextPaymentDate: Date?, currentMonthFiled: Bool = false, filesReports: Bool = true, earnings: (year: Int, earned: Double, exemption: Double)? = nil, lastIssued: String? = nil, now: Date = Date()) async {
+    /// filesReport: whether last month needs a report (now) and this month will (next). On PWD only months with earnings do.
+    static func reschedule(nextPaymentDate: Date?, currentMonthFiled: Bool = false, filesReport: (now: Bool, next: Bool) = (true, true), earnings: (year: Int, earned: Double, exemption: Double)? = nil, lastIssued: String? = nil, now: Date = Date()) async {
         let center = UNUserNotificationCenter.current()
         let settings = await center.notificationSettings()
         guard settings.authorizationStatus == .authorized else { return }
@@ -90,7 +95,7 @@ enum PaydayNotificationScheduler {
 
         center.removePendingNotificationRequests(withIdentifiers: [paydayId, reportingWindowId, reportNudgeId])
 
-        if reportingWindowEnabled, filesReports, let fireDate = nextReportingWindowFireDate(from: now) {
+        if reportingWindowEnabled, let fireDate = nextReportingWindowFireDate(from: now), needsReport(on: fireDate, from: now, filesReport) {
             schedule(
                 id: reportingWindowId,
                 title: "Reporting window is open",
@@ -100,7 +105,7 @@ enum PaydayNotificationScheduler {
             )
         }
 
-        if reportingWindowEnabled, filesReports, let fireDate = reportNudgeFireDate(from: now, currentMonthFiled: currentMonthFiled) {
+        if reportingWindowEnabled, let fireDate = reportNudgeFireDate(from: now, currentMonthFiled: currentMonthFiled), needsReport(on: fireDate, from: now, filesReport) {
             schedule(
                 id: reportNudgeId,
                 title: "Monthly report not filed yet",
