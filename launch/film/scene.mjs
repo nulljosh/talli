@@ -30,15 +30,17 @@ const GROUND_MORE = [
 ];
 
 // Before the first light: the night icon's darkest blues, with no sun on the horizon yet.
-const N = V.night;
-const DEEP = { ...N, sky: [[0, '#030B1C'], [.36, '#081A3A'], [.56, '#0F2A58'], [.67, '#1A3769'], [.75, '#2A3F78']], glow: N.glow.map(([o, c]) => [o, c, 0]),
+// Each sky also gets one pink step between its blue and its gold: at this width the straight mix of the two reads as khaki.
+const pink = (v, at, c) => ({ ...v, sky: [...v.sky.slice(0, 3), [at, c], ...v.sky.slice(3)] });
+const N = pink(V.night, .61, '#7D5A86'), D = pink(V.dawn, .605, '#F2CEDB');
+const DEEP = { ...N, sky: [[0, '#030B1C'], [.36, '#081A3A'], [.56, '#0F2A58'], [.61, '#14306A'], [.67, '#1A3769'], [.75, '#2A3F78']], glow: N.glow.map(([o, c]) => [o, c, 0]),
   far: [[0, '#0A1F44'], [.6, '#0C2450'], [1, '#16305F']], lit: N.lit.map(([o, c]) => [o, c, 0]), hill: [[0, '#081A3A'], [1, '#051330']], ground: [[0, '#051330'], [1, '#030B1C']] };
 const hex = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16));
 const mixc = (a, b, k) => { a = hex(a); b = hex(b); return '#' + a.map((v, i) => Math.round(lerp(v, b[i], k)).toString(16).padStart(2, '0')).join(''); };
 const mix = (a, b, k) => Object.fromEntries(Object.keys(a).map((n) => [n, Array.isArray(a[n]) && Array.isArray(a[n][0]) ? a[n].map((s, i) => [lerp(s[0], b[n][i][0], k), mixc(s[1], b[n][i][1], k), lerp(s[2] ?? 1, b[n][i][2] ?? 1, k)])
   : Array.isArray(a[n]) ? a[n].map((v, i) => lerp(v, b[n][i], k)) : typeof a[n] === 'number' ? lerp(a[n], b[n], k) : mixc(a[n], b[n], k)]));
 /** 0 is deep night, 0.4 the night icon, 1 the dawn icon. */
-export const light = (k) => (k < .4 ? mix(DEEP, N, k / .4) : mix(N, V.dawn, (k - .4) / .6));
+export const light = (k) => (k < .4 ? mix(DEEP, N, k / .4) : mix(N, D, (k - .4) / .6));
 
 const seed = (n) => { const v = Math.sin(n * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); };
 const STARS = Array.from({ length: 230 }, (_, i) => ({ x: -1250 + 3500 * seed(i), y: -60 + 600 * seed(i + 500) ** 1.25, r: .8 + 1.7 * seed(i + 900) ** 3, p: seed(i + 1300), n: 1 + Math.floor(3 * seed(i + 1700)) }));
@@ -55,7 +57,7 @@ const on = (k) => [lerp(SLASH[0], SLASH[2], k), lerp(SLASH[1], SLASH[3], k)];
 
 /**
  * One picture. s: { w, h (pixels), scale (pixels per icon unit), at: [x, y] (the icon point in the middle), k (light), p (palette, instead of k),
- * four: [0..1 x4], fifth: [from, to], tip (light at the stroke's head), gleam (0..1 along the gold, or null), sun (extra glow), push (camera, 0..1), phase (0..1, stars), night (stars and town, 0..1), clouds, drift, glowW }
+ * four: [0..1 x4], fifth: [from, to], tip (light at the stroke's head), gleam (0..1 along the gold, or null), sun (extra glow), push (camera, 0..1), phase (0..1, stars), night (stars and town, 0..1), clouds, drift, glowW, fall ('rain' or 'snow'), t (seconds, for what falls), behind (SVG set in the ground where the strokes stand) }
  */
 export function scene(s) {
   const p = s.p ?? light(s.k), z = s.push ?? 0, vw = s.w / s.scale, vh = s.h / s.scale, x0 = s.at[0] - vw / 2, y0 = s.at[1] - vh / 2;
@@ -82,17 +84,25 @@ export function scene(s) {
   if (night > .003) o.push(`<g fill="#EAF3FC" ${cam(.1)}>${STARS.map((t) => `<circle cx="${t.x.toFixed(1)}" cy="${t.y.toFixed(1)}" r="${t.r.toFixed(2)}" opacity="${(night * (.62 + .38 * Math.sin(6.2832 * (t.n * (s.phase ?? 0) + t.p))) * (1 - .8 * clamp((t.y - 200) / 380))).toFixed(3)}"/>`).join('')}</g>`);
   if (s.clouds > .003) o.push(`<g fill="#FFFFFF" opacity="${s.clouds}" filter="url(#b3)" ${cam(.2)}>${CLOUDS.map(([x, y, rx, ry, v]) => { const c = x + v * 40 * (s.drift ?? 0); return `<path d="M${c - rx} ${y}Q${c - rx * .3} ${y - ry * 1.9} ${c + rx * .1} ${y - ry}T${c + rx} ${y}Q${c} ${y + ry * .5} ${c - rx} ${y}Z"/>`; }).join('')}</g>`);
   // Screened, so gold over blue stays light and never goes grey or tan.
-  o.push(`<rect ${full} fill="url(#glow)" opacity=".35"/><rect ${full} fill="url(#glow)" opacity=".7" style="mix-blend-mode:screen"/>`);
+  o.push(`<rect ${full} fill="url(#glow)" opacity=".45"/><rect ${full} fill="url(#glow)" opacity=".55" style="mix-blend-mode:screen"/>`);
   o.push(`<g ${cam(.35)}><g fill="url(#far)">${[...FAR_MORE, FAR[0]].map((d) => `<path d="${d}"/>`).join('')}</g><g fill="url(#lit)">${FAR.slice(1).map((d) => `<path d="${d}"/>`).join('')}${LIT_MORE.map(([d, op]) => `<path d="${d}" opacity="${op}"/>`).join('')}</g>`);
   if (night > .003) o.push(`<g fill="#FFC98A">${TOWN.map((t) => `<circle cx="${t.x.toFixed(1)}" cy="${t.y.toFixed(1)}" r="${t.r.toFixed(2)}" opacity="${(night * (.45 + .5 * t.p)).toFixed(3)}"/>`).join('')}</g>`);
   o.push('</g>');
   if (bar) o.push(`<g ${cam(.7)}><g fill="${p.shade}" fill-opacity="${p.shadeA * .6}" filter="url(#b1)" transform="translate(0 18)">${bar}</g><g fill="url(#bar)">${bar}</g><g fill="url(#foot)">${bar}</g></g>`);
+  if (s.behind) o.push(s.behind);
   o.push(`<g ${cam(.85)} fill="url(#hill)">${[...HILL_MORE, HILLS[0]].map((d) => `<path d="${d}"/>`).join('')}</g><g ${cam(1.15)} fill="url(#ground)">${[...GROUND_MORE, HILLS[1]].map((d) => `<path d="${d}"/>`).join('')}<path d="${FIRS.map(fir).join('')}"/><rect x="-1300" y="1000" width="3600" height="600"/></g>`);
   if (sweep) {
     o.push(`<g ${cam(.7)} fill="none" stroke-linecap="round">${bar ? `<g clip-path="url(#cf)"><path d="${slash}" stroke="${p.cast}" stroke-opacity="${p.castA}" stroke-width="${wide}" filter="url(#b2)" transform="translate(6 24)"/></g>` : ''}<path d="${slash}" stroke="url(#gold)" stroke-width="${wide}"/><path d="${slash}" stroke="url(#edge)" stroke-width="${wide}"/>`);
-    if (s.gleam != null) { const [gx, gy] = on(s.gleam - .16), [hx, hy] = on(s.gleam + .16); o.push(`<linearGradient id="gl" gradientUnits="userSpaceOnUse" x1="${gx}" y1="${gy}" x2="${hx}" y2="${hy}">${stops([[0, '#FFFFFF', 0], [.5, '#FFFFFF', .7], [1, '#FFFFFF', 0]])}</linearGradient><path d="${slash}" stroke="url(#gl)" stroke-width="${wide}"/>`); }
+    if (s.gleam != null) { const [gx, gy] = on(s.gleam - .16), [hx, hy] = on(s.gleam + .16); o.push(`<linearGradient id="gl" gradientUnits="userSpaceOnUse" x1="${gx}" y1="${gy}" x2="${hx}" y2="${hy}">${stops([[0, '#FFE98F', 0], [.5, '#FFF1B0', .8], [1, '#FFE98F', 0]])}</linearGradient><path d="${slash}" stroke="url(#gl)" stroke-width="${wide}"/>`); }
     o.push('</g>');
     if (s.tip > .003) o.push(`<g ${cam(.7)}><circle cx="${bx}" cy="${by}" r="160" fill="url(#tip)" opacity="${s.tip}"/></g>`);
+  }
+  if (s.fall) {
+    const wrap = (v, m) => ((v % m) + m) % m, rain = s.fall === 'rain', t = s.t ?? 0;
+    o.push(`<g ${rain ? 'stroke="#EAF3FC" stroke-width="1.6" stroke-linecap="round"' : 'fill="#FFFFFF"'}>${Array.from({ length: rain ? 210 : 240 }, (_, i) => {
+      const near = .4 + .6 * seed(i + 11), x = x0 - 60 + (vw + 120) * seed(i + 21), y = y0 - 60 + wrap((vh + 120) * seed(i + 31) + t * (rain ? 1500 : 150) * near, vh + 120);
+      return rain ? `<path d="M${(x - (y - y0) * .16).toFixed(1)} ${y.toFixed(1)}l${(-7 * near).toFixed(1)} ${(44 * near).toFixed(1)}" opacity="${(.5 * near).toFixed(2)}"/>` : `<circle cx="${(x + 14 * Math.sin(t * 1.4 + i)).toFixed(1)}" cy="${y.toFixed(1)}" r="${(4.6 * near).toFixed(1)}" opacity="${(.95 * near).toFixed(2)}"/>`;
+    }).join('')}</g>`);
   }
   o.push('</svg>');
   return o.join('');
