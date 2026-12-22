@@ -51,10 +51,9 @@ struct MessagesView: View {
     }
 
     private func loadData() async {
-        if let cached = WatchAPI.shared.cachedSummary() {
-            messages = cached.messages
-            isLoading = false
-        }
+        let cached = WatchAPI.shared.cachedSummary()
+        messages = cached?.messages ?? []   // empty after a sign-out on the phone
+        if cached != nil { isLoading = false }
         let token = WatchAPI.shared.apiToken
         guard !token.isEmpty else {
             isLoading = false

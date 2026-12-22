@@ -385,34 +385,6 @@ final class LoginResponseTests: XCTestCase {
     }
 }
 
-// MARK: - ReportSubmissionResponse decoding
-
-final class ReportSubmissionResponseTests: XCTestCase {
-    func testPreviewResponse() throws {
-        let json = #"{"success":true,"preview":"Preview text here","message":"Done"}"#
-        let r = try JSONDecoder().decode(ReportSubmissionResponse.self, from: Data(json.utf8))
-        XCTAssertEqual(r.preview, "Preview text here")
-        XCTAssertTrue(r.success ?? false)
-    }
-
-    func testFailureWithError() throws {
-        let json = #"{"success":false,"error":"SIN mismatch"}"#
-        let r = try JSONDecoder().decode(ReportSubmissionResponse.self, from: Data(json.utf8))
-        XCTAssertFalse(r.success ?? true)
-        XCTAssertEqual(r.error, "SIN mismatch")
-    }
-
-    func testAllNil() throws {
-        let json = #"{}"#
-        let r = try JSONDecoder().decode(ReportSubmissionResponse.self, from: Data(json.utf8))
-        XCTAssertNil(r.success)
-        XCTAssertNil(r.message)
-        XCTAssertNil(r.preview)
-        XCTAssertNil(r.submittedAt)
-        XCTAssertNil(r.error)
-    }
-}
-
 final class SupplementRowsTests: XCTestCase {
     @MainActor func testOneRowPerSupplement() {
         let e = { (id: String, date: String) in
@@ -455,5 +427,56 @@ final class HomePaymentTests: XCTestCase {
         let state = state(payday: 5)
         XCTAssertTrue(state.exactMoneyText(1535.5).hasSuffix("1,535.50"))
         XCTAssertTrue(state.exactMoneyText(200).hasSuffix("200"))
+    }
+}
+
+final class SyncRuleTests: XCTestCase {
+    private let now = Date(timeIntervalSince1970: 1_800_000_000)
+
+    func testReadsAgainAfterAnHourAndNotBefore() {
+        XCTAssertTrue(SyncRule.isDue(lastTry: nil, now: now))
+        XCTAssertFalse(SyncRule.isDue(lastTry: now.addingTimeInterval(-3599), now: now))
+        XCTAssertTrue(SyncRule.isDue(lastTry: now.addingTimeInterval(-3600), now: now))
+    }
+
+    func testAClockSetBackDoesNotStopTheSync() {
+        XCTAssertTrue(SyncRule.isDue(lastTry: now.addingTimeInterval(86_400), now: now))
+    }
+
+    func testHomeStaysQuietForAWeek() {
+        XCTAssertFalse(SyncRule.isOverdue(lastSync: nil, now: now))
+        XCTAssertFalse(SyncRule.isOverdue(lastSync: now.addingTimeInterval(-7 * 86_400), now: now))
+        XCTAssertTrue(SyncRule.isOverdue(lastSync: now.addingTimeInterval(-7 * 86_400 - 1), now: now))
+    }
+}
+
+// MARK: - Signing out
+
+@MainActor
+final class SignOutTests: XCTestCase {
+    /// On a shared phone, the next person must not see the last one's payments.
+    func testNothingOfThePersonIsLeft() {
+        let state = AppState()
+        let keys = [AppState.Constants.dashboardCacheKey, AppState.Constants.lastSyncKey]
+        keys.forEach { UserDefaults.standard.set("x", forKey: $0) }
+        state.saveAvatarData(Data([1]))
+        state.lastSyncDate = Date()
+        state.reportMonths = ["2026-12": "filed"]
+        state.readMessageIds = ["1"]
+        state.assistance = .pwd
+        state.pwdApproved = true
+
+        state.clearPerson()
+
+        keys.forEach { XCTAssertNil(UserDefaults.standard.object(forKey: $0), $0) }
+        XCTAssertNil(state.dashboard)
+        XCTAssertNil(state.avatarImageData)
+        XCTAssertNil(AppState().avatarImageData, "the picture is still on disk")
+        XCTAssertNil(state.lastSyncDate)
+        XCTAssertNil(state.paidStatus)
+        XCTAssertNil(state.assistance)
+        XCTAssertTrue(state.reportMonths.isEmpty)
+        XCTAssertTrue(state.readMessageIds.isEmpty)
+        XCTAssertFalse(state.pwdApproved)
     }
 }

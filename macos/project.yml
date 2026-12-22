@@ -6,7 +6,7 @@ options:
 settings:
   DEVELOPMENT_TEAM: QMM486NPYC
   SWIFT_VERSION: "6.0"
-  MARKETING_VERSION: "4.1.0"
+  MARKETING_VERSION: "4.2.0"
   CURRENT_PROJECT_VERSION: "202610021704"
 targets:
   TalliMac:
@@ -21,7 +21,15 @@ targets:
         group: Shared
       - path: ../ios/Views/ProvinceView.swift
         group: Shared
+      - path: ../ios/Views/AssistanceKind.swift
+        group: Shared
+      - path: ../ios/Views/MonthlyReport.swift
+        group: Shared
+      - path: ../ios/Models/ReadMessages.swift
+        group: Shared
       - path: ../ios/Helpers/IncomeRates.swift
+        group: Shared
+      - path: ../ios/Helpers/SyncRule.swift
         group: Shared
       - path: ../ios/API/OfflineCache.swift
         group: Shared

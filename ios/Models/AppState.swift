@@ -3,12 +3,13 @@ import LocalAuthentication
 import Network
 import Observation
 import UIKit
+import UserNotifications
 import WidgetKit
 
 @Observable
 @MainActor
 final class AppState {
-    private enum Constants {
+    enum Constants {
         static let dashboardCacheKey = "cached-dashboard-data"
         static let lastSyncKey = "last-sync-date"
     }
@@ -40,18 +41,21 @@ final class AppState {
     var avatarImageData: Data? = nil
     var reportMonths: [String: String] = [:]
     var pwdApproved: Bool = false
+    /// Nil until they answer the question on Home.
+    var assistance: AssistanceKind? = nil
+    var asksAssistance: Bool = false
 
-    /// Hours after which a successful scrape is old enough to surface quietly.
-    /// The scraper runs on open and on pull-to-refresh, so anything past a day
-    /// means refreshes have been failing without ever saying so.
-    private static let staleSyncHours = 24.0
-
-    /// True when the last *successful* scrape is old enough to be worth showing.
-    /// nil lastSyncDate means no successful sync has ever been recorded.
+    /// True once a week has gone by without a good read of the account.
     var isSyncStale: Bool {
-        guard isAuthenticated, dashboard != nil else { return false }
-        guard let lastSyncDate else { return !isLoading } // the first sync is still running right after sign-in
-        return Date().timeIntervalSince(lastSyncDate) > Self.staleSyncHours * 3600
+        isAuthenticated && dashboard != nil && SyncRule.isOverdue(lastSync: lastSyncDate)
+    }
+
+    private var lastSyncTry: Date?
+
+    /// Called whenever the app comes to the front, so the numbers are current without a pull.
+    func syncIfDue() async {
+        guard isAuthenticated, !isOffline, SyncRule.isDue(lastTry: lastSyncTry) else { return }
+        await refreshDashboard()
     }
 
     /// This year's earnings in the shape the limit warning needs, or nil when the server has not sent them.
@@ -110,6 +114,9 @@ final class AppState {
             if UserDefaults.standard.bool(forKey: "demoPaid") {
                 paidStatus = PaidStatus(paidMonths: [currentMonthKey(): day(-1)])
             }
+            // -demoAsk YES: nobody has said which assistance they are on
+            asksAssistance = UserDefaults.standard.bool(forKey: "demoAsk")
+            assistance = asksAssistance ? nil : UserDefaults.standard.bool(forKey: "demoReport") ? .income : .pwd
             lastSyncDate = Date()
             UserDefaults.standard.set(Date(), forKey: "report-last-submitted-at")
             reportMonths = [String(format: "%04d-%02d", Calendar.current.component(.year, from: Date()), Calendar.current.component(.month, from: Date())): "filed"]
@@ -271,6 +278,24 @@ final class AppState {
         if let status = try? await APIClient.shared.getReportStatus() {
             reportMonths = status.months
             pwdApproved = status.pwdApproved
+            assistance = status.assistance
+            asksAssistance = status.assistance == nil
+        }
+    }
+
+    func setAssistance(_ kind: AssistanceKind) async {
+        if !Self.isSnapshot {
+            guard (try? await APIClient.shared.setAssistance(kind)) != nil else { return }
+        }
+        assistance = kind
+        asksAssistance = false
+        pwdApproved = kind == .pwd
+        guard !Self.isSnapshot else { return }
+        // The amounts depend on it, so read them again.
+        await refreshReportStatus()
+        if let fresh = try? await APIClient.shared.latest() {
+            dashboard = fresh
+            cacheDashboard(fresh)
         }
     }
 
@@ -280,7 +305,7 @@ final class AppState {
         let key = String(format: "%04d-%02d", c.component(.year, from: now), c.component(.month, from: now))
         try? await APIClient.shared.setReportStatus(month: key, filed: true)
         await refreshReportStatus()
-        await PaydayNotificationScheduler.reschedule(nextPaymentDate: parsedNextPaymentDate, currentMonthFiled: isCurrentMonthFiled, earnings: earningsForWarning, lastIssued: dashboard?.lastIssued)
+        await PaydayNotificationScheduler.reschedule(nextPaymentDate: parsedNextPaymentDate, currentMonthFiled: isCurrentMonthFiled, filesReports: assistance != .pwd, earnings: earningsForWarning, lastIssued: dashboard?.lastIssued)
     }
 
     func loadPaidStatus() async {
@@ -482,12 +507,14 @@ final class AppState {
 
         try? await APIClient.shared.logout()
         isAuthenticated = false
-        readMessageIds = []
+        clearPerson()
         KeychainHelper.clearCredentials()
         clearCookies()
         OfflineCache.clear()
         let shared = UserDefaults(suiteName: "group.com.heyitsmejosh.tally")
-        shared?.removeObject(forKey: "api_token")
+        ["api_token", "widget_summary"].forEach { shared?.removeObject(forKey: $0) }
+        WatchSync.shared.send(token: "")
+        WidgetCenter.shared.reloadAllTimelines()
     }
 
     func loadLatestData() async throws {
@@ -510,6 +537,7 @@ final class AppState {
     func refreshDashboard() async {
         guard !Self.isSnapshot, isAuthenticated, !isRefreshing else { return }
         isRefreshing = true
+        lastSyncTry = Date()
         isLoading = true
         defer {
             isLoading = false
@@ -517,10 +545,12 @@ final class AppState {
         }
 
         do {
+            let person = username
             async let dashTask = APIClient.shared.check()
             async let readTask: Void = loadReadMessages()
             let fresh = try await dashTask
             _ = await readTask
+            guard isAuthenticated, username == person else { return }   // signed out while this was loading
             dashboard = fresh.data
             cacheDashboard(fresh.data)
             // Only stamp a sync when the live scrape actually ran. api/mobile
@@ -531,10 +561,12 @@ final class AppState {
             if let status = try? await APIClient.shared.getReportStatus() {
                 reportMonths = status.months
                 pwdApproved = status.pwdApproved
+                assistance = status.assistance
+                asksAssistance = status.assistance == nil
             }
             await updateWidgetToken()
             await PaydayNotificationScheduler.requestAuthorizationIfNeeded()
-            await PaydayNotificationScheduler.reschedule(nextPaymentDate: parsedNextPaymentDate, currentMonthFiled: isCurrentMonthFiled, earnings: earningsForWarning, lastIssued: dashboard?.lastIssued)
+            await PaydayNotificationScheduler.reschedule(nextPaymentDate: parsedNextPaymentDate, currentMonthFiled: isCurrentMonthFiled, filesReports: assistance != .pwd, earnings: earningsForWarning, lastIssued: dashboard?.lastIssued)
         } catch APIClientError.unauthorized {
             isAuthenticated = false
             errorMessage = "Session expired. Please sign in again."
@@ -584,11 +616,22 @@ final class AppState {
         UserDefaults.standard.set(lastSyncDate, forKey: Constants.lastSyncKey)
     }
 
-    func clearAllCachedData() {
+    /// Signing out: nothing of one person's is left for whoever signs in next.
+    func clearPerson() {
         UserDefaults.standard.removeObject(forKey: Constants.dashboardCacheKey)
         UserDefaults.standard.removeObject(forKey: Constants.lastSyncKey)
-        dashboard = nil
+        try? FileManager.default.removeItem(at: Self.avatarFileURL)
+        UNUserNotificationCenter.current().removeAllPendingNotificationRequests()
+        dashboard = nil   // takes the widget's total with it
         lastSyncDate = nil
+        lastSyncTry = nil
+        avatarImageData = nil
+        paidStatus = nil
+        readMessageIds = []
+        reportMonths = [:]
+        pwdApproved = false
+        assistance = nil
+        asksAssistance = false
     }
 
     private static func cache<T: Encodable>(_ value: T, forKey key: String) {

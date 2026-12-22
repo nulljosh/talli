@@ -19,50 +19,21 @@ struct OfflineBanner: View {
 struct StaleSyncBanner: View {
     @Environment(AppState.self) private var appState
 
-    private var detail: String {
-        guard let date = appState.lastSyncDate else { return "Never synced" }
-        return "Last synced \(date.formatted(.relative(presentation: .named)))"
-    }
-
     var body: some View {
         HStack {
-            Text("Not up to date").font(.caption.weight(.semibold))
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Can't reach My Self Serve").font(.subheadline.weight(.semibold))
+                if let date = appState.lastSyncDate {
+                    Text("Showing \(date.formatted(.dateTime.month(.wide).day()))").font(.caption).foregroundStyle(.secondary)
+                }
+            }
             Spacer()
-            Text(detail).font(.caption).foregroundStyle(.secondary)
+            Button("Try again") { Task { await appState.refreshDashboard() } }
+                .font(.subheadline.weight(.semibold))
+                .frame(minHeight: 44)
         }
         .padding(12)
         .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
-        .accessibilityElement(children: .combine)
-    }
-}
-
-@MainActor
-struct ReportingWindowBanner: View {
-    @Environment(AppState.self) private var appState
-
-    var body: some View {
-        HStack(spacing: 10) {
-            Image(systemName: "exclamationmark.circle.fill")
-                .foregroundStyle(Color.talliBlue)
-            VStack(alignment: .leading, spacing: 2) {
-                Text("Report window open")
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(Color.talliBlue)
-                Text("Closes the 5th")
-                    .font(.caption2)
-                    .foregroundStyle(.secondary)
-            }
-            Spacer()
-            Button("Already filed") {
-                Task { await appState.markMonthFiled() }
-            }
-            .font(.caption.weight(.semibold))
-            .buttonStyle(.bordered)
-            .controlSize(.mini)
-        }
-        .padding(12)
-        .background(Color.talliBlue.opacity(0.1), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(Color.talliBlue.opacity(0.3), lineWidth: 1))
     }
 }
 

@@ -84,10 +84,8 @@ struct PaymentGlance: View {
             isLoading = false
             return
         }
-        if let cached = WatchAPI.shared.cachedSummary() {
-            summary = cached
-            isLoading = false
-        }
+        summary = WatchAPI.shared.cachedSummary()   // nil after a sign-out on the phone
+        if summary != nil { isLoading = false }
         // No phone and no network: the date still comes from the published schedule, and a cached date
         // that has passed rolls forward to the next one. The amount stays the last one we saw.
         if let next = PaySchedule.next(), summary == nil || summary!.nextDate < next {

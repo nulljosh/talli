@@ -39,7 +39,7 @@ jobs:
           shot warmup; rm out/warmup.png
           xcrun simctl launch --terminate-running-process "$D" $ID -whats_new_seen_version "$V" > /dev/null; sleep 10; xcrun simctl io "$D" screenshot out/sign-in.png
           xcrun simctl launch --terminate-running-process "$D" $ID UITEST_SNAPSHOT -whats_new_seen_version none > /dev/null; sleep 10; xcrun simctl io "$D" screenshot out/whats-new.png
-          shot light-far -demoDays 31; shot light-tomorrow; shot light-today -demoDays 0; shot light-paid -demoDays 29 -demoPaid YES
+          shot light-far -demoDays 31; shot light-tomorrow; shot light-ask -demoAsk YES; shot light-report -demoReport YES; shot light-today -demoDays 0; shot light-paid -demoDays 29 -demoPaid YES
           for t in 1 2 3; do shot light-tab$t -demoTab $t; done
           xcrun simctl ui "$D" appearance dark; shot dark-far -demoDays 31; shot dark-paid -demoDays 29 -demoPaid YES
           xcrun simctl ui "$D" appearance light; xcrun simctl ui "$D" content_size accessibility-large; shot large-text -demoDays 31
@@ -72,8 +72,8 @@ jobs:
         if: always()
         with: { name: shots, path: ios/out }
   store:
-    runs-on: macos-26
-    timeout-minutes: 30
+    runs-on: macos-26-intel   # the Apple-chip machines often never pick up a second job
+    timeout-minutes: 60
     defaults: { run: { working-directory: ios } }
     steps:
       - uses: actions/checkout@v4

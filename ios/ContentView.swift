@@ -250,11 +250,19 @@ private struct DashboardScreen: View {
                 }
 
                 if isFilingWindowOpen {
-                    ReportingWindowBanner()
+                    MonthlyReportCard { await appState.markMonthFiled() }
+                        .tint(Color.talliLink)
+                        .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(Color(.secondarySystemGroupedBackground)))
                 }
 
                 if isFiledThisWindow {
                     ReportFiledBanner()
+                }
+
+                if appState.asksAssistance {
+                    AssistanceQuestion { await appState.setAssistance($0) }
+                        .tint(Color.talliLink)
+                        .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(Color(.secondarySystemGroupedBackground)))
                 }
 
                 // Two cards: what is coming and what it is made of, then what you can do.
@@ -291,7 +299,9 @@ private struct DashboardScreen: View {
     }
 
     private var isFilingWindowOpen: Bool {
-        !appState.pwdApproved && Calendar.current.component(.day, from: now) <= 5 && !appState.isCurrentMonthFiled
+        // -demoReport YES: a report is due, whatever the date
+        (AppState.isSnapshot && UserDefaults.standard.bool(forKey: "demoReport"))
+            || (!appState.pwdApproved && Calendar.current.component(.day, from: now) <= 5 && !appState.isCurrentMonthFiled)
     }
 
     private var isFiledThisWindow: Bool {
@@ -324,7 +334,7 @@ private struct DashboardScreen: View {
             if let income = appState.income {
                 Divider().padding(.leading, 20)
                 VStack(spacing: 12) {
-                    amountRow("Disability assistance", income.pwdMonthly)
+                    amountRow(AssistanceKind.label(income.kind), income.pwdMonthly)
                     if income.cdbMonthly > 0 {
                         amountRow("Canada Disability Benefit", income.cdbMonthly)
                     }
@@ -535,6 +545,8 @@ private struct DashboardScreen: View {
     private var dateCard: some View {
         VStack(alignment: .leading, spacing: 16) {
             PaymentCalendarView(paymentDate: appState.parsedNextPaymentDate, today: now)
+            Link(destination: ChequeCalendar.url) { Label("Add cheque days to your calendar", systemImage: "calendar.badge.plus") }
+                .frame(minHeight: 44)
             Divider()
             SupplementsView { try await APIClient.shared.supplements(save: $0) }
         }

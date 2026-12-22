@@ -10,6 +10,7 @@ struct TalliApp: App {
 
     init() {
         UNUserNotificationCenter.current().delegate = NotificationActions.shared
+        KeychainHelper.forgetReportDetails()
     }
 
     var body: some Scene {
@@ -19,8 +20,10 @@ struct TalliApp: App {
                 .preferredColorScheme(rawTheme == "dark" ? .dark : rawTheme == "light" ? .light : nil)
                 .overlay { WhatsNewSheet() }
                 .onChange(of: scenePhase, initial: true) { _, phase in
+                    guard phase == .active else { return }
+                    Task { await appState.syncIfDue() }
                     // "Open messages" (Siri, Spotlight, icon menu) leaves the tab for us here.
-                    guard phase == .active, case let tab = UserDefaults.standard.integer(forKey: "pending-tab"), tab > 0 else { return }
+                    guard case let tab = UserDefaults.standard.integer(forKey: "pending-tab"), tab > 0 else { return }
                     UserDefaults.standard.removeObject(forKey: "pending-tab")
                     appState.selectedTabIndex = tab
                 }

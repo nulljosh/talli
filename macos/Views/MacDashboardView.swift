@@ -13,18 +13,22 @@ struct MacDashboardView: View {
             VStack(spacing: 16) {
                 if appState.isOffline {
                     banner("wifi.slash", Text("Offline. Showing saved data."))
-                } else if appState.isSyncStale {
-                    banner("clock.arrow.circlepath", appState.lastSyncDate.map {
-                        Text("Not up to date. Last synced \($0.formatted(.relative(presentation: .named)))")
-                    } ?? Text("Not up to date. Never synced."))
+                } else if appState.isSyncStale, let date = appState.lastSyncDate {
+                    banner("clock.arrow.circlepath", Text("Can't reach My Self Serve. Showing \(date.formatted(.dateTime.month(.wide).day()))."))
                 }
 
                 if appState.isFilingWindowOpen {
                     if appState.isCurrentMonthFiled {
                         banner("checkmark.circle.fill", Text("Report filed this month"), counted: true)
                     } else {
-                        filingWindowBanner
+                        MonthlyReportCard { await appState.markMonthFiled() }
+                            .macCard(padding: 0)
                     }
+                }
+
+                if appState.asksAssistance {
+                    AssistanceQuestion { await appState.setAssistance($0) }
+                        .macCard(padding: 0)
                 }
 
                 paymentCard
@@ -68,7 +72,7 @@ struct MacDashboardView: View {
             if let income = appState.income {
                 Divider().padding(.leading, 20)
                 VStack(spacing: 12) {
-                    amountRow("Disability assistance", income.pwdMonthly)
+                    amountRow(AssistanceKind.label(income.kind), income.pwdMonthly)
                     if income.cdbMonthly > 0 {
                         amountRow("Canada Disability Benefit", income.cdbMonthly)
                     }
@@ -152,6 +156,8 @@ struct MacDashboardView: View {
     private var paydays: some View {
         VStack(alignment: .leading, spacing: 16) {
             MacPaymentCalendarView(paymentDate: appState.parsedNextPaymentDate)
+            Link(destination: ChequeCalendar.url) { Label("Add cheque days to your calendar", systemImage: "calendar.badge.plus") }
+                .foregroundStyle(Color.bcLink)
             Divider()
             SupplementsView { try await MacDemo.on ? MacDemo.supplements : MacAPIClient.shared.supplements(save: $0) }
         }
@@ -175,21 +181,6 @@ struct MacDashboardView: View {
         .accessibilityElement(children: .combine)
     }
 
-    private var filingWindowBanner: some View {
-        HStack(spacing: 12) {
-            Image(systemName: "exclamationmark.circle.fill").foregroundStyle(.orange)
-            VStack(alignment: .leading, spacing: 4) {
-                Text("Report window open").fontWeight(.semibold)
-                Text("Closes the 5th").foregroundStyle(.secondary)
-            }
-            Spacer(minLength: 12)
-            Button("Already filed") { Task { await appState.markMonthFiled() } }
-        }
-        .font(.body)
-        .padding(.vertical, 12)
-        .padding(.horizontal, 16)
-        .background(Color.macCard, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
-    }
 }
 
 /// Home, Details: the year so far, work earnings, assets, the tax-time export and the income as rates. Same lines as iPhone.

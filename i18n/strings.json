@@ -420,15 +420,15 @@
     "ar": "تسجيل الخروج",
     "fa": "خروج"
   },
-  "Tap to regenerate": {
-    "en": "Tap to regenerate",
-    "fr": "Touchez pour régénérer",
-    "zh": "轻点以重新生成",
-    "pa": "ਦੁਬਾਰਾ ਬਣਾਉਣ ਲਈ ਟੈਪ ਕਰੋ",
-    "es": "Toca para regenerar",
-    "fil": "I-tap para gumawa ulit",
-    "ar": "اضغط لإعادة الإنشاء",
-    "fa": "برای ساخت دوباره ضربه بزنید"
+  "Change picture": {
+    "en": "Change picture",
+    "fr": "Changer l'image",
+    "zh": "更换头像",
+    "pa": "ਤਸਵੀਰ ਬਦਲੋ",
+    "es": "Cambiar imagen",
+    "fil": "Palitan ang larawan",
+    "ar": "تغيير الصورة",
+    "fa": "تغییر تصویر"
   },
   "Used to file your monthly report. Stored only in this device's keychain.": {
     "en": "Used to file your monthly report. Stored only in this device's keychain.",
@@ -511,5 +511,155 @@
     "ar": "دفعة %@",
     "fa": "پرداخت %@",
     "review": true
+  },
+  "Add cheque days to your calendar": {
+    "en": "Add cheque days to your calendar",
+    "fr": "Ajouter les jours de paiement à votre calendrier",
+    "zh": "将发款日添加到您的日历",
+    "pa": "ਚੈੱਕ ਦੇ ਦਿਨ ਆਪਣੇ ਕੈਲੰਡਰ ਵਿੱਚ ਜੋੜੋ",
+    "es": "Añade los días de pago a tu calendario",
+    "fil": "Idagdag ang mga araw ng bayad sa kalendaryo mo",
+    "ar": "أضف أيام الدفع إلى تقويمك",
+    "fa": "روزهای پرداخت را به تقویم خود اضافه کنید"
+  },
+  "Can't reach My Self Serve": {
+    "en": "Can't reach My Self Serve",
+    "fr": "Impossible de joindre My Self Serve",
+    "zh": "无法连接 My Self Serve",
+    "pa": "My Self Serve ਨਾਲ ਸੰਪਰਕ ਨਹੀਂ ਹੋ ਰਿਹਾ",
+    "es": "No se puede conectar con My Self Serve",
+    "fil": "Hindi maabot ang My Self Serve",
+    "ar": "تعذّر الاتصال بـ My Self Serve",
+    "fa": "اتصال به My Self Serve ممکن نیست"
+  },
+  "Try again": {
+    "en": "Try again",
+    "fr": "Réessayer",
+    "zh": "重试",
+    "pa": "ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ",
+    "es": "Reintentar",
+    "fil": "Subukan muli",
+    "ar": "حاول مرة أخرى",
+    "fa": "دوباره امتحان کنید"
+  },
+  "Do you have PWD status?": {
+    "en": "Do you have PWD status?",
+    "fr": "Avez-vous le statut PWD?",
+    "zh": "您有 PWD 身份吗？",
+    "pa": "ਕੀ ਤੁਹਾਡੇ ਕੋਲ PWD ਦਰਜਾ ਹੈ?",
+    "es": "¿Tienes el estatus PWD?",
+    "fil": "May PWD status ka ba?",
+    "ar": "هل لديك صفة PWD؟",
+    "fa": "آیا وضعیت PWD دارید؟"
+  },
+  "Without it, there's a report to file every month. You can change this in Settings.": {
+    "en": "Without it, there's a report to file every month. You can change this in Settings.",
+    "fr": "Sans ce statut, il y a un rapport à remplir chaque mois. Vous pouvez changer cela dans les réglages.",
+    "zh": "如果没有，每个月都需要提交报告。您可以在设置中更改。",
+    "pa": "ਇਸ ਤੋਂ ਬਿਨਾਂ, ਹਰ ਮਹੀਨੇ ਇੱਕ ਰਿਪੋਰਟ ਭਰਨੀ ਪੈਂਦੀ ਹੈ। ਤੁਸੀਂ ਇਸਨੂੰ ਸੈਟਿੰਗਾਂ ਵਿੱਚ ਬਦਲ ਸਕਦੇ ਹੋ।",
+    "es": "Sin él, hay que presentar un informe cada mes. Puedes cambiarlo en Ajustes.",
+    "fil": "Kung wala, may report na isusumite buwan-buwan. Mababago mo ito sa Settings.",
+    "ar": "بدونها يجب تقديم تقرير كل شهر. يمكنك تغيير ذلك في الإعدادات.",
+    "fa": "بدون آن، هر ماه باید یک گزارش ارسال کنید. می‌توانید این را در تنظیمات تغییر دهید."
+  },
+  "Yes, I'm on PWD": {
+    "en": "Yes, I'm on PWD",
+    "fr": "Oui, j'ai le statut PWD",
+    "zh": "是，我有 PWD",
+    "pa": "ਹਾਂ, ਮੇਰੇ ਕੋਲ PWD ਹੈ",
+    "es": "Sí, tengo PWD",
+    "fil": "Oo, may PWD ako",
+    "ar": "نعم، لدي PWD",
+    "fa": "بله، PWD دارم"
+  },
+  "No, income assistance": {
+    "en": "No, income assistance",
+    "fr": "Non, aide au revenu",
+    "zh": "没有，是收入援助",
+    "pa": "ਨਹੀਂ, ਆਮਦਨ ਸਹਾਇਤਾ",
+    "es": "No, asistencia de ingresos",
+    "fil": "Hindi, income assistance",
+    "ar": "لا، مساعدة الدخل",
+    "fa": "نه، کمک درآمد"
+  },
+  "Assistance": {
+    "en": "Assistance",
+    "fr": "Aide",
+    "zh": "援助类型",
+    "pa": "ਸਹਾਇਤਾ",
+    "es": "Asistencia",
+    "fil": "Tulong",
+    "ar": "المساعدة",
+    "fa": "نوع کمک"
+  },
+  "Income assistance": {
+    "en": "Income assistance",
+    "fr": "Aide au revenu",
+    "zh": "收入援助",
+    "pa": "ਆਮਦਨ ਸਹਾਇਤਾ",
+    "es": "Asistencia de ingresos",
+    "fil": "Income assistance",
+    "ar": "مساعدة الدخل",
+    "fa": "کمک درآمد"
+  },
+  "Income assistance has a report to file every month. PWD doesn't.": {
+    "en": "Income assistance has a report to file every month. PWD doesn't.",
+    "fr": "L'aide au revenu demande un rapport chaque mois. Le statut PWD, non.",
+    "zh": "收入援助每月需要提交报告，PWD 不需要。",
+    "pa": "ਆਮਦਨ ਸਹਾਇਤਾ ਲਈ ਹਰ ਮਹੀਨੇ ਰਿਪੋਰਟ ਭਰਨੀ ਪੈਂਦੀ ਹੈ। PWD ਲਈ ਨਹੀਂ।",
+    "es": "La asistencia de ingresos requiere un informe cada mes. PWD no.",
+    "fil": "May buwanang report ang income assistance. Wala ang PWD.",
+    "ar": "تتطلب مساعدة الدخل تقريرًا كل شهر، أما PWD فلا.",
+    "fa": "کمک درآمد هر ماه گزارش می‌خواهد. PWD نمی‌خواهد."
+  },
+  "Your monthly report is due": {
+    "en": "Your monthly report is due",
+    "fr": "Votre rapport mensuel est à remettre",
+    "zh": "您的月度报告到期了",
+    "pa": "ਤੁਹਾਡੀ ਮਹੀਨਾਵਾਰ ਰਿਪੋਰਟ ਭਰਨ ਦਾ ਸਮਾਂ ਹੈ",
+    "es": "Toca presentar tu informe mensual",
+    "fil": "Oras na para sa buwanang report mo",
+    "ar": "حان موعد تقريرك الشهري",
+    "fa": "موعد گزارش ماهانه شما رسیده است"
+  },
+  "File it in My Self Serve by the 5th, or the next cheque can be held.": {
+    "en": "File it in My Self Serve by the 5th, or the next cheque can be held.",
+    "fr": "Remettez-le dans My Self Serve avant le 5, sinon le prochain chèque peut être retenu.",
+    "zh": "请在5日之前在 My Self Serve 提交，否则下一张支票可能会被扣留。",
+    "pa": "ਇਸਨੂੰ 5 ਤਾਰੀਖ ਤੱਕ My Self Serve ਵਿੱਚ ਭਰੋ, ਨਹੀਂ ਤਾਂ ਅਗਲਾ ਚੈੱਕ ਰੋਕਿਆ ਜਾ ਸਕਦਾ ਹੈ।",
+    "es": "Preséntalo en My Self Serve antes del día 5, o el próximo cheque puede quedar retenido.",
+    "fil": "Isumite ito sa My Self Serve bago ang ika-5, kung hindi ay maaaring ipitin ang susunod na tseke.",
+    "ar": "قدّمه في My Self Serve قبل اليوم الخامس، وإلا فقد يُحجز الشيك التالي.",
+    "fa": "تا پنجم ماه آن را در My Self Serve ارسال کنید، وگرنه ممکن است چک بعدی نگه داشته شود."
+  },
+  "Open the report": {
+    "en": "Open the report",
+    "fr": "Ouvrir le rapport",
+    "zh": "打开报告",
+    "pa": "ਰਿਪੋਰਟ ਖੋਲ੍ਹੋ",
+    "es": "Abrir el informe",
+    "fil": "Buksan ang report",
+    "ar": "افتح التقرير",
+    "fa": "باز کردن گزارش"
+  },
+  "I filed it": {
+    "en": "I filed it",
+    "fr": "Je l'ai remis",
+    "zh": "我已提交",
+    "pa": "ਮੈਂ ਭਰ ਦਿੱਤੀ ਹੈ",
+    "es": "Ya lo presenté",
+    "fil": "Naisumite ko na",
+    "ar": "لقد قدّمته",
+    "fa": "ارسال کردم"
+  },
+  "Not answered": {
+    "en": "Not answered",
+    "fr": "Sans réponse",
+    "zh": "未回答",
+    "pa": "ਜਵਾਬ ਨਹੀਂ ਦਿੱਤਾ",
+    "es": "Sin responder",
+    "fil": "Hindi pa nasasagot",
+    "ar": "لم تتم الإجابة",
+    "fa": "پاسخ داده نشده"
   }
 }

@@ -78,14 +78,15 @@ enum PaydayNotificationScheduler {
     }
 
     private static func setupNotificationCategories(_ center: UNUserNotificationCenter) {
-        let fileReportAction = UNNotificationAction(identifier: "FILE_REPORT", title: "File report", options: [.authenticationRequired])
+        let fileReportAction = UNNotificationAction(identifier: "FILE_REPORT", title: "Open the report", options: [.foreground])
         let reportCategory = UNNotificationCategory(identifier: "REPORT_WINDOW", actions: [fileReportAction], intentIdentifiers: [])
         center.setNotificationCategories([reportCategory])
     }
 
     /// Reschedules the reminders. Safe to call after every dashboard refresh -- replacing
     /// a pending request with the same identifier is a no-op if the date hasn't moved.
-    static func reschedule(nextPaymentDate: Date?, currentMonthFiled: Bool = false, earnings: (year: Int, earned: Double, exemption: Double)? = nil, lastIssued: String? = nil, now: Date = Date()) async {
+    /// filesReports: people on PWD have no monthly report, so they get no reminders for one.
+    static func reschedule(nextPaymentDate: Date?, currentMonthFiled: Bool = false, filesReports: Bool = true, earnings: (year: Int, earned: Double, exemption: Double)? = nil, lastIssued: String? = nil, now: Date = Date()) async {
         let center = UNUserNotificationCenter.current()
         let settings = await center.notificationSettings()
         guard settings.authorizationStatus == .authorized else { return }
@@ -97,18 +98,18 @@ enum PaydayNotificationScheduler {
 
         center.removePendingNotificationRequests(withIdentifiers: [paydayId, reportingWindowId, reportNudgeId])
 
-        if reportingWindowEnabled, let fireDate = nextReportingWindowFireDate(from: now) {
+        if reportingWindowEnabled, filesReports, let fireDate = nextReportingWindowFireDate(from: now) {
             schedule(
                 id: reportingWindowId,
                 title: "Reporting window is open",
-                body: "You can file your monthly report now through the 5th.",
+                body: "File your monthly report in My Self Serve by the 5th.",
                 fireDate: fireDate,
                 category: "REPORT_WINDOW",
                 center: center
             )
         }
 
-        if reportingWindowEnabled, let fireDate = reportNudgeFireDate(from: now, currentMonthFiled: currentMonthFiled) {
+        if reportingWindowEnabled, filesReports, let fireDate = reportNudgeFireDate(from: now, currentMonthFiled: currentMonthFiled) {
             schedule(
                 id: reportNudgeId,
                 title: "Monthly report not filed yet",

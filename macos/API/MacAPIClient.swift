@@ -100,10 +100,24 @@ final class MacAPIClient: @unchecked Sendable {
         return (data, scrapeSucceeded)
     }
 
-    func getReportStatus() async throws -> (months: [String: String], pwdApproved: Bool) {
-        struct R: Decodable { let reportMonths: [String: String]?; let pwdApproved: Bool? }
+    /// The picture the server picked for this person. `next` asks it for another one.
+    func picture(next: Bool = false) async throws -> Data? {
+        struct R: Decodable { let avatarUrl: String? }
+        let r = try await next ? send(path: "api/avatar", method: "POST", responseType: R.self) : send(path: "api/profile", responseType: R.self)
+        guard let path = r.avatarUrl, let url = URL(string: path, relativeTo: baseURL) else { return nil }
+        return try await URLSession.shared.data(from: url).0
+    }
+
+    func getReportStatus() async throws -> (months: [String: String], pwdApproved: Bool, assistance: AssistanceKind?) {
+        struct R: Decodable { let reportMonths: [String: String]?; let pwdApproved: Bool?; let assistance: String? }
         let r = try await send(path: "api/report-status", responseType: R.self)
-        return (r.reportMonths ?? [:], r.pwdApproved ?? false)
+        return (r.reportMonths ?? [:], r.pwdApproved ?? false, r.assistance.flatMap(AssistanceKind.init))
+    }
+
+    func setAssistance(_ kind: AssistanceKind) async throws {
+        struct Body: Encodable { let status: String }
+        struct Resp: Decodable { let status: String? }
+        _ = try await send(path: "api/pwd-profile", method: "POST", body: Body(status: kind.status), responseType: Resp.self)
     }
 
     func setReportStatus(month: String, filed: Bool) async throws {
@@ -216,6 +230,15 @@ final class MacAPIClient: @unchecked Sendable {
 
     func paidMonths() async throws -> [String: String] {
         try await send(path: "api/paid-status", responseType: PaidStatus.self).paidMonths
+    }
+
+    func readMessages() async throws -> [String] {
+        try await send(path: "api/read-messages", responseType: ReadMessages.self).readIds
+    }
+
+    func markMessagesRead(_ ids: [String]) async throws {
+        struct Body: Encodable { let readIds: [String] }
+        _ = try await send(path: "api/read-messages", method: "POST", body: Body(readIds: ids), responseType: ReadMessages.self)
     }
 
     func setPaid(_ paid: Bool, month: String) async throws -> [String: String] {
