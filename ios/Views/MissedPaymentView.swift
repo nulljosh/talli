@@ -72,6 +72,12 @@ private struct LateCheque: ViewModifier {
     @State private var data: MissedPayment?
     @State private var open = false
 
+    #if canImport(UIKit)
+    private static let base = Color(.secondarySystemGroupedBackground)
+    #else
+    private static let base = Color.macCard
+    #endif
+
     func body(content: Content) -> some View {
         VStack(spacing: 16) {
             if let m = data?.missed { card(m) }
@@ -133,6 +139,7 @@ private struct LateCheque: ViewModifier {
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(16)
         .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(Color.orange.opacity(0.08)))
+        .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(Self.base)) // solid: Home has the hills behind it
         .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(Color.orange.opacity(0.35)))
     }
 }
@@ -141,14 +148,4 @@ extension View {
     func lateCheque(fetch: @escaping () async throws -> MissedPayment, arrived: @escaping (_ month: String) async -> Void, showing: Binding<Bool>) -> some View {
         modifier(LateCheque(fetch: fetch, arrived: arrived, showing: showing))
     }
-}
-
-/// The old way in, for iPhone Home until it uses `.lateCheque` on its payment card.
-@MainActor
-struct MissedPaymentView: View {
-    let fetch: () async throws -> MissedPayment
-    let arrived: (_ month: String) async -> Void
-    var showing: Binding<Bool> = .constant(false)
-
-    var body: some View { EmptyView().lateCheque(fetch: fetch, arrived: arrived, showing: showing) }
 }
