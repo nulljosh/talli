@@ -33,5 +33,8 @@
   "Today": "Hoy",
   "Tomorrow": "Mañana",
   "in %lld days": "en %lld días",
-  "%@ payment": "Pago de %@"
+  "%@ payment": "Pago de %@",
+  "Add cheque days to your calendar": "Añade los días de pago a tu calendario",
+  "Can't reach My Self Serve": "No se puede conectar con My Self Serve",
+  "Try again": "Reintentar"
 }

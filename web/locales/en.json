@@ -53,5 +53,8 @@
   "Today": "Today",
   "Tomorrow": "Tomorrow",
   "in %lld days": "in %lld days",
-  "%@ payment": "%@ payment"
+  "%@ payment": "%@ payment",
+  "Add cheque days to your calendar": "Add cheque days to your calendar",
+  "Can't reach My Self Serve": "Can't reach My Self Serve",
+  "Try again": "Try again"
 }

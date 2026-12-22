@@ -33,5 +33,8 @@
   "Today": "امروز",
   "Tomorrow": "فردا",
   "in %lld days": "%lld روز دیگر",
-  "%@ payment": "پرداخت %@"
+  "%@ payment": "پرداخت %@",
+  "Add cheque days to your calendar": "روزهای پرداخت را به تقویم خود اضافه کنید",
+  "Can't reach My Self Serve": "اتصال به My Self Serve ممکن نیست",
+  "Try again": "دوباره امتحان کنید"
 }

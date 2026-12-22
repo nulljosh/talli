@@ -33,5 +33,8 @@
   "Today": "اليوم",
   "Tomorrow": "غدًا",
   "in %lld days": "خلال %lld يومًا",
-  "%@ payment": "دفعة %@"
+  "%@ payment": "دفعة %@",
+  "Add cheque days to your calendar": "أضف أيام الدفع إلى تقويمك",
+  "Can't reach My Self Serve": "تعذّر الاتصال بـ My Self Serve",
+  "Try again": "حاول مرة أخرى"
 }

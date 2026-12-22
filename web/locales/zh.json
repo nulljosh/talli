@@ -33,5 +33,8 @@
   "Today": "今天",
   "Tomorrow": "明天",
   "in %lld days": "%lld 天后",
-  "%@ payment": "%@付款"
+  "%@ payment": "%@付款",
+  "Add cheque days to your calendar": "将发款日添加到您的日历",
+  "Can't reach My Self Serve": "无法连接 My Self Serve",
+  "Try again": "重试"
 }

@@ -511,5 +511,35 @@
     "ar": "دفعة %@",
     "fa": "پرداخت %@",
     "review": true
+  },
+  "Add cheque days to your calendar": {
+    "en": "Add cheque days to your calendar",
+    "fr": "Ajouter les jours de paiement à votre calendrier",
+    "zh": "将发款日添加到您的日历",
+    "pa": "ਚੈੱਕ ਦੇ ਦਿਨ ਆਪਣੇ ਕੈਲੰਡਰ ਵਿੱਚ ਜੋੜੋ",
+    "es": "Añade los días de pago a tu calendario",
+    "fil": "Idagdag ang mga araw ng bayad sa kalendaryo mo",
+    "ar": "أضف أيام الدفع إلى تقويمك",
+    "fa": "روزهای پرداخت را به تقویم خود اضافه کنید"
+  },
+  "Can't reach My Self Serve": {
+    "en": "Can't reach My Self Serve",
+    "fr": "Impossible de joindre My Self Serve",
+    "zh": "无法连接 My Self Serve",
+    "pa": "My Self Serve ਨਾਲ ਸੰਪਰਕ ਨਹੀਂ ਹੋ ਰਿਹਾ",
+    "es": "No se puede conectar con My Self Serve",
+    "fil": "Hindi maabot ang My Self Serve",
+    "ar": "تعذّر الاتصال بـ My Self Serve",
+    "fa": "اتصال به My Self Serve ممکن نیست"
+  },
+  "Try again": {
+    "en": "Try again",
+    "fr": "Réessayer",
+    "zh": "重试",
+    "pa": "ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ",
+    "es": "Reintentar",
+    "fil": "Subukan muli",
+    "ar": "حاول مرة أخرى",
+    "fa": "دوباره امتحان کنید"
   }
 }

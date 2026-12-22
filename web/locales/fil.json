@@ -33,5 +33,8 @@
   "Today": "Ngayon",
   "Tomorrow": "Bukas",
   "in %lld days": "sa loob ng %lld araw",
-  "%@ payment": "Bayad sa %@"
+  "%@ payment": "Bayad sa %@",
+  "Add cheque days to your calendar": "Idagdag ang mga araw ng bayad sa kalendaryo mo",
+  "Can't reach My Self Serve": "Hindi maabot ang My Self Serve",
+  "Try again": "Subukan muli"
 }
