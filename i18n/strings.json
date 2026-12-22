@@ -651,5 +651,15 @@
     "fil": "Naisumite ko na",
     "ar": "لقد قدّمته",
     "fa": "ارسال کردم"
+  },
+  "Not answered": {
+    "en": "Not answered",
+    "fr": "Sans réponse",
+    "zh": "未回答",
+    "pa": "ਜਵਾਬ ਨਹੀਂ ਦਿੱਤਾ",
+    "es": "Sin responder",
+    "fil": "Hindi pa nasasagot",
+    "ar": "لم تتم الإجابة",
+    "fa": "پاسخ داده نشده"
   }
 }
