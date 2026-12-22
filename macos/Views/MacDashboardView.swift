@@ -21,7 +21,8 @@ struct MacDashboardView: View {
                     if appState.isCurrentMonthFiled {
                         banner("checkmark.circle.fill", Text("Report filed this month"), counted: true)
                     } else {
-                        filingWindowBanner
+                        MonthlyReportCard { await appState.markMonthFiled() }
+                            .macCard(padding: 0)
                     }
                 }
 
@@ -180,21 +181,6 @@ struct MacDashboardView: View {
         .accessibilityElement(children: .combine)
     }
 
-    private var filingWindowBanner: some View {
-        HStack(spacing: 12) {
-            Image(systemName: "exclamationmark.circle.fill").foregroundStyle(.orange)
-            VStack(alignment: .leading, spacing: 4) {
-                Text("Report window open").fontWeight(.semibold)
-                Text("Closes the 5th").foregroundStyle(.secondary)
-            }
-            Spacer(minLength: 12)
-            Button("Already filed") { Task { await appState.markMonthFiled() } }
-        }
-        .font(.body)
-        .padding(.vertical, 12)
-        .padding(.horizontal, 16)
-        .background(Color.macCard, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
-    }
 }
 
 /// Home, Details: the year so far, work earnings, assets, the tax-time export and the income as rates. Same lines as iPhone.

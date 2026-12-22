@@ -611,5 +611,45 @@
     "fil": "May buwanang report ang income assistance. Wala ang PWD.",
     "ar": "تتطلب مساعدة الدخل تقريرًا كل شهر، أما PWD فلا.",
     "fa": "کمک درآمد هر ماه گزارش می‌خواهد. PWD نمی‌خواهد."
+  },
+  "Your monthly report is due": {
+    "en": "Your monthly report is due",
+    "fr": "Votre rapport mensuel est à remettre",
+    "zh": "您的月度报告到期了",
+    "pa": "ਤੁਹਾਡੀ ਮਹੀਨਾਵਾਰ ਰਿਪੋਰਟ ਭਰਨ ਦਾ ਸਮਾਂ ਹੈ",
+    "es": "Toca presentar tu informe mensual",
+    "fil": "Oras na para sa buwanang report mo",
+    "ar": "حان موعد تقريرك الشهري",
+    "fa": "موعد گزارش ماهانه شما رسیده است"
+  },
+  "File it in My Self Serve by the 5th, or the next cheque can be held.": {
+    "en": "File it in My Self Serve by the 5th, or the next cheque can be held.",
+    "fr": "Remettez-le dans My Self Serve avant le 5, sinon le prochain chèque peut être retenu.",
+    "zh": "请在5日之前在 My Self Serve 提交，否则下一张支票可能会被扣留。",
+    "pa": "ਇਸਨੂੰ 5 ਤਾਰੀਖ ਤੱਕ My Self Serve ਵਿੱਚ ਭਰੋ, ਨਹੀਂ ਤਾਂ ਅਗਲਾ ਚੈੱਕ ਰੋਕਿਆ ਜਾ ਸਕਦਾ ਹੈ।",
+    "es": "Preséntalo en My Self Serve antes del día 5, o el próximo cheque puede quedar retenido.",
+    "fil": "Isumite ito sa My Self Serve bago ang ika-5, kung hindi ay maaaring ipitin ang susunod na tseke.",
+    "ar": "قدّمه في My Self Serve قبل اليوم الخامس، وإلا فقد يُحجز الشيك التالي.",
+    "fa": "تا پنجم ماه آن را در My Self Serve ارسال کنید، وگرنه ممکن است چک بعدی نگه داشته شود."
+  },
+  "Open the report": {
+    "en": "Open the report",
+    "fr": "Ouvrir le rapport",
+    "zh": "打开报告",
+    "pa": "ਰਿਪੋਰਟ ਖੋਲ੍ਹੋ",
+    "es": "Abrir el informe",
+    "fil": "Buksan ang report",
+    "ar": "افتح التقرير",
+    "fa": "باز کردن گزارش"
+  },
+  "I filed it": {
+    "en": "I filed it",
+    "fr": "Je l'ai remis",
+    "zh": "我已提交",
+    "pa": "ਮੈਂ ਭਰ ਦਿੱਤੀ ਹੈ",
+    "es": "Ya lo presenté",
+    "fil": "Naisumite ko na",
+    "ar": "لقد قدّمته",
+    "fa": "ارسال کردم"
   }
 }

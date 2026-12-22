@@ -29,6 +29,7 @@ for look in light dark; do
 done
 for look in light dark; do
   shot home-ask $look -demoAsk YES -demoDays 29
+  shot home-report $look -demoReport YES -demoDays 29
   shot home-late $look -demoLate YES
   shot sign-in $look -demoSignedOut YES
   shot home-wide $look -demoDays 29 -demoSize wide

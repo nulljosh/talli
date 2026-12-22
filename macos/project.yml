@@ -23,6 +23,10 @@ targets:
         group: Shared
       - path: ../ios/Views/AssistanceKind.swift
         group: Shared
+      - path: ../ios/Views/MonthlyReport.swift
+        group: Shared
+      - path: ../ios/Models/ReadMessages.swift
+        group: Shared
       - path: ../ios/Helpers/IncomeRates.swift
         group: Shared
       - path: ../ios/Helpers/SyncRule.swift

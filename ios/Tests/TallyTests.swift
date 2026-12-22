@@ -385,34 +385,6 @@ final class LoginResponseTests: XCTestCase {
     }
 }
 
-// MARK: - ReportSubmissionResponse decoding
-
-final class ReportSubmissionResponseTests: XCTestCase {
-    func testPreviewResponse() throws {
-        let json = #"{"success":true,"preview":"Preview text here","message":"Done"}"#
-        let r = try JSONDecoder().decode(ReportSubmissionResponse.self, from: Data(json.utf8))
-        XCTAssertEqual(r.preview, "Preview text here")
-        XCTAssertTrue(r.success ?? false)
-    }
-
-    func testFailureWithError() throws {
-        let json = #"{"success":false,"error":"SIN mismatch"}"#
-        let r = try JSONDecoder().decode(ReportSubmissionResponse.self, from: Data(json.utf8))
-        XCTAssertFalse(r.success ?? true)
-        XCTAssertEqual(r.error, "SIN mismatch")
-    }
-
-    func testAllNil() throws {
-        let json = #"{}"#
-        let r = try JSONDecoder().decode(ReportSubmissionResponse.self, from: Data(json.utf8))
-        XCTAssertNil(r.success)
-        XCTAssertNil(r.message)
-        XCTAssertNil(r.preview)
-        XCTAssertNil(r.submittedAt)
-        XCTAssertNil(r.error)
-    }
-}
-
 final class SupplementRowsTests: XCTestCase {
     @MainActor func testOneRowPerSupplement() {
         let e = { (id: String, date: String) in

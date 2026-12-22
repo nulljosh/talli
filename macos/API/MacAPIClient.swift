@@ -224,6 +224,15 @@ final class MacAPIClient: @unchecked Sendable {
         try await send(path: "api/paid-status", responseType: PaidStatus.self).paidMonths
     }
 
+    func readMessages() async throws -> [String] {
+        try await send(path: "api/read-messages", responseType: ReadMessages.self).readIds
+    }
+
+    func markMessagesRead(_ ids: [String]) async throws {
+        struct Body: Encodable { let readIds: [String] }
+        _ = try await send(path: "api/read-messages", method: "POST", body: Body(readIds: ids), responseType: ReadMessages.self)
+    }
+
     func setPaid(_ paid: Bool, month: String) async throws -> [String: String] {
         struct Body: Encodable { let paid: Bool; let month: String }
         return try await send(path: "api/paid-status", method: "POST", body: Body(paid: paid, month: month), responseType: PaidStatus.self).paidMonths

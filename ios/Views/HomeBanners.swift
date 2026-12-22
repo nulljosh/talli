@@ -38,36 +38,6 @@ struct StaleSyncBanner: View {
 }
 
 @MainActor
-struct ReportingWindowBanner: View {
-    @Environment(AppState.self) private var appState
-
-    var body: some View {
-        HStack(spacing: 10) {
-            Image(systemName: "exclamationmark.circle.fill")
-                .foregroundStyle(Color.talliBlue)
-            VStack(alignment: .leading, spacing: 2) {
-                Text("Report window open")
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(Color.talliBlue)
-                Text("Closes the 5th")
-                    .font(.caption2)
-                    .foregroundStyle(.secondary)
-            }
-            Spacer()
-            Button("Already filed") {
-                Task { await appState.markMonthFiled() }
-            }
-            .font(.caption.weight(.semibold))
-            .buttonStyle(.bordered)
-            .controlSize(.mini)
-        }
-        .padding(12)
-        .background(Color.talliBlue.opacity(0.1), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(Color.talliBlue.opacity(0.3), lineWidth: 1))
-    }
-}
-
-@MainActor
 struct ReportFiledBanner: View {
     var body: some View {
         HStack(spacing: 10) {

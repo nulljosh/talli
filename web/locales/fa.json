@@ -43,5 +43,9 @@
   "No, income assistance": "نه، کمک درآمد",
   "Assistance": "نوع کمک",
   "Income assistance": "کمک درآمد",
-  "Income assistance has a report to file every month. PWD doesn't.": "کمک درآمد هر ماه گزارش می‌خواهد. PWD نمی‌خواهد."
+  "Income assistance has a report to file every month. PWD doesn't.": "کمک درآمد هر ماه گزارش می‌خواهد. PWD نمی‌خواهد.",
+  "Your monthly report is due": "موعد گزارش ماهانه شما رسیده است",
+  "File it in My Self Serve by the 5th, or the next cheque can be held.": "تا پنجم ماه آن را در My Self Serve ارسال کنید، وگرنه ممکن است چک بعدی نگه داشته شود.",
+  "Open the report": "باز کردن گزارش",
+  "I filed it": "ارسال کردم"
 }

@@ -34,6 +34,8 @@ final class MacAppState: ObservableObject {
     @Published var assistance: AssistanceKind? = nil
     @Published var asksAssistance: Bool = MacDemo.on && UserDefaults.standard.bool(forKey: "demoAsk")
     @Published var paidMonths: [String: String] = [:]
+    /// Read on any device: the server keeps the list.
+    @Published var readMessageIds: Set<String> = []
     @Published var lastSyncDate: Date? = UserDefaults.standard.object(forKey: Constants.lastSyncKey) as? Date
 
     /// True once a week has gone by without a good read of the account.
@@ -76,7 +78,9 @@ final class MacAppState: ObservableObject {
     }
 
     var isFilingWindowOpen: Bool {
-        !pwdApproved && Calendar.current.component(.day, from: Date()) <= 5
+        // -demoReport YES: a report is due, whatever the date
+        (MacDemo.on && UserDefaults.standard.bool(forKey: "demoReport"))
+            || (!pwdApproved && Calendar.current.component(.day, from: Date()) <= 5)
     }
 
     var income: MacDashboardData.Income? {
@@ -267,6 +271,23 @@ final class MacAppState: ObservableObject {
         await refresh()
     }
 
+    var unreadMessageCount: Int { Set(statusMessages.map(\.id)).subtracting(readMessageIds).count }
+
+    func refreshReadMessages() async {
+        guard isAuthenticated, !MacDemo.on, let read = try? await MacAPIClient.shared.readMessages() else { return }
+        // Added to, never replaced: an old copy from the server must not bring the badge back.
+        readMessageIds.formUnion(read)
+    }
+
+    /// Opening Messages reads everything, as on iPhone.
+    func markAllMessagesRead() async {
+        guard unreadMessageCount > 0 else { return }
+        let ids = statusMessages.map(\.id)
+        readMessageIds.formUnion(ids)
+        guard isAuthenticated, !MacDemo.on else { return }
+        try? await MacAPIClient.shared.markMessagesRead(ids)
+    }
+
     func refreshPaidStatus() async {
         guard isAuthenticated, let months = try? await MacAPIClient.shared.paidMonths() else { return }
         paidMonths = months
@@ -328,8 +349,9 @@ final class MacAppState: ObservableObject {
             async let dashTask = MacAPIClient.shared.check()
             async let reportTask: Void = refreshReportStatus()
             async let paidTask: Void = refreshPaidStatus()
+            async let readTask: Void = refreshReadMessages()
             let fresh = try await dashTask
-            _ = await (reportTask, paidTask)
+            _ = await (reportTask, paidTask, readTask)
             dashboard = fresh.data
             cacheDashboard(fresh.data)
             syncToWidgets(fresh.data)

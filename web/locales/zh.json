@@ -43,5 +43,9 @@
   "No, income assistance": "没有，是收入援助",
   "Assistance": "援助类型",
   "Income assistance": "收入援助",
-  "Income assistance has a report to file every month. PWD doesn't.": "收入援助每月需要提交报告，PWD 不需要。"
+  "Income assistance has a report to file every month. PWD doesn't.": "收入援助每月需要提交报告，PWD 不需要。",
+  "Your monthly report is due": "您的月度报告到期了",
+  "File it in My Self Serve by the 5th, or the next cheque can be held.": "请在5日之前在 My Self Serve 提交，否则下一张支票可能会被扣留。",
+  "Open the report": "打开报告",
+  "I filed it": "我已提交"
 }

@@ -34,6 +34,7 @@
 		7A0F51D95D17E24AA005EFCC /* AssistanceKind.swift in Sources */ = {isa = PBXBuildFile; fileRef = C63A3CFE4F05D40C8A1D1982 /* AssistanceKind.swift */; };
 		7D738ACB385D7AE4B3199FDF /* HouseholdView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8E72C03997D1F41B7F549D1D /* HouseholdView.swift */; };
 		80538CA6056F3CFC0D50A2B0 /* TalliMacApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 985D205309269F738B3A691D /* TalliMacApp.swift */; };
+		882DF3E9A9759F32AB561286 /* MonthlyReport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6AA97F572F288ED1A6B8B261 /* MonthlyReport.swift */; };
 		8F8E736CBF7A0FE0FAB99205 /* VaultView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 77A80FF4A3D3F6435FC39BB6 /* VaultView.swift */; };
 		90BE948600D67C6FA48CE59A /* ProvinceView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0D030510F08CCF7A53BC96D8 /* ProvinceView.swift */; };
 		91FABDD641A8C4DC1ABAFF72 /* MacDateParsing.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0063D30817D7671F1A44BEBE /* MacDateParsing.swift */; };
@@ -45,6 +46,7 @@
 		9EAC32F8428D48D78DFD7C9E /* Scene.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 34590901F2786E16A904E1CA /* Scene.xcassets */; };
 		9F93A9BCE86C393FB4B4F107 /* MacPaymentCalendarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8F61C71B237061ADB458603B /* MacPaymentCalendarView.swift */; };
 		9F9A91B6041B0F94E4BD1EBC /* MacDashboardData.swift in Sources */ = {isa = PBXBuildFile; fileRef = F4930CF3650A5DB9147EC008 /* MacDashboardData.swift */; };
+		A26ECAD4A69F7528904834E8 /* ReadMessages.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1CA5BAAAFA2C798F6B6A793B /* ReadMessages.swift */; };
 		A839CE61888A245D80B8D1F0 /* MacAPIClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = DDE374C826B98CFF02FCED84 /* MacAPIClient.swift */; };
 		AD5DE2671D9F687E109F5CEA /* Scene.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 34590901F2786E16A904E1CA /* Scene.xcassets */; };
 		ADBE475EB7B2A87AEB9C56F5 /* MacBenefitsWidgetView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 062CBBD651BF3B7840A05137 /* MacBenefitsWidgetView.swift */; };
@@ -115,6 +117,7 @@
 		157164338A4CCD3BF1A78665 /* MenuBarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuBarView.swift; sourceTree = "<group>"; };
 		1777E1F0FD107545870F598B /* MacScreenshot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacScreenshot.swift; sourceTree = "<group>"; };
 		18DFF365F0A8A61B2D84DCEA /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; name = Localizable.xcstrings; path = ../ios/Talli/Localizable.xcstrings; sourceTree = "<group>"; };
+		1CA5BAAAFA2C798F6B6A793B /* ReadMessages.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ReadMessages.swift; path = ../ios/Models/ReadMessages.swift; sourceTree = "<group>"; };
 		34590901F2786E16A904E1CA /* Scene.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; name = Scene.xcassets; path = ../ios/Scene.xcassets; sourceTree = "<group>"; };
 		35CDC1BFFFCBA70971A4CB04 /* OfflineCache.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = OfflineCache.swift; path = ../ios/API/OfflineCache.swift; sourceTree = "<group>"; };
 		3CEE954016BFE5B3B80576E8 /* HeroAmountView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = HeroAmountView.swift; path = ../ios/Views/HeroAmountView.swift; sourceTree = "<group>"; };
@@ -127,6 +130,7 @@
 		6512C40295B3CCF60359414B /* ServiceRequestsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ServiceRequestsView.swift; path = ../ios/Views/ServiceRequestsView.swift; sourceTree = "<group>"; };
 		67822716BC2BAC92139BD75E /* ReconsiderationView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ReconsiderationView.swift; path = ../ios/Views/ReconsiderationView.swift; sourceTree = "<group>"; };
 		69E81E71FDBE76CCEBE81E8B /* MacKeychainHelper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacKeychainHelper.swift; sourceTree = "<group>"; };
+		6AA97F572F288ED1A6B8B261 /* MonthlyReport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = MonthlyReport.swift; path = ../ios/Views/MonthlyReport.swift; sourceTree = "<group>"; };
 		6B9D9EB6EE47D57070956E7B /* WhatIfView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = WhatIfView.swift; path = ../ios/Views/WhatIfView.swift; sourceTree = "<group>"; };
 		77A80FF4A3D3F6435FC39BB6 /* VaultView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = VaultView.swift; path = ../ios/Views/VaultView.swift; sourceTree = "<group>"; };
 		79CBD8FE26068852E5F5F68A /* MacAppState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacAppState.swift; sourceTree = "<group>"; };
@@ -273,9 +277,11 @@
 				18DFF365F0A8A61B2D84DCEA /* Localizable.xcstrings */,
 				FC836C03A941F59F7F9E7969 /* MissedPaymentView.swift */,
 				5F55197E858DBDE48C650A6B /* MoneyLogView.swift */,
+				6AA97F572F288ED1A6B8B261 /* MonthlyReport.swift */,
 				35CDC1BFFFCBA70971A4CB04 /* OfflineCache.swift */,
 				0D030510F08CCF7A53BC96D8 /* ProvinceView.swift */,
 				48E32F1F139E0300D6FE0DD4 /* RdspTrackerView.swift */,
+				1CA5BAAAFA2C798F6B6A793B /* ReadMessages.swift */,
 				67822716BC2BAC92139BD75E /* ReconsiderationView.swift */,
 				0F276790013EC2CE25DF8628 /* ReplyDraftView.swift */,
 				E712C9FACDF5B1A1667D34D8 /* RTLTracking.swift */,
@@ -493,11 +499,13 @@
 				D853CC88E2F2AA414F49A0F4 /* MenuBarView.swift in Sources */,
 				D412A3951DDD2F429C2AD8B5 /* MissedPaymentView.swift in Sources */,
 				BD5F06B0F345041058A17DB5 /* MoneyLogView.swift in Sources */,
+				882DF3E9A9759F32AB561286 /* MonthlyReport.swift in Sources */,
 				3EE5F1D4207EE88D861EF488 /* OfflineCache.swift in Sources */,
 				5D2AC14586A465A5B01467E6 /* PaydayNotificationScheduler.swift in Sources */,
 				90BE948600D67C6FA48CE59A /* ProvinceView.swift in Sources */,
 				99C634549A03C41B7C5F757A /* RTLTracking.swift in Sources */,
 				9CAF1E7229F3BEB15AA70122 /* RdspTrackerView.swift in Sources */,
+				A26ECAD4A69F7528904834E8 /* ReadMessages.swift in Sources */,
 				773C0111E5F2AC6841762448 /* ReconsiderationView.swift in Sources */,
 				262A22CE6BF93C0383B955DD /* ReplyDraftView.swift in Sources */,
 				6E01B21D34385EA078F51362 /* ServiceRequestsView.swift in Sources */,

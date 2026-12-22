@@ -78,7 +78,7 @@ enum PaydayNotificationScheduler {
     }
 
     private static func setupNotificationCategories(_ center: UNUserNotificationCenter) {
-        let fileReportAction = UNNotificationAction(identifier: "FILE_REPORT", title: "File report", options: [.authenticationRequired])
+        let fileReportAction = UNNotificationAction(identifier: "FILE_REPORT", title: "Open the report", options: [.foreground])
         let reportCategory = UNNotificationCategory(identifier: "REPORT_WINDOW", actions: [fileReportAction], intentIdentifiers: [])
         center.setNotificationCategories([reportCategory])
     }
@@ -102,7 +102,7 @@ enum PaydayNotificationScheduler {
             schedule(
                 id: reportingWindowId,
                 title: "Reporting window is open",
-                body: "You can file your monthly report now through the 5th.",
+                body: "File your monthly report in My Self Serve by the 5th.",
                 fireDate: fireDate,
                 category: "REPORT_WINDOW",
                 center: center

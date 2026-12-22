@@ -2725,6 +2725,218 @@
           }
         }
       }
+    },
+    "Your monthly report is due": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your monthly report is due"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre rapport mensuel est à remettre"
+          }
+        },
+        "zh": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "您的月度报告到期了"
+          }
+        },
+        "pa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ਤੁਹਾਡੀ ਮਹੀਨਾਵਾਰ ਰਿਪੋਰਟ ਭਰਨ ਦਾ ਸਮਾਂ ਹੈ"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toca presentar tu informe mensual"
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oras na para sa buwanang report mo"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حان موعد تقريرك الشهري"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "موعد گزارش ماهانه شما رسیده است"
+          }
+        }
+      }
+    },
+    "File it in My Self Serve by the 5th, or the next cheque can be held.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "File it in My Self Serve by the 5th, or the next cheque can be held."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remettez-le dans My Self Serve avant le 5, sinon le prochain chèque peut être retenu."
+          }
+        },
+        "zh": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请在5日之前在 My Self Serve 提交，否则下一张支票可能会被扣留。"
+          }
+        },
+        "pa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ਇਸਨੂੰ 5 ਤਾਰੀਖ ਤੱਕ My Self Serve ਵਿੱਚ ਭਰੋ, ਨਹੀਂ ਤਾਂ ਅਗਲਾ ਚੈੱਕ ਰੋਕਿਆ ਜਾ ਸਕਦਾ ਹੈ।"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preséntalo en My Self Serve antes del día 5, o el próximo cheque puede quedar retenido."
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Isumite ito sa My Self Serve bago ang ika-5, kung hindi ay maaaring ipitin ang susunod na tseke."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "قدّمه في My Self Serve قبل اليوم الخامس، وإلا فقد يُحجز الشيك التالي."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تا پنجم ماه آن را در My Self Serve ارسال کنید، وگرنه ممکن است چک بعدی نگه داشته شود."
+          }
+        }
+      }
+    },
+    "Open the report": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open the report"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvrir le rapport"
+          }
+        },
+        "zh": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开报告"
+          }
+        },
+        "pa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ਰਿਪੋਰਟ ਖੋਲ੍ਹੋ"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abrir el informe"
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buksan ang report"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "افتح التقرير"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "باز کردن گزارش"
+          }
+        }
+      }
+    },
+    "I filed it": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I filed it"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je l'ai remis"
+          }
+        },
+        "zh": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "我已提交"
+          }
+        },
+        "pa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ਮੈਂ ਭਰ ਦਿੱਤੀ ਹੈ"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ya lo presenté"
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Naisumite ko na"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لقد قدّمته"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ارسال کردم"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

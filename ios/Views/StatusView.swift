@@ -7,9 +7,9 @@ struct StatusView: View {
     var body: some View {
         BenefitsView()
             .toolbar {
-                if !appState.pwdApproved {
+                if appState.assistance == .income {
                     ToolbarItem(placement: .topBarTrailing) {
-                        NavigationLink("Report") { ReportView() }
+                        Link("Report", destination: MonthlyReport.url)
                     }
                 }
             }

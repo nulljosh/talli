@@ -250,7 +250,8 @@ private struct DashboardScreen: View {
                 }
 
                 if isFilingWindowOpen {
-                    ReportingWindowBanner()
+                    MonthlyReportCard { await appState.markMonthFiled() }
+                        .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(Color(.secondarySystemGroupedBackground)))
                 }
 
                 if isFiledThisWindow {
@@ -296,7 +297,9 @@ private struct DashboardScreen: View {
     }
 
     private var isFilingWindowOpen: Bool {
-        !appState.pwdApproved && Calendar.current.component(.day, from: now) <= 5 && !appState.isCurrentMonthFiled
+        // -demoReport YES: a report is due, whatever the date
+        (AppState.isSnapshot && UserDefaults.standard.bool(forKey: "demoReport"))
+            || (!appState.pwdApproved && Calendar.current.component(.day, from: now) <= 5 && !appState.isCurrentMonthFiled)
     }
 
     private var isFiledThisWindow: Bool {

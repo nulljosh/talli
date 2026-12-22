@@ -63,5 +63,9 @@
   "No, income assistance": "Non, aide au revenu",
   "Assistance": "Aide",
   "Income assistance": "Aide au revenu",
-  "Income assistance has a report to file every month. PWD doesn't.": "L'aide au revenu demande un rapport chaque mois. Le statut PWD, non."
+  "Income assistance has a report to file every month. PWD doesn't.": "L'aide au revenu demande un rapport chaque mois. Le statut PWD, non.",
+  "Your monthly report is due": "Votre rapport mensuel est à remettre",
+  "File it in My Self Serve by the 5th, or the next cheque can be held.": "Remettez-le dans My Self Serve avant le 5, sinon le prochain chèque peut être retenu.",
+  "Open the report": "Ouvrir le rapport",
+  "I filed it": "Je l'ai remis"
 }

@@ -118,15 +118,6 @@ final class APIClient: @unchecked Sendable {
         return (data, scrapeSucceeded)
     }
 
-    func submitReport(_ requestBody: ReportSubmissionRequest) async throws -> ReportSubmissionResponse {
-        try await send(
-            path: "api/submit-report",
-            method: "POST",
-            body: requestBody,
-            responseType: ReportSubmissionResponse.self
-        )
-    }
-
     func getReadMessages() async throws -> ReadMessages {
         try await send(path: "api/read-messages", responseType: ReadMessages.self)
     }

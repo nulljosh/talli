@@ -10,6 +10,7 @@ struct TalliApp: App {
 
     init() {
         UNUserNotificationCenter.current().delegate = NotificationActions.shared
+        KeychainHelper.forgetReportDetails()
     }
 
     var body: some Scene {

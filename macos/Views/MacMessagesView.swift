@@ -16,6 +16,7 @@ struct MacMessagesView: View {
                 }
             }
         }
+        .task(id: appState.statusMessages.map(\.id)) { await appState.markAllMessagesRead() }
     }
 
     private func messageRow(_ message: MacDashboardData.StatusMessage) -> some View {
