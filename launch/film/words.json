@@ -1,3 +1,5 @@
-[["How much is it?", "132", "semibold"], ["When does it land?", "132", "semibold"], ["What did they send?", "132", "semibold"],
- ["Close to your earnings limit?", "120", "semibold"], ["Easy to read.", "132", "semibold"], ["Free.", "150", "semibold"],
- ["Talli", "150", "bold"], ["Every cheque, counted.", "46", "semibold"], ["talli.jaybulb.com", "38", "medium"]]
+[["Waiting on a cheque?", "84", "semibold"], ["It’s payday.", "84", "semibold"],
+ ["How much is it?", "132", "semibold"], ["When does it land?", "132", "semibold"], ["What did they send?", "132", "semibold"],
+ ["What else can you get?", "132", "semibold"], ["Worried you’ll forget?", "132", "semibold"], ["Easy to read.", "132", "semibold"],
+ ["iPhone. Mac. Watch.", "132", "semibold"], ["Free.", "150", "semibold"],
+ ["Talli", "150", "bold"], ["Every cheque, counted.", "58", "semibold"], ["talli.jaybulb.com", "44", "medium"]]
