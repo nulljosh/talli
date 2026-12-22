@@ -16,15 +16,47 @@ final class MacScreenshot: XCTestCase {
         try capture(dark: true)
     }
 
-    private func capture(dark: Bool) throws {
+    /// Home: ticking off the cheque sticks and undoes, each row opens its page, and a tab click comes back.
+    func testHomeRows() throws {
+        let app = launch(["-demoDays", "29"])
+        let received = app.descendants(matching: .any)["received"].firstMatch
+        XCTAssertTrue(received.waitForExistence(timeout: 10), "No row to tick off the cheque")
+        XCTAssertTrue(app.staticTexts["in 29 days"].firstMatch.exists)
+        XCTAssertTrue(received.label.contains("Paid yet?"), received.label)
+        received.click()
+        XCTAssertFalse(received.label.contains("Paid yet?"), received.label)
+        received.click()
+        XCTAssertTrue(received.label.contains("Paid yet?"), received.label)
+
+        app.buttons["Paydays"].firstMatch.click()
+        XCTAssertTrue(app.staticTexts["Diet supplement"].firstMatch.waitForExistence(timeout: 5), "Paydays did not open")
+        app.buttons["Home"].firstMatch.click()
+        XCTAssertTrue(received.waitForExistence(timeout: 5), "Home did not come back from Paydays")
+        app.buttons["Details"].firstMatch.click()
+        XCTAssertFalse(received.waitForExistence(timeout: 2), "Details did not open")
+    }
+
+    /// The late-cheque card and the tick-off row ask the same question, so only the card shows.
+    func testLateChequeReplacesTheRow() throws {
+        let app = launch(["-demoLate", "YES"])
+        XCTAssertTrue(app.staticTexts["Has your cheque arrived?"].firstMatch.waitForExistence(timeout: 10))
+        XCTAssertFalse(app.descendants(matching: .any)["received"].firstMatch.exists)
+    }
+
+    private func launch(_ arguments: [String] = [], dark: Bool = false) -> XCUIApplication {
         let app = XCUIApplication()
-        // An environment flag, not a launch argument: AppKit reads a bare argument
-        // as a file to open, and SwiftUI then skips the main window.
+        // See MacDemo for the flags.
         app.launchEnvironment["UITEST_SNAPSHOT"] = "1"
         app.launchEnvironment["UITEST_APPEARANCE"] = dark ? "dark" : "light"
+        app.launchArguments = arguments
         app.launch()
         app.activate()
         XCTAssertTrue(app.windows.firstMatch.waitForExistence(timeout: 20), "App window never appeared")
+        return app
+    }
+
+    private func capture(dark: Bool) throws {
+        let app = launch(dark: dark)
         sleep(2)
         let suffix = dark ? "-dark" : ""
         save(app, "1-main" + suffix)
