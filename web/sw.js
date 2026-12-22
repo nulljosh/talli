@@ -1,5 +1,5 @@
 const STATIC_CACHE = 'talli-static-v9';
-const API_CACHE = 'talli-api-v2';
+const API_CACHE = 'talli-api-v3';
 
 const STATIC_ASSETS = [
   '/landing.html',
@@ -62,7 +62,18 @@ async function networkFirstNavigate(request) {
   }
 }
 
+// Signing out also drops the saved answers, so the next person on this browser can't see them offline.
+async function signOut(request) {
+  try {
+    return await fetch(request);
+  } finally {
+    await caches.delete(API_CACHE);
+  }
+}
+
 async function networkFirstApi(request) {
+  // Only reads are kept: the cache refuses anything else.
+  if (request.method !== 'GET') return fetch(request);
   const apiCache = await caches.open(API_CACHE);
   try {
     const response = await fetch(request);
@@ -94,6 +105,11 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
 
   if (url.origin !== self.location.origin) return;
+
+  if (url.pathname === '/api/logout') {
+    event.respondWith(signOut(event.request));
+    return;
+  }
 
   if (url.pathname.startsWith('/api/')) {
     event.respondWith(networkFirstApi(event.request));

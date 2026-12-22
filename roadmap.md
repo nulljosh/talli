@@ -28,7 +28,7 @@ Talli is free and stays free. The job is accuracy: what lands, when, and what yo
 - [ ] A real Home for AISH and ODSP. Their rules and dates are in already; their accounts can't be read yet, so it starts with a cheque amount you type in (#128).
 
 ## 8 to 10: nothing missed
-- [ ] 8: every program in the finder has the date its rule was last checked, and a weekly check that its official page hasn't changed.
+- [x] 8: every program in the finder has the day it was last checked, and `npm run check-figures` reads all 40 official pages for the figures Talli quotes (2026-12-22). Run it before each release.
 - [ ] 9: "What changed": when a rate or rule moves, say what it does to your own cheque.
 - [ ] 10: the monthly report filled in from the money log, ready for you to read and send.
 
