@@ -1,0 +1,59 @@
+# The Mac app: a universal release build, unsigned (artifact "mac-unsigned"), pictures of that build on made-up data
+# (artifact "mac-shots"), then the UI tests. scripts/sign-mac.sh signs the build on Joshua's Mac.
+# Runs by hand, or on a push to a mac-shots/ branch. Nothing is signed or uploaded.
+name: mac shots
+on:
+  workflow_dispatch:
+  push:
+    branches: ['mac-shots/**']
+permissions:
+  contents: read
+concurrency: { group: "mac-shots-${{ github.ref }}", cancel-in-progress: true }
+jobs:
+  mac:
+    runs-on: macos-26
+    timeout-minutes: 40
+    defaults: { run: { working-directory: macos } }
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          curl -fsSL -o "$RUNNER_TEMP/xg.zip" https://github.com/yonaskolb/XcodeGen/releases/download/2.49.1/xcodegen.zip
+          echo "85a9fc411a8d0c1679093b9cd56f6cc4d6b360758eb8a0819cc730e10730f63b  $RUNNER_TEMP/xg.zip" | shasum -a 256 -c
+          unzip -q "$RUNNER_TEMP/xg.zip" -d "$RUNNER_TEMP"; "$RUNNER_TEMP/xcodegen/bin/xcodegen"; xcodebuild -version; mkdir -p out
+      - name: Release build
+        run: |
+          xcodebuild archive -scheme TalliMac -configuration Release -destination generic/platform=macOS -archivePath "$RUNNER_TEMP/t.xcarchive" \
+            ARCHS="arm64 x86_64" ONLY_ACTIVE_ARCH=NO COMPILER_INDEX_STORE_ENABLE=NO CURRENT_PROJECT_VERSION=$(date -u +%Y%m%d%H%M) CODE_SIGNING_ALLOWED=NO > archive.log 2>&1 \
+            || { grep 'error:' archive.log | sort -u | cut -c1-400 | head -40; tail -30 archive.log | cut -c1-400; exit 1; }
+          grep 'warning:' archive.log | grep -v 'appintentsmetadata' | sort -u | cut -c1-300 | head -20 || true
+          APP="$RUNNER_TEMP/t.xcarchive/Products/Applications/Talli.app"; echo "APP=$APP" >> "$GITHUB_ENV"
+          ditto -c -k --keepParent "$APP" "$RUNNER_TEMP/Talli-mac-unsigned.zip"
+      # What the build says it needs, on both chips, in the app and the widget; and the icon has its layers
+      - name: Check the build
+        run: |
+          WANT=$(awk '/macOS:/ {gsub(/"/, "", $2); print $2; exit}' project.yml)
+          for B in "$APP" "$APP/Contents/PlugIns/TalliWidgets.appex"; do
+            P="$B/Contents/Info.plist"; X="$B/Contents/MacOS/$(/usr/libexec/PlistBuddy -c 'Print CFBundleExecutable' "$P")"
+            echo "$(basename "$B") $(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' "$P") needs macOS $(/usr/libexec/PlistBuddy -c 'Print LSMinimumSystemVersion' "$P"), $(lipo -archs "$X")"
+            [ "$(/usr/libexec/PlistBuddy -c 'Print LSMinimumSystemVersion' "$P")" = "$WANT" ]
+            [ "$(otool -arch all -l "$X" | grep -c "minos $WANT")" = 2 ]
+          done
+          R="$APP/Contents/Resources"; ls -la "$R"; /usr/libexec/PlistBuddy -c 'Print CFBundleIconName' "$APP/Contents/Info.plist"
+          assetutil --info "$R/Assets.car" > out/assets.json; for L in far four fifth ground horizon; do grep -q "$L" out/assets.json || { echo "the icon has no $L layer"; exit 1; }; done
+          iconutil -c iconset "$R/Talli.icns" -o "$RUNNER_TEMP/icns.iconset" && for f in "$RUNNER_TEMP"/icns.iconset/*.png; do cp "$f" "out/icns-$(basename "$f")"; done
+      - uses: actions/upload-artifact@v4
+        with: { name: mac-unsigned, path: "${{ runner.temp }}/Talli-mac-unsigned.zip", retention-days: 3 }
+      - name: Pictures
+        run: ./scripts/ci-shots.sh "$APP" out
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: mac-shots, path: macos/out }
+      - name: UI tests
+        if: ${{ !cancelled() && env.APP != '' }}
+        run: |
+          xcodebuild test -scheme TalliMacUITests -destination platform=macOS -derivedDataPath build -resultBundlePath "$RUNNER_TEMP/ui.xcresult" \
+            COMPILER_INDEX_STORE_ENABLE=NO CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY=- DEVELOPMENT_TEAM= CODE_SIGN_ENTITLEMENTS= ENABLE_HARDENED_RUNTIME=NO > test.log 2>&1 || F=1
+          grep -E "Test Case.*(passed|failed)|error:" test.log | sort -u | cut -c1-400 | head -40; [ -z "${F:-}" ] || tail -20 test.log | cut -c1-300; exit ${F:-0}
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with: { name: ui-tests, path: "${{ runner.temp }}/ui.xcresult", retention-days: 3 }
