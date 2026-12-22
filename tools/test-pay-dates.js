@@ -112,7 +112,7 @@ t('year review mid-year only counts what already landed', () => {
   assert.strictEqual(r.year, 2026);
   assert.strictEqual(r.complete, false);
   assert.strictEqual(r.totals.benefits, 1000 * 9); // Oct 21 hasn't landed yet
-  assert.strictEqual(r.items.every((i) => i.what === 'PWD assistance'), true); // $0 CDB lines dropped
+  assert.strictEqual(r.items.every((i) => i.what === 'PWD assistance (estimate)'), true); // $0 CDB lines dropped; today's rate, never passed off as history
 });
 
 t('lastIssuedDate reads the previous cheque off Payment Info, or null', () => {
@@ -122,6 +122,13 @@ t('lastIssuedDate reads the previous cheque off Payment Info, or null', () => {
   assert.strictEqual(lastIssuedDate(page(['Previous assistance issued on October 1, 2026'])), '2026-10-01');
   assert.strictEqual(lastIssuedDate(page(['Here is your payment information'])), null);
   assert.strictEqual(lastIssuedDate(null), null);
+});
+
+t('the public pay dates page is the one the dates make', () => {
+  const fs = require('fs'), path = require('path'), html = fs.readFileSync(path.join(__dirname, '../web/pay-dates.html'), 'utf8');
+  const { CHEQUE_ISSUE_DATES } = require('../src/pay-dates');
+  const shown = [...html.matchAll(/data-day="([^"]+)"/g)].map((m) => m[1]).sort();
+  assert.deepStrictEqual(shown, [...CHEQUE_ISSUE_DATES].sort(), 'run node tools/make-pay-dates.mjs');
 });
 
 console.log(`\n${passed} passed, 0 failed`);
