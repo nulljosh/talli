@@ -2,7 +2,8 @@ import SwiftUI
 
 private let whatsNewVersion = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.0"
 private let whatsNewBullets = [
-    "A bar on Home shows how much of your yearly earnings limit you have used",
+    "A simpler Home: your payment, what it is made of, and when it lands",
+    "A bar in Details shows how much of your yearly earnings limit you have used",
     "Log money in and out under Status, Money in and out",
     "Expenses now come with your tax-time export",
 ]
