@@ -6,7 +6,7 @@ struct MacPaymentWidget: Widget {
 
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: kind, provider: MacPaymentProvider()) { entry in
-            MacPaymentWidgetView(entry: entry).widgetBackground()
+            MacPaymentWidgetView(entry: entry).skyBackground()
         }
         .configurationDisplayName("Next Payment")
         .description("Countdown to your next payment.")
@@ -14,177 +14,62 @@ struct MacPaymentWidget: Widget {
     }
 }
 
+/// The amount in the sky, the day on the ground: the app's Home in one square. The same widget as iPhone's.
 struct MacPaymentWidgetView: View {
     @Environment(\.widgetFamily) var family
     let entry: MacPaymentEntry
 
-    var body: some View {
-        switch family {
-        case .systemSmall:
-            smallView
-        case .systemMedium:
-            mediumView
-        case .systemLarge:
-            largeView
-        default:
-            smallView
-        }
-    }
+    var body: some View { layout(family) }
 
-    // MARK: - Small
+    func layout(_ family: WidgetFamily) -> some View {
+        let amountSize: CGFloat = family == .systemLarge ? 64 : family == .systemMedium ? 44 : 30
+        return VStack(alignment: .leading, spacing: 2) {
+            Text("Next payment")
+                .font(.body.weight(.medium))
+                .opacity(0.9)
+            Text(entry.amount.replacingOccurrences(of: ".00", with: ""))
+                .font(.system(size: amountSize, weight: .bold, design: .rounded).monospacedDigit())
+                .lineLimit(1)
+                .minimumScaleFactor(0.5)
 
-    private var smallView: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            HStack {
-                Image(systemName: "dollarsign.circle.fill")
-                    .foregroundStyle(Color.macBcBlue)
-                Text("Payment")
-                    .font(.caption.bold())
-                    .foregroundStyle(.secondary)
+            Spacer(minLength: 0)
+
+            ViewThatFits(in: .horizontal) {
+                HStack(alignment: .firstTextBaseline) { day; Spacer(minLength: 8); countdown }
+                VStack(alignment: .leading, spacing: 0) { countdown; day }
             }
-
-            Spacer()
-
-            Text(entry.amount)
-                .font(.title2.bold().monospacedDigit())
-
-            HStack(spacing: 4) {
-                Text(entry.nextDate)
-                    .font(.caption.bold())
-                    .foregroundStyle(Color.macBcAccent)
-                Text("(\(entry.daysUntil) days)")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            }
-
-            Spacer()
+            .font(.title3)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .foregroundStyle(.white)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
         .redacted(reason: entry.isPlaceholder ? .placeholder : [])
+        .accessibilityElement(children: .combine)
     }
 
-    // MARK: - Medium
+    private var day: some View { Text(entry.nextDate) }
 
-    private var mediumView: some View {
-        HStack {
-            VStack(alignment: .leading, spacing: 6) {
-                HStack {
-                    Image(systemName: "dollarsign.circle.fill")
-                        .foregroundStyle(Color.macBcBlue)
-                    Text("Next Payment")
-                        .font(.caption.bold())
-                        .foregroundStyle(.secondary)
-                }
-
-                Spacer()
-
-                Text(entry.amount)
-                    .font(.title.bold().monospacedDigit())
-
-                HStack(spacing: 4) {
-                    Text(entry.nextDate)
-                        .font(.subheadline.bold())
-                        .foregroundStyle(Color.macBcAccent)
-                    Text("(\(entry.daysUntil) days)")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                }
-
-                Spacer()
-            }
-
-            Spacer()
-
-            VStack(spacing: 4) {
-                Text("\(entry.daysUntil)")
-                    .font(.system(size: 44, weight: .bold, design: .rounded).monospacedDigit())
-                    .foregroundStyle(Color.macBcBlue)
-                Text("days left")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            }
-            .frame(width: 90)
-        }
-        .redacted(reason: entry.isPlaceholder ? .placeholder : [])
-    }
-
-    // MARK: - Large
-
-    private var largeView: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            HStack {
-                Image(systemName: "dollarsign.circle.fill")
-                    .foregroundStyle(Color.macBcBlue)
-                Text("Next Payment")
-                    .font(.headline)
-                Spacer()
-                Text(entry.date, style: .time)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            }
-
-            Divider()
-
-            VStack(alignment: .center, spacing: 8) {
-                Text(entry.amount)
-                    .font(.system(size: 36, weight: .bold, design: .rounded).monospacedDigit())
-
-                Text(entry.nextDate)
-                    .font(.title3.bold())
-                    .foregroundStyle(Color.macBcAccent)
-
-                HStack(spacing: 4) {
-                    Image(systemName: "clock")
-                        .font(.caption)
-                    Text("\(entry.daysUntil) days remaining")
-                        .font(.subheadline)
-                }
-                .foregroundStyle(.secondary)
-            }
-            .frame(maxWidth: .infinity)
-
-            Spacer()
-
-            progressBar
-
-            Spacer()
-        }
-        .redacted(reason: entry.isPlaceholder ? .placeholder : [])
-    }
-
-    private var progressBar: some View {
-        let total = 30.0
-        let elapsed = max(0, total - Double(entry.daysUntil))
-        let progress = min(1.0, elapsed / total)
-
-        return VStack(alignment: .leading, spacing: 4) {
-            GeometryReader { geo in
-                ZStack(alignment: .leading) {
-                    RoundedRectangle(cornerRadius: 4)
-                        .fill(Color.secondary.opacity(0.2))
-                    RoundedRectangle(cornerRadius: 4)
-                        .fill(Color.macBcBlue)
-                        .frame(width: geo.size.width * progress)
+    /// Nothing when next year's paydays are not out yet; the date shows "--" then.
+    @ViewBuilder private var countdown: some View {
+        if entry.nextDate != "--" {
+            Group {
+                switch entry.daysUntil {
+                case ...0: Text("Today")
+                case 1: Text("Tomorrow")
+                default: Text("in \(entry.daysUntil) days")
                 }
             }
-            .frame(height: 8)
-
-            HStack {
-                Text("Last payment")
-                    .font(.system(size: 9))
-                    .foregroundStyle(.secondary)
-                Spacer()
-                Text("Next: \(entry.nextDate)")
-                    .font(.system(size: 9))
-                    .foregroundStyle(.secondary)
-            }
+            .fontWeight(.semibold)
         }
     }
 }
 
 private extension View {
     /// macOS 14 wants a container background; macOS 13 draws its own (the app runs on Ventura too).
-    @ViewBuilder func widgetBackground() -> some View {
-        if #available(macOS 14.0, *) { containerBackground(.fill.tertiary, for: .widget) } else { padding() }
+    @ViewBuilder func skyBackground() -> some View {
+        if #available(macOS 14.0, *) {
+            containerBackground(for: .widget) { SkyScene(hills: 0.6) }
+        } else {
+            padding().background(SkyScene(hills: 0.6))
+        }
     }
 }

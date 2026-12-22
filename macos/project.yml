@@ -55,6 +55,11 @@ targets:
         group: Shared
       - path: ../ios/Helpers/VaultCrypto.swift
         group: Shared
+      # The sky and hills, one copy for every app and widget
+      - path: ../ios/Views/SkyScene.swift
+        group: Shared
+      - path: ../ios/Scene.xcassets
+        group: Shared
       - API
       - Models
       - Notifications
@@ -83,6 +88,10 @@ targets:
     platform: macOS
     sources:
       - path: ../widgets-macos
+      - path: ../ios/Views/SkyScene.swift
+        group: Shared
+      - path: ../ios/Scene.xcassets
+        group: Shared
     settings:
       PRODUCT_BUNDLE_IDENTIFIER: com.heyitsmejosh.tally.widgets
       GENERATE_INFOPLIST_FILE: YES

@@ -30,7 +30,8 @@ enum MacDemo {
                 .init(text: "Your monthly report has been received.", timestamp: day(-1), kind: "received"),
                 .init(text: "PWD application resubmitted.", timestamp: day(-12), kind: "general")
             ],
-            income: .init(pwdMonthly: 1550, cdbMonthly: 200, totalMonthly: 1750, yearTotal: 21000, yearRemaining: 1750, paymentsLeft: 1)
+            income: .init(pwdMonthly: 1550, cdbMonthly: 200, totalMonthly: 1750, yearTotal: 21000, yearRemaining: 1750, paymentsLeft: 1),
+            earnings: .init(year: Calendar.current.component(.year, from: Date()), earned: 2900, exemption: 16200, left: 13300, over: 0)
         )
     }
 

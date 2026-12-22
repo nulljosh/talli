@@ -12,6 +12,7 @@
 		0EA33B911B3F3779F824707F /* MacMessagesWidgetView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C072FBCF9110200380F476B0 /* MacMessagesWidgetView.swift */; };
 		1C494B27EB216DC876FE0B01 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 18DFF365F0A8A61B2D84DCEA /* Localizable.xcstrings */; };
 		1FB85B34B74BF2B55A8A09AB /* MacPaymentProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 04123E4DE54AEC07C172692B /* MacPaymentProvider.swift */; };
+		213845AE0FF39A22F5B9EE6E /* SkyScene.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7A3F70A52EE5B316BE7E605 /* SkyScene.swift */; };
 		24DF9932704FB93325F1F522 /* IncomeRates.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A097921770F224846247D67 /* IncomeRates.swift */; };
 		262A22CE6BF93C0383B955DD /* ReplyDraftView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0F276790013EC2CE25DF8628 /* ReplyDraftView.swift */; };
 		2BFE7BB853AC5061BC19930A /* BenefitFinderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C6B6CC9EE695861B514B1B3E /* BenefitFinderView.swift */; };
@@ -40,10 +41,13 @@
 		9970C0419C5476CCCF1364E1 /* LifeChangeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 820D2D77B4B42CA704458872 /* LifeChangeView.swift */; };
 		99C634549A03C41B7C5F757A /* RTLTracking.swift in Sources */ = {isa = PBXBuildFile; fileRef = E712C9FACDF5B1A1667D34D8 /* RTLTracking.swift */; };
 		9CAF1E7229F3BEB15AA70122 /* RdspTrackerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 48E32F1F139E0300D6FE0DD4 /* RdspTrackerView.swift */; };
+		9EAC32F8428D48D78DFD7C9E /* Scene.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 34590901F2786E16A904E1CA /* Scene.xcassets */; };
 		9F93A9BCE86C393FB4B4F107 /* MacPaymentCalendarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8F61C71B237061ADB458603B /* MacPaymentCalendarView.swift */; };
 		9F9A91B6041B0F94E4BD1EBC /* MacDashboardData.swift in Sources */ = {isa = PBXBuildFile; fileRef = F4930CF3650A5DB9147EC008 /* MacDashboardData.swift */; };
 		A839CE61888A245D80B8D1F0 /* MacAPIClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = DDE374C826B98CFF02FCED84 /* MacAPIClient.swift */; };
+		AD5DE2671D9F687E109F5CEA /* Scene.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 34590901F2786E16A904E1CA /* Scene.xcassets */; };
 		ADBE475EB7B2A87AEB9C56F5 /* MacBenefitsWidgetView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 062CBBD651BF3B7840A05137 /* MacBenefitsWidgetView.swift */; };
+		AE6D975088FA4528D71878E6 /* SkyScene.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7A3F70A52EE5B316BE7E605 /* SkyScene.swift */; };
 		BA754998B3E06F2C78A3736B /* WhatIfView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6B9D9EB6EE47D57070956E7B /* WhatIfView.swift */; };
 		BD5F06B0F345041058A17DB5 /* MoneyLogView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5F55197E858DBDE48C650A6B /* MoneyLogView.swift */; };
 		CAB477D8C747A33C79294DAC /* Talli.icon in Resources */ = {isa = PBXBuildFile; fileRef = 86C2531CA362C8DD3DD3F8B6 /* Talli.icon */; };
@@ -108,6 +112,7 @@
 		157164338A4CCD3BF1A78665 /* MenuBarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuBarView.swift; sourceTree = "<group>"; };
 		1777E1F0FD107545870F598B /* MacScreenshot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacScreenshot.swift; sourceTree = "<group>"; };
 		18DFF365F0A8A61B2D84DCEA /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; name = Localizable.xcstrings; path = ../ios/Talli/Localizable.xcstrings; sourceTree = "<group>"; };
+		34590901F2786E16A904E1CA /* Scene.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; name = Scene.xcassets; path = ../ios/Scene.xcassets; sourceTree = "<group>"; };
 		35CDC1BFFFCBA70971A4CB04 /* OfflineCache.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = OfflineCache.swift; path = ../ios/API/OfflineCache.swift; sourceTree = "<group>"; };
 		3CEE954016BFE5B3B80576E8 /* HeroAmountView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = HeroAmountView.swift; path = ../ios/Views/HeroAmountView.swift; sourceTree = "<group>"; };
 		48E32F1F139E0300D6FE0DD4 /* RdspTrackerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = RdspTrackerView.swift; path = ../ios/Views/RdspTrackerView.swift; sourceTree = "<group>"; };
@@ -143,6 +148,7 @@
 		C072FBCF9110200380F476B0 /* MacMessagesWidgetView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacMessagesWidgetView.swift; sourceTree = "<group>"; };
 		C6B6CC9EE695861B514B1B3E /* BenefitFinderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = BenefitFinderView.swift; path = ../ios/Views/BenefitFinderView.swift; sourceTree = "<group>"; };
 		CE7649C882F2163916854457 /* MacContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacContentView.swift; sourceTree = "<group>"; };
+		D7A3F70A52EE5B316BE7E605 /* SkyScene.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = SkyScene.swift; path = ../ios/Views/SkyScene.swift; sourceTree = "<group>"; };
 		DDE374C826B98CFF02FCED84 /* MacAPIClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacAPIClient.swift; sourceTree = "<group>"; };
 		E712C9FACDF5B1A1667D34D8 /* RTLTracking.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = RTLTracking.swift; path = ../ios/Helpers/RTLTracking.swift; sourceTree = "<group>"; };
 		F4930CF3650A5DB9147EC008 /* MacDashboardData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacDashboardData.swift; sourceTree = "<group>"; };
@@ -268,7 +274,9 @@
 				67822716BC2BAC92139BD75E /* ReconsiderationView.swift */,
 				0F276790013EC2CE25DF8628 /* ReplyDraftView.swift */,
 				E712C9FACDF5B1A1667D34D8 /* RTLTracking.swift */,
+				34590901F2786E16A904E1CA /* Scene.xcassets */,
 				6512C40295B3CCF60359414B /* ServiceRequestsView.swift */,
+				D7A3F70A52EE5B316BE7E605 /* SkyScene.swift */,
 				8BBF5DC9265AA483FE918838 /* SupplementsView.swift */,
 				9B7D0388D7005934F92B2A2C /* TrustedHelperView.swift */,
 				0B9E0207C5FB90460AD766D6 /* VaultCrypto.swift */,
@@ -316,6 +324,7 @@
 			buildConfigurationList = C512E516D981526034E95ABE /* Build configuration list for PBXNativeTarget "TalliWidgets" */;
 			buildPhases = (
 				098B6DF141105FD59EA537CA /* Sources */,
+				0B9F1520F17C88E762A61EB7 /* Resources */,
 			);
 			buildRules = (
 			);
@@ -411,12 +420,21 @@
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
+		0B9F1520F17C88E762A61EB7 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				9EAC32F8428D48D78DFD7C9E /* Scene.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		CCEBCDD3BC72FBD140412ECA /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
 				50F007C8ED5F7741F41E0EBF /* Assets.xcassets in Resources */,
 				1C494B27EB216DC876FE0B01 /* Localizable.xcstrings in Resources */,
+				AD5DE2671D9F687E109F5CEA /* Scene.xcassets in Resources */,
 				CAB477D8C747A33C79294DAC /* Talli.icon in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -436,6 +454,7 @@
 				EC8B2E6E71DE81EF6AE90BDF /* MacPaymentWidgetView.swift in Sources */,
 				968B1E3C1D50FB8FCEB0F738 /* MacWidgetAPI.swift in Sources */,
 				33981909AF9C8FE1F5F103AA /* MacWidgetModels.swift in Sources */,
+				AE6D975088FA4528D71878E6 /* SkyScene.swift in Sources */,
 				42AEB414954D679EA4080840 /* TallyMacWidgets.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -475,6 +494,7 @@
 				773C0111E5F2AC6841762448 /* ReconsiderationView.swift in Sources */,
 				262A22CE6BF93C0383B955DD /* ReplyDraftView.swift in Sources */,
 				6E01B21D34385EA078F51362 /* ServiceRequestsView.swift in Sources */,
+				213845AE0FF39A22F5B9EE6E /* SkyScene.swift in Sources */,
 				70A6573C6EDB6CBED8874ABD /* SupplementsView.swift in Sources */,
 				80538CA6056F3CFC0D50A2B0 /* TalliMacApp.swift in Sources */,
 				EA10A4B6274DB876CCD1440F /* TrustedHelperView.swift in Sources */,

@@ -42,7 +42,7 @@ enum PaydayNotificationScheduler {
     /// exemption is used, "over" past it. Each level fires once a year.
     static func earningsWarning(earned: Double, exemption: Double) -> (level: String, title: String, body: String)? {
         guard exemption > 0 else { return nil }
-        let money = { (n: Double) in n.formatted(.currency(code: "CAD").precision(.fractionLength(0))) }
+        let money = { (n: Double) in n.formatted(.currency(code: "CAD").presentation(.narrow).precision(.fractionLength(0))) }
         if earned > exemption {
             return ("over", "Over your earnings limit", "You are \(money(earned - exemption)) over this year's \(money(exemption)) exemption. Assistance drops by the amount over.")
         }

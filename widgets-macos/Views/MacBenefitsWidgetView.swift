@@ -18,7 +18,9 @@ struct MacBenefitsWidgetView: View {
     @Environment(\.widgetFamily) var family
     let entry: MacBenefitsEntry
 
-    var body: some View {
+    var body: some View { layout(family) }
+
+    @ViewBuilder func layout(_ family: WidgetFamily) -> some View {
         switch family {
         case .systemSmall:
             smallView
@@ -37,7 +39,7 @@ struct MacBenefitsWidgetView: View {
         VStack(alignment: .leading, spacing: 6) {
             HStack {
                 Image(systemName: "list.bullet.rectangle.fill")
-                    .foregroundStyle(Color.macBcBlue)
+                    .foregroundStyle(Color.talliAccent)
                 Text("Benefits")
                     .font(.caption.bold())
                     .foregroundStyle(.secondary)
@@ -74,7 +76,7 @@ struct MacBenefitsWidgetView: View {
         VStack(alignment: .leading, spacing: 6) {
             HStack {
                 Image(systemName: "list.bullet.rectangle.fill")
-                    .foregroundStyle(Color.macBcBlue)
+                    .foregroundStyle(Color.talliAccent)
                 Text("Benefits")
                     .font(.caption.bold())
                     .foregroundStyle(.secondary)
@@ -109,7 +111,7 @@ struct MacBenefitsWidgetView: View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
                 Image(systemName: "list.bullet.rectangle.fill")
-                    .foregroundStyle(Color.macBcBlue)
+                    .foregroundStyle(Color.talliAccent)
                 Text("Benefits Breakdown")
                     .font(.headline)
                 Spacer()
@@ -161,7 +163,7 @@ struct MacBenefitsWidgetView: View {
     private func benefitRow(_ label: String, _ value: String, icon: String) -> some View {
         HStack {
             Image(systemName: icon)
-                .foregroundStyle(Color.macBcBlue)
+                .foregroundStyle(Color.talliAccent)
                 .frame(width: 20)
             Text(label)
                 .font(.subheadline)

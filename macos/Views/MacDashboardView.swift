@@ -9,7 +9,7 @@ struct MacDashboardView: View {
     @State private var askingAboutLateCheque = false
 
     var body: some View {
-        MacPage {
+        MacPage(hills: true) {
             VStack(spacing: 16) {
                 if appState.isOffline {
                     banner("wifi.slash", Text("Offline. Showing saved data."))
@@ -21,7 +21,7 @@ struct MacDashboardView: View {
 
                 if appState.isFilingWindowOpen {
                     if appState.isCurrentMonthFiled {
-                        banner("checkmark.circle.fill", Text("Report filed this month"), tint: .green)
+                        banner("checkmark.circle.fill", Text("Report filed this month"), counted: true)
                     } else {
                         filingWindowBanner
                     }
@@ -134,7 +134,7 @@ struct MacDashboardView: View {
             MacRow(
                 title: Text("\(now.formatted(.dateTime.month(.wide))) payment"),
                 symbol: appState.isPaid ? "checkmark.circle.fill" : "circle",
-                tint: appState.isPaid ? .green : .bcPrimary
+                counted: appState.isPaid
             ) {
                 if appState.isPaid {
                     Text(appState.paidDateText ?? String(localized: "Paid")).foregroundStyle(.secondary)
@@ -160,16 +160,18 @@ struct MacDashboardView: View {
 
     // MARK: - Banners
 
-    private func banner(_ symbol: String, _ text: Text, tint: Color? = nil) -> some View {
+    private func banner(_ symbol: String, _ text: Text, counted: Bool = false) -> some View {
         HStack(spacing: 12) {
-            Image(systemName: symbol).foregroundStyle(tint ?? .secondary)
+            Image(systemName: symbol)
+                .symbolRenderingMode(counted ? .palette : .monochrome)
+                .foregroundStyle(counted ? Color.talliGround : .secondary, SkyScene.gold)
             text
             Spacer(minLength: 0)
         }
         .font(.body)
         .padding(.vertical, 12)
         .padding(.horizontal, 16)
-        .background(tint?.opacity(0.12) ?? .macCard, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .background(Color.macCard, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
         .accessibilityElement(children: .combine)
     }
 
@@ -186,7 +188,7 @@ struct MacDashboardView: View {
         .font(.body)
         .padding(.vertical, 12)
         .padding(.horizontal, 16)
-        .background(Color.orange.opacity(0.12), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .background(Color.macCard, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
     }
 }
 
