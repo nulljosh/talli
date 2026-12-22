@@ -124,4 +124,11 @@ t('lastIssuedDate reads the previous cheque off Payment Info, or null', () => {
   assert.strictEqual(lastIssuedDate(null), null);
 });
 
+t('the public pay dates page is the one the dates make', () => {
+  const fs = require('fs'), path = require('path'), html = fs.readFileSync(path.join(__dirname, '../web/pay-dates.html'), 'utf8');
+  const { CHEQUE_ISSUE_DATES } = require('../src/pay-dates');
+  const shown = [...html.matchAll(/data-day="([^"]+)"/g)].map((m) => m[1]).sort();
+  assert.deepStrictEqual(shown, [...CHEQUE_ISSUE_DATES].sort(), 'run node tools/make-pay-dates.mjs');
+});
+
 console.log(`\n${passed} passed, 0 failed`);
