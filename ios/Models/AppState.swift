@@ -115,6 +115,7 @@ final class AppState {
             }
             // -demoAsk YES: nobody has said which assistance they are on
             asksAssistance = UserDefaults.standard.bool(forKey: "demoAsk")
+            assistance = asksAssistance ? nil : UserDefaults.standard.bool(forKey: "demoReport") ? .income : .pwd
             lastSyncDate = Date()
             UserDefaults.standard.set(Date(), forKey: "report-last-submitted-at")
             reportMonths = [String(format: "%04d-%02d", Calendar.current.component(.year, from: Date()), Calendar.current.component(.month, from: Date())): "filed"]

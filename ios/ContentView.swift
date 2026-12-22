@@ -251,6 +251,7 @@ private struct DashboardScreen: View {
 
                 if isFilingWindowOpen {
                     MonthlyReportCard { await appState.markMonthFiled() }
+                        .tint(Color.talliLink)
                         .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(Color(.secondarySystemGroupedBackground)))
                 }
 
@@ -260,6 +261,7 @@ private struct DashboardScreen: View {
 
                 if appState.asksAssistance {
                     AssistanceQuestion { await appState.setAssistance($0) }
+                        .tint(Color.talliLink)
                         .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(Color(.secondarySystemGroupedBackground)))
                 }
 

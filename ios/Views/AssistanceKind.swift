@@ -62,9 +62,10 @@ struct AssistancePicker: View {
     let answer: (AssistanceKind) async -> Void
 
     var body: some View {
-        Picker("Assistance", selection: Binding(get: { kind ?? .pwd }, set: { new in Task { await answer(new) } })) {
-            Text("PWD").tag(AssistanceKind.pwd)
-            Text("Income assistance").tag(AssistanceKind.income)
+        Picker("Assistance", selection: Binding(get: { kind }, set: { new in if let new { Task { await answer(new) } } })) {
+            if kind == nil { Text("Not answered").tag(AssistanceKind?.none) }
+            Text("PWD").tag(AssistanceKind?.some(.pwd))
+            Text("Income assistance").tag(AssistanceKind?.some(.income))
         }
     }
 }
