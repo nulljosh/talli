@@ -79,7 +79,7 @@ const SHOTS = [
   [1.5, card('What did they send?', { p: RAIN, fall: 'rain', clouds: .25 })],
   [2, app('light-tab2', [0, 20, 1320], [38, 40, 1244])],
   [1.5, app('light-tab1', [0, 352, 1320], [30, 368, 1260])],
-  [1.5, card('Close to your earnings limit?', { p: DUSK, clouds: .3 })],
+  [2, card('Close to your earnings limit?', { p: DUSK, clouds: .3 })],
   [2, app('light-tab3', [15, 1716, 1290], [40, 1730, 1240])],
   [1.5, card('Easy to read.', { p: NOON, clouds: .5 })],
   [.5, app('light-far', HOME, NEAR, 0, .15)],
