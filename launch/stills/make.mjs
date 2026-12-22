@@ -10,7 +10,7 @@ const pic = (n) => uri(fs.readFileSync(path.join(shots, `${n}.png`)), 'image/png
 
 // [file, screen, big words, small words, sky]
 const STORE = [
-  ['store-1', 'light-paid', 'Your next<br>cheque.', 'The day, the amount and what is in it.', 'dawn'],
+  ['store-1', 'light-tomorrow', 'Your next<br>cheque.', 'The day, the amount and what is in it.', 'dawn'],
   ['store-2', 'light-tab2', 'Every ministry<br>letter.', 'One clean list. No portal.', 'dawn'],
   ['store-3', 'page-Details', 'What you can<br>still earn.', 'Before it changes your cheque.', 'dawn'],
   ['store-4', 'page-Paydays', 'Every payday,<br>marked.', 'And a reminder the day before.', 'dawn'],
@@ -18,7 +18,7 @@ const STORE = [
   ['store-6', 'dark-paid', 'Free, day<br>and night.', 'No ads, and the code is open.', 'night'],
 ];
 const PH = [
-  ['ph-1', ['light-paid'], 'See your cheque before it lands.', 'For people on disability and income assistance in BC.', 'dawn', true],
+  ['ph-1', ['light-tomorrow'], 'See your cheque before it lands.', 'For people on disability and income assistance in BC.', 'dawn', true],
   ['ph-2', ['light-tab2'], 'Every ministry<br>letter.', 'One clean list. Read it and reply without the portal.', 'dawn'],
   ['ph-3', ['page-Details'], 'What you can<br>still earn.', 'What you have used this year, and what is left before your cheque changes.', 'dawn'],
   ['ph-4', ['dark-paid', 'light-tab1'], 'Free, everywhere.', 'iPhone, iPad, Mac, Apple Watch and the web. No ads, open code.', 'night'],
