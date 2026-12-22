@@ -25,7 +25,7 @@ async function worker(j) {
     const send = (method, params = {}) => new Promise((r, x) => { q.set(++id, [r, x]); ws.send(JSON.stringify({ id, method, params })); });
     const run = async (expression) => { const v = await send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true }); if (v.exceptionDetails) throw new Error(v.exceptionDetails.exception?.description ?? v.exceptionDetails.text); return v.result.value; };
     await send('Page.enable'); await send('Page.navigate', { url: `http://127.0.0.1:${server.address().port}/launch/film/index.html?film=${film}` });
-    let info; for (let i = 0; i < 480 && !info; i++) { info = await run('window.film && window.draw ? window.film : null').catch(() => null); if (!info) await sleep(250); }
+    let info; for (let i = 0; i < 480 && !info; i++) { info = await run('window.film && window.draw ? window.film : null').catch(() => null); if (!info) { const why = await run('window.failed ?? null').catch(() => null); if (why) throw new Error('the stage failed: ' + why); await sleep(250); } }
     if (!info) throw new Error('the stage did not load');
     await send('Emulation.setDeviceMetricsOverride', { width: info.w, height: info.h, deviceScaleFactor: scale, mobile: false });
     const list = opt.frames ? opt.frames.split(',').map(Number) : Array.from({ length: Math.ceil(info.frames / (opt.every ?? 1)) }, (_, i) => i * (opt.every ?? 1));

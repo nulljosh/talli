@@ -1,5 +1,6 @@
 <!doctype html><meta charset="utf-8"><title>Talli film stage</title>
 <style>html,body{margin:0;overflow:hidden;background:#030B1C}#s,#s>svg{display:block}</style><div id="s"></div>
+<script>addEventListener('error', (e) => (window.failed ??= String(e.error ?? e.message)))</script>
 <script type="module">
 // draw(n) paints frame n of ?film= and resolves once it is on the page. render.mjs takes the pictures.
 const film = new URLSearchParams(location.search).get('film'), at = document.getElementById('s');
