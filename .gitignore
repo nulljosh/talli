@@ -59,3 +59,8 @@ macos/TalliWidgets-Info.plist
 launch/banner/
 macos/TalliMacLocal.xcodeproj/
 !ios/Scene.xcassets/HomeHills.imageset/*.png
+
+# Anything saved from a real account
+.private/
+scraper-results*.json
+sample-data*.json
