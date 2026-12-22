@@ -30,6 +30,7 @@ const { draftReply, messageKind } = require('./programs/reply');
 const { deriveReconsideration } = require('./programs/reconsideration');
 const { deriveMissedPayment } = require('./programs/missed');
 const { deriveSupplements, cleanSupplements } = require('./programs/supplements');
+const { deriveChanges } = require('./programs/changes');
 const { deriveRdsp, cleanRdsp } = require('./programs/rdsp');
 const { findBenefits, prefill: prefillFinder } = require('./programs/finder');
 const { assistanceKind, hasPwd, moneyText, PROFILE_PROGRAMS, DEFAULT_MONTHLY_RATES, deriveIncome, deriveEarnings, deriveAssets, deriveYearReview, cleanEntries } = require('./programs/profiles');
@@ -2393,6 +2394,18 @@ app.get('/api/missed-payment', requireAuth, async (req, res) => {
     log('[MISSED] GET error:', err.message);
     res.json({ missed: null, watch: [] });
   }
+});
+
+// What changed in the rates and rules, and what it means for this person (src/programs/changes.js).
+app.get('/api/changes', requireAuth, async (req, res) => {
+  const userId = req.session?.userId;
+  const [pwd, cdb, household] = await Promise.all(['pwd-profile', 'cdb-profile', 'household-profile']
+    .map((key) => loadUserBlob(userId, key, {}).catch(() => ({}))));
+  res.json(deriveChanges({
+    kind: assistanceKind(pwd) === 'income' ? 'income' : 'pwd',
+    children: Number(household?.children) || 0,
+    cdb: cdb?.status === 'rejected' ? false : null,
+  }));
 });
 
 // Supplements on the calendar (src/programs/supplements.js).

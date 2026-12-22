@@ -11,7 +11,7 @@ const REQUESTS = [
     id: 'crisis', name: 'Crisis supplement', when: 'Out of food, or about to lose housing or power',
     ready: ['What happened and when', 'Why you cannot cover it any other way', 'Any shutoff or eviction notice'],
     say: 'I need a crisis supplement. Something unexpected happened and I have no other way to pay for it. Without it I will go without food (or lose my housing). Can you help me today?',
-    note: 'Food is up to $50 a person a month and clothing up to $110 a year. Shelter help can stop an eviction or a shutoff. If they say no, ask for it in writing and for reconsideration.',
+    note: 'Food is up to $50 a person a month and clothing up to $110 a year. Shelter help can stop an eviction or a shutoff, but a family gets it once in any 12 months, with some exceptions. If they say no, ask for it in writing and for reconsideration.',
     phone: PHONE, link: SUPPLEMENTS,
   },
   {
