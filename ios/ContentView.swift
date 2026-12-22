@@ -80,89 +80,99 @@ private struct LoginScreen: View {
         GeometryReader { geo in
             ScrollView {
                 VStack(spacing: 20) {
-                    Spacer()
+                    Spacer(minLength: 0)
 
                     VStack(spacing: 8) {
                         Image("LaunchIcon")
                             .resizable()
                             .scaledToFit()
-                            .frame(width: 72, height: 72)
-                        Text("Talli")
+                            .frame(width: 88, height: 88)
+                            .padding(.bottom, 8)
+                            .accessibilityHidden(true)
+                        Text("See your next cheque.")
                             .font(.largeTitle.bold())
-                        Text("Your benefits. No bureaucracy.")
-                            .font(.subheadline)
-                            .fixedSize(horizontal: false, vertical: true)
-                            .foregroundStyle(.secondary)
+                        Text("Sign in with your BCeID.")
+                            .font(.body)
                     }
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .foregroundStyle(.white)
 
-                    VStack(alignment: .leading, spacing: 12) {
-                        VStack(alignment: .leading, spacing: 6) {
-                            Text("BCEID USERNAME")
-                                .sectionLabel()
-                            TextField("your.username", text: $username)
-                                .textInputAutocapitalization(.never)
-                                .autocorrectionDisabled()
-                                .minimumScaleFactor(0.5)
-                                .padding(.horizontal, 20)
-                                .frame(minHeight: 48)
-                                .background(Color(.secondarySystemGroupedBackground), in: Capsule())
+                    // The landing's card, standing in the hills
+                    VStack(spacing: 16) {
+                        VStack(alignment: .leading, spacing: 12) {
+                            VStack(alignment: .leading, spacing: 6) {
+                                Text("BCEID USERNAME")
+                                    .sectionLabel()
+                                TextField("your.username", text: $username)
+                                    .textInputAutocapitalization(.never)
+                                    .autocorrectionDisabled()
+                                    .minimumScaleFactor(0.5)
+                                    .padding(.horizontal, 20)
+                                    .frame(minHeight: 48)
+                                    .background(Color(.tertiarySystemGroupedBackground), in: Capsule())
+                            }
+
+                            VStack(alignment: .leading, spacing: 6) {
+                                Text("PASSWORD")
+                                    .sectionLabel()
+                                SecureField("••••••••", text: $password)
+                                    .minimumScaleFactor(0.5)
+                                    .padding(.horizontal, 20)
+                                    .frame(minHeight: 48)
+                                    .background(Color(.tertiarySystemGroupedBackground), in: Capsule())
+                            }
                         }
 
-                        VStack(alignment: .leading, spacing: 6) {
-                            Text("PASSWORD")
-                                .sectionLabel()
-                            SecureField("••••••••", text: $password)
-                                .minimumScaleFactor(0.5)
-                                .padding(.horizontal, 20)
-                                .frame(minHeight: 48)
-                                .background(Color(.secondarySystemGroupedBackground), in: Capsule())
+                        Button {
+                            Task { await appState.login(username: username, password: password) }
+                        } label: {
+                            HStack {
+                                if appState.isLoading { ProgressView() }
+                                Text("Sign In").fontWeight(.semibold)
+                            }
+                            .frame(maxWidth: .infinity, minHeight: 48)
                         }
-                    }
+                        .capsuleAction()
+                        .tint(Color.talliBlueDeep)
+                        .disabled(username.isEmpty || password.isEmpty || appState.isLoading)
 
-                    Button {
-                        Task { await appState.login(username: username, password: password) }
-                    } label: {
-                        HStack {
-                            if appState.isLoading { ProgressView() }
-                            Text("Sign In").fontWeight(.semibold)
+                        if let error = appState.errorMessage {
+                            Text(error)
+                                .font(.caption)
+                                .foregroundStyle(.red)
+                                .multilineTextAlignment(.center)
+                                .fixedSize(horizontal: false, vertical: true)
                         }
-                        .frame(maxWidth: .infinity, minHeight: 48)
-                    }
-                    .capsuleAction()
-                    .tint(Color.talliBlueDeep)
-                    .disabled(username.isEmpty || password.isEmpty || appState.isLoading)
 
-                    if let error = appState.errorMessage {
-                        Text(error)
-                            .font(.caption)
-                            .foregroundStyle(.red)
-                            .multilineTextAlignment(.center)
-                            .fixedSize(horizontal: false, vertical: true)
+                        Button { showFederal = true } label: {
+                            Text("Federal benefits, no account needed")
+                                .font(.footnote)
+                                .frame(minHeight: 44)
+                                .contentShape(Rectangle())
+                        }
+                        .tint(Color.talliLink)
+                        Button { showProvince = true } label: {
+                            Text("Alberta or Ontario? See your rules")
+                                .font(.footnote)
+                                .frame(minHeight: 44)
+                                .contentShape(Rectangle())
+                        }
+                        .tint(Color.talliLink)
                     }
+                    .padding(20)
+                    .frame(maxWidth: 440)
+                    .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 28, style: .continuous))
 
-                    Button { showFederal = true } label: {
-                        Text("Federal benefits, no account needed")
-                            .font(.footnote)
-                            .frame(minHeight: 44)
-                            .contentShape(Rectangle())
-                    }
-                    .tint(Color.talliLink)
-                    Button { showProvince = true } label: {
-                        Text("Alberta or Ontario? See your rules")
-                            .font(.footnote)
-                            .frame(minHeight: 44)
-                            .contentShape(Rectangle())
-                    }
-                    .tint(Color.talliLink)
-
-                    Spacer()
+                    Spacer(minLength: 0)
+                    Spacer(minLength: 0)
                 }
-                .padding(24)
-                .frame(minHeight: geo.size.height)
+                .padding(20)
+                .frame(maxWidth: .infinity, minHeight: geo.size.height)
             }
             .scrollBounceBehavior(.basedOnSize)
         }
-        .background(Color(.systemBackground).ignoresSafeArea())
+        .background(SkyScene().ignoresSafeArea())
         .toolbar(.hidden, for: .navigationBar)
         .sheet(isPresented: $showFederal) {
             NavigationStack {
@@ -247,14 +257,13 @@ private struct DashboardScreen: View {
                     ReportFiledBanner()
                 }
 
-                MissedPaymentView(
-                    fetch: { try await APIClient.shared.missedPayment() },
-                    arrived: { await appState.markPaid(month: $0) },
-                    showing: $askingAboutLateCheque
-                )
-
                 // Two cards: what is coming and what it is made of, then what you can do.
                 paymentCard
+                    .lateCheque(
+                        fetch: { try await APIClient.shared.missedPayment() },
+                        arrived: { await appState.markPaid(month: $0) },
+                        showing: $askingAboutLateCheque
+                    )
                 more
             }
             .padding(.horizontal, 20)
@@ -265,12 +274,7 @@ private struct DashboardScreen: View {
         .background(alignment: .bottom) {
             Color(.systemGroupedBackground)
                 .overlay(alignment: .bottom) {
-                    Image("HomeHills")
-                        .resizable()
-                        .scaledToFill()
-                        .frame(width: geo.size.width, height: max(300, geo.size.width * 0.35), alignment: .bottom)
-                        .clipped()
-                        .accessibilityHidden(true)
+                    Hills(width: geo.size.width, height: max(300, geo.size.width * 0.35))
                 }
                 .ignoresSafeArea()
         }
@@ -487,7 +491,7 @@ private struct DashboardScreen: View {
                 Image(systemName: appState.isPaid ? "checkmark.circle.fill" : "circle")
                     .font(.title3)
                     .symbolRenderingMode(.palette)
-                    .foregroundStyle(appState.isPaid ? Color.talliGround : Color.talliBlue, Color.talliGold)
+                    .foregroundStyle(appState.isPaid ? Color.talliGround : Color.talliBlue, SkyScene.gold)
                     .frame(width: iconWidth)
                     .contentTransition(.symbolEffect(.replace))
                 Text("\(now.formatted(.dateTime.month(.wide))) payment")
