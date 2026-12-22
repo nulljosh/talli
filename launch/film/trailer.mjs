@@ -77,7 +77,7 @@ const SHOTS = [
   [1, app('light-tomorrow', HOME, NEAR, 0, .33)],
   [2, app('light-today', HOME, NEAR, .33, 1)],
   [1.5, card('What did they send?', { p: RAIN, fall: 'rain', clouds: .25 })],
-  [2, app('light-tab2', [0, 20, 1320], [38, 40, 1244])],
+  [2, app('light-tab2', [20, 156, 1270], [38, 170, 1240])],
   [1.5, app('light-tab1', [0, 352, 1320], [30, 368, 1260])],
   [2, card('Close to your earnings limit?', { p: DUSK })],
   [2, app('light-tab3', [15, 1716, 1290], [40, 1730, 1240])],
