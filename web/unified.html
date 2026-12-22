@@ -1452,8 +1452,6 @@ function addBusinessDays(start, n) {
 // ════════════════════════════════════════════════════
 function PwdResubmitModal({dark, pwdDeniedDate, onClose, onResubmitted}) {
   const t = tk(dark);
-  const deadline = new Date('2026-01-31');
-  const daysLeft = Math.ceil((deadline - new Date()) / 86400000);
   const steps = [
     'Collect updated letters from your GP and diagnosing clinician addressing daily living restrictions',
     'Fax documents to 1-855-771-8784, or submit via MYSS (myselfserve.gov.bc.ca)',
@@ -1463,16 +1461,8 @@ function PwdResubmitModal({dark, pwdDeniedDate, onClose, onResubmitted}) {
     <div style={{position:'fixed',inset:0,zIndex:999,display:'flex',flexDirection:'column',justifyContent:'flex-end',background:'rgba(0,0,0,0.5)'}} onClick={onClose}>
       <div style={{...glass(t,'28px 28px 0 0',true),padding:'24px 20px',maxHeight:'82vh',overflowY:'auto',animation:'slideUp 0.25s ease-out'}} onClick={e=>e.stopPropagation()}>
         <div style={{width:36,height:4,borderRadius:2,background:t.border2,margin:'0 auto 20px'}}/>
-        <div style={{fontSize:18,fontWeight:700,letterSpacing:'-0.4px',color:t.text,marginBottom:4}}>PWD Extension Granted</div>
-        <div style={{fontSize:13,color:t.muted,marginBottom:20,lineHeight:1.5}}>Your deadline is in your decision letter</div>
-        <div style={{padding:'12px 14px',borderRadius:10,background:daysLeft>0?`${t.warning}18`:`${t.error}18`,border:`1px solid ${daysLeft>0?t.warning:t.error}40`,marginBottom:20}}>
-          <div style={{fontSize:13,fontWeight:700,color:daysLeft>0?t.warning:t.error}}>
-            {daysLeft>0?`${daysLeft} day${daysLeft!==1?'s':''} remaining`:'Deadline passed'}
-          </div>
-          <div style={{fontSize:11,color:t.muted,marginTop:2}}>
-            See your decision letter
-          </div>
-        </div>
+        <div style={{fontSize:18,fontWeight:700,letterSpacing:'-0.4px',color:t.text,marginBottom:4}}>Ask for a reconsideration</div>
+        <div style={{fontSize:13,color:t.muted,marginBottom:20,lineHeight:1.5}}>You have 20 business days from the day you got the decision to ask for a reconsideration. The deadline is in your decision letter.</div>
         <div style={{fontSize:13,fontWeight:600,color:t.muted,marginBottom:12}}>Steps</div>
         {steps.map((s,i)=>(
           <div key={i} style={{display:'flex',gap:10,marginBottom:12,alignItems:'flex-start'}}>
@@ -1893,12 +1883,10 @@ function StatusTab({dark, yearIncome, pwdApproved, pwdMedicalDone, pwdStatus, pw
   const reportFiled = !!(reportMonths && reportMonths[monthKey]);
   const isDenied = pwdStatus === 'denied';
   const isResubmitted = pwdStatus === 'resubmitted';
-  const reconDeadline = isDenied ? new Date('2026-01-31') : null;
-  const reconDaysLeft = reconDeadline ? Math.ceil((reconDeadline - now) / 86400000) : null;
   const steps = [
     {label:'Application submitted',date:'On file',done:true},
     {label:'Medical review',date:pwdApproved?'Complete':(pwdMedicalDone?'Complete':'In progress'),done:pwdApproved||pwdMedicalDone||isDenied||isResubmitted,current:!pwdApproved&&!pwdMedicalDone&&!isDenied&&!isResubmitted},
-    {label:'Ministry decision',date:isDenied?'Denied':(isResubmitted?'Resubmitted':pwdApproved?'Approved':'Est. Jul 2026'),done:pwdApproved,denied:isDenied,resubmitted:isResubmitted,current:!isDenied&&!isResubmitted&&!pwdApproved&&pwdMedicalDone},
+    {label:'Ministry decision',date:isDenied?'Denied':(isResubmitted?'Resubmitted':pwdApproved?'Approved':'Waiting'),done:pwdApproved,denied:isDenied,resubmitted:isResubmitted,current:!isDenied&&!isResubmitted&&!pwdApproved&&pwdMedicalDone},
     {label:'Backdated payments',date:pwdApproved?'Issued':'Upon approval',done:pwdApproved},
   ];
   const MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
@@ -1922,7 +1910,7 @@ function StatusTab({dark, yearIncome, pwdApproved, pwdMedicalDone, pwdStatus, pw
         </div>
         <div style={{flex:1,minWidth:0}}>
           <div style={{fontSize:13,fontWeight:700,color:t.text,letterSpacing:'-0.2px'}}>{isDenied?'PWD Application Denied':'Active, receiving benefits'}</div>
-          <div style={{fontSize:12,color:t.mutedMid,marginTop:2}}>{isDenied?`Your deadline is in your decision letter`:(pwdApproved?`PWD approved${cdbStatus==='approved'||cdbStatus==='funded'?' · CDB approved':''}`:`PWD application in progress · Step ${pwdMedicalDone?'3':'2'} of 4`)}</div>
+          <div style={{fontSize:12,color:t.mutedMid,marginTop:2}}>{isDenied?'Your deadline is in your decision letter':(pwdApproved?`PWD approved${cdbStatus==='approved'||cdbStatus==='funded'?' · CDB approved':''}`:`PWD application in progress · Step ${pwdMedicalDone?'3':'2'} of 4`)}</div>
         </div>
         <div style={{fontSize:11,fontWeight:600,color:isDenied?t.error:t.accent,background:isDenied?`${t.error}18`:`${t.accent}18`,padding:'3px 9px',borderRadius:100,flexShrink:0}}>{isDenied?'Denied':isResubmitted?'Resubmitted':pwdApproved?'Approved':pwdMedicalDone?'With ministry':'In review'}</div>
       </div>
@@ -1935,12 +1923,6 @@ function StatusTab({dark, yearIncome, pwdApproved, pwdMedicalDone, pwdStatus, pw
           <li>Fax to <b style={{color:t.text}}>1-855-771-8784</b> or submit via MYSS</li>
           <li>If denied again: appeal to EAAT (Employment and Assistance Appeal Tribunal)</li>
         </ul>
-        {reconDeadline&&<div style={{marginTop:10,padding:'8px 12px',borderRadius:8,background:reconDaysLeft>0?`${t.warning}18`:`${t.error}18`,border:`1px solid ${reconDaysLeft>0?t.warning:t.error}40`}}>
-          <div style={{fontSize:12,fontWeight:700,color:reconDaysLeft>0?t.warning:t.error}}>
-            {reconDaysLeft>0?`${reconDaysLeft} day${reconDaysLeft!==1?'s':''} until extension deadline`:'Extension deadline passed'}
-          </div>
-          <div style={{fontSize:11,color:t.muted,marginTop:1}}>Your deadline is in your decision letter</div>
-        </div>}
         <button onClick={onPwdResubmit} style={{marginTop:12,background:t.accent,color:'#fff',border:'none',borderRadius:100,padding:'8px 18px',fontSize:12,fontWeight:700,fontFamily:'inherit',cursor:'pointer',letterSpacing:'-0.01em'}}>Resubmit PWD Application</button>
       </div>}
 

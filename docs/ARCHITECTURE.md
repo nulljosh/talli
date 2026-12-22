@@ -156,7 +156,6 @@ Test suite covering scraper, parsing, date logic, payment dates, message parsing
 | `tools/test.js` | Main test runner. Checks scraper sections, portal data freshness, parsing correctness. |
 | `tools/test-*.js` | Individual test files: http-scraper (portal parse), messages (extraction), pay-dates (schedule verification), program-schema (routes), paid-status (monthly paid months format), pay-schedule-sync (every cheque table matches gov.bc.ca, and the Home payday list reads it), i18n (string validity), stripe-webhook (Stripe event handling), webmcp (tool registration), response-split (Content-Length bug), school-grades (file loading), scrape-lock (concurrency guard), read-messages (read-state persistence). |
 | `tools/native-decode-check/` | Swift cross-check: both native clients shipped shape-mismatch bugs (Workers truncated by 1 byte, macOS had wrong field names). This standalone check decodes the payload natively to catch future drift. |
-| `tools/school/fill_pdf.py` | Biology 12 fill-in-the-blank PDF filler. Finds blanks, matches them to answer key using Claude. |
 | `tools/dtc_apply.py` | T2201/DTC application helper (file -> CSV). |
 | `tools/test-avatar.js` | Every avatar file exists, the same user always gets the same face, regenerate always changes it, users spread over the set. |
 | `tools/test-cli.js` | bin/talli.js views from good, partial, missing and garbage summaries, and the TUI frame at two terminal sizes. |

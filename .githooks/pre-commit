@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+# This repo is public: refuse a commit that carries someone's personal details.
+exec node "$(git rev-parse --show-toplevel)/tools/check-private.js" --staged
