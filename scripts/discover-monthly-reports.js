@@ -3,14 +3,15 @@
 // Clicks "Resume" on the open report, walks through each page, captures fields
 // DOES NOT submit anything -- stops at confirmation/review pages
 // Run: node scripts/discover-monthly-reports.js
-// Output: data/monthly-reports-discovery/
+// Output: .private/monthly-reports/ (never committed). The form comes pre-filled with your SIN and phone, so answers are
+// never saved, and the screenshots show them: delete the folder when you are done.
 
 const puppeteer = require('puppeteer-core');
 const fs = require('fs').promises;
 const path = require('path');
 require('dotenv').config({ path: path.join(__dirname, '../.env'), quiet: true });
 
-const DATA_DIR = path.join(__dirname, '../data/monthly-reports-discovery');
+const DATA_DIR = path.join(__dirname, '../.private/monthly-reports');
 
 async function captureCurrentPage(page, pageNum, formStructure) {
   const shotPath = path.join(DATA_DIR, `page-${String(pageNum).padStart(2, '0')}.png`);
@@ -34,8 +35,7 @@ async function captureCurrentPage(page, pageNum, formStructure) {
         name: el.name || '',
         id: el.id || '',
         label: label || closestLabel,
-        value: el.value || '',
-        checked: el.checked || false,
+        value: '', // never what is typed in
         disabled: el.disabled || false,
         required: el.required || false,
         options
@@ -51,7 +51,6 @@ async function captureCurrentPage(page, pageNum, formStructure) {
           value: i.value,
           name: i.name,
           label: i.labels?.[0]?.innerText?.trim() || i.nextSibling?.textContent?.trim() || i.value,
-          checked: i.checked
         }));
         result.fields.push({
           tag: 'group',
