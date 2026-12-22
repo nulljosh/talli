@@ -1,58 +1,31 @@
-<img src="icon.svg" width="80" style="border-radius:18px">
+<p align="center"><img src="web/icon-512.png" width="112" alt=""></p>
 
-![version](https://img.shields.io/badge/version-v4.0.1-blue)
-![license](https://img.shields.io/badge/license-Apache%202.0-green)
+<h1 align="center">Talli</h1>
+
+<p align="center">When your next cheque lands, and how much it is.<br>For people on disability and income assistance in BC. Free, always.</p>
+
+<p align="center"><a href="https://talli.jaybulb.com">Web</a> · <a href="https://apps.apple.com/app/talli/id6782366555">iPhone, Mac and Apple Watch</a> · <a href="https://github.com/nulljosh/talli/releases/latest">Mac download</a></p>
 
 <p align="center">
-  <img src="docs/screenshots/web-home.png" width="220" alt="Home on a phone: the next payment, the days left and the pay calendar">
-  <img src="docs/screenshots/web-status.png" width="220" alt="Status on a phone: what is approved, three amounts and five rows">
+  <img src="docs/ios.gif" height="420" alt="The iPhone app: the next payment, benefits, messages and paydays, in light and dark">
+  <img src="docs/mac.gif" height="420" alt="The Mac app: the same screens in one window">
 </p>
-<p align="center">
-  <img src="docs/screenshots/web-desktop.png" width="520" alt="Home in a desktop browser">
-</p>
-<p align="center">The web app on a made-up demo account.</p>
 
-When does the money come? How much?
+Talli reads BC Self-Serve for you. **Home** is your next payment and what it is made of. **Status** is your benefits, with tools to find more. **Messages** is every ministry letter in one list. **Settings** is the rest. The pictures use a made-up account.
 
-Talli answers that for people on BC income assistance. It reads BC Self-Serve for you and puts one number on the screen: your next payment.
-
-Free. Always.
-
-## Four tabs
-
-- **Home**: the next payment in SF Pro Rounded, the days left, Mark as paid and the next paydays. Totals sit under Details.
-- **Status**: one screen, no scrolling. What is approved, your monthly amounts, then Money tools and Help and papers one tap away.
-- **Messages**: your Self-Serve messages, newest first, read state shared across devices.
-- **Settings**: account, avatar, language, theme.
-
-iPhone, Mac (macOS 13 and up), Apple Watch, and the web, which installs on Android. English, French, Chinese and Punjabi.
-
-## Run
+## Run it
 
 ```bash
-npm install && npm start
+npm install && npm start    # http://localhost:3000
+npm test
 ```
 
-Open http://localhost:3000. Copy `.env.example` to `.env`. Runs on Cloudflare Workers; deploy with `npm run deploy`.
+The Apple apps are in `ios/` and `macos/`: run `xcodegen`, then open the project. There is a terminal version too: `npm link`, then `talli`.
 
-Apple apps: `xcodegen` then open `ios/Talli.xcodeproj` or `macos/TalliMac.xcodeproj`. On Xcode 15 (macOS 13), generate from `project.local.yml` instead (`xcodegen generate --spec project.local.yml`).
+## How it works
 
-## Terminal
+<img src="architecture.svg" width="720" alt="The iPhone, Mac, Watch and web apps read one API on a Cloudflare Worker, which signs in to BC My Self Serve and keeps a cache in Workers KV">
 
-```bash
-npm link            # puts `talli` on your PATH
-talli login         # once; tries BCeID one time and keeps only a read-only token
-talli               # $1,260  tomorrow  Wed, Oct 21
-talli summary       # the breakdown and message count (--json for scripts)
-talli tui           # full screen, the amount centred; r refreshes, q quits
-```
-
-## More
-
-[Whitepaper](docs/WHITEPAPER.md) · [API](docs/API.md) · [Architecture](docs/ARCHITECTURE.md) · [Brand kit](brand/index.html) · [Roadmap](roadmap.md) · [Contributing](.github/CONTRIBUTING.md) · [Security](.github/SECURITY.md)
-
-<img src="architecture.svg" width="600">
-
-## License
+[Architecture](docs/ARCHITECTURE.md) · [API](docs/API.md) · [Whitepaper](docs/WHITEPAPER.md) · [Brand](https://talli.jaybulb.com/brand) · [Roadmap](roadmap.md) · [Contributing](.github/CONTRIBUTING.md) · [Security](.github/SECURITY.md)
 
 Apache License 2.0. Copyright 2026 Joshua Trommel.
