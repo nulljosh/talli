@@ -87,10 +87,22 @@ private struct LateCheque: ViewModifier {
         await MissedPaymentReminders.schedule(d.watch)
     }
 
+    /// The deep Talli blue, written out because the Mac app has its own theme file.
+    private let action = Color(red: 47 / 255, green: 111 / 255, blue: 176 / 255)
+
+    /// The same card as the payment below it: actions are blue, and nothing is orange (it read as beige).
+    private var cardFill: Color {
+        #if canImport(UIKit)
+        Color(.secondarySystemGroupedBackground)
+        #else
+        Color(nsColor: .controlBackgroundColor)
+        #endif
+    }
+
     private func card(_ m: MissedPayment.Missed) -> some View {
         let due = isoDay.date(from: m.due)?.formatted(.dateTime.month(.wide).day()) ?? m.due
         return VStack(alignment: .leading, spacing: 10) {
-            Text("Has your cheque arrived?").font(.subheadline.weight(.bold)).foregroundStyle(.orange)
+            Text("Has your cheque arrived?").font(.headline)
             Text("It was due \(due)\(m.daysLate > 1 ? ", \(m.daysLate) days ago" : ""). You have not marked it received.").font(.footnote)
             HStack {
                 Button("It arrived") {
@@ -100,7 +112,7 @@ private struct LateCheque: ViewModifier {
                         await load()
                     }
                 }
-                .buttonStyle(.borderedProminent).tint(.orange)
+                .buttonStyle(.borderedProminent).tint(action)
                 Button(open ? "Hide" : "Still missing") { withAnimation(.easeOut(duration: 0.2)) { open.toggle() } }
                     .buttonStyle(.bordered)
             }
@@ -110,7 +122,7 @@ private struct LateCheque: ViewModifier {
                         Text(cause).font(.footnote)
                             .padding(10)
                             .frame(maxWidth: .infinity, alignment: .leading)
-                            .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(Color.orange.opacity(0.12)))
+                            .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(Color.secondary.opacity(0.12)))
                     }
                     ForEach(Array(m.steps.enumerated()), id: \.offset) { i, s in
                         Text("\(i + 1). \(s)").font(.footnote).foregroundStyle(.secondary)
@@ -123,7 +135,7 @@ private struct LateCheque: ViewModifier {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .background(RoundedRectangle(cornerRadius: 8, style: .continuous).strokeBorder(Color.secondary.opacity(0.25)))
                     HStack {
-                        if let tel = URL(string: "tel:" + m.phone.filter { !$0.isWhitespace }) { Link("Call \(m.phone)", destination: tel).buttonStyle(.borderedProminent).tint(.orange) }
+                        if let tel = URL(string: "tel:" + m.phone.filter { !$0.isWhitespace }) { Link("Call \(m.phone)", destination: tel).buttonStyle(.borderedProminent).tint(action) }
                         if let url = URL(string: m.link) { Link("My Self Serve", destination: url).buttonStyle(.bordered) }
                     }
                     .font(.footnote)
@@ -131,9 +143,8 @@ private struct LateCheque: ViewModifier {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(16)
-        .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(Color.orange.opacity(0.08)))
-        .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(Color.orange.opacity(0.35)))
+        .padding(20)
+        .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(cardFill))
     }
 }
 

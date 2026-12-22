@@ -546,7 +546,7 @@ private struct DashboardScreen: View {
 }
 
 /// The one solid button, 48 points tall like the landing's. Glass adds its own padding and looks grey on a white card.
-private struct SolidCapsuleStyle: ButtonStyle {
+struct SolidCapsuleStyle: ButtonStyle {
     @Environment(\.isEnabled) private var isEnabled
 
     func makeBody(configuration: Configuration) -> some View {
