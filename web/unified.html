@@ -1301,6 +1301,8 @@ function SupplementsManage({dark, data, onSave}) {
     <div style={{marginTop:24}}>
       <div style={{fontSize:13,fontWeight:600,color:t.muted,marginBottom:6}}>{T('Your supplements')}</div>
       <div style={{fontSize:12,color:t.mutedMid,lineHeight:1.5,marginBottom:12}}>{T('Tick the ones you get. They show on the calendar and Talli reminds you the day before.')}</div>
+      {(data.derived.useBy||[]).map(u => <div key={u.id} role="note" style={{padding:'12px 16px',background:t.bg2,borderRadius:20,marginBottom:12}}>
+        <div style={{fontSize:13,fontWeight:600,color:t.text}}>{T(u.name)}</div><div style={{fontSize:13,color:t.mutedMid,marginTop:4,lineHeight:1.4}}>{T(u.note)}</div></div>)}
       {data.derived.monthly > 0 && <div style={{fontSize:13,color:t.text,fontWeight:600,marginBottom:10}}>+${Math.round(data.derived.monthly).toLocaleString()} {T('a month on top of your cheque')}</div>}
       <div style={{display:'flex',flexDirection:'column',gap:8}}>
         {data.derived.items.map(it => (

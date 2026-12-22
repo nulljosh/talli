@@ -33,10 +33,19 @@ struct Supplements: Codable, Sendable {
         let remind: Bool
         var key: String { id + date }
     }
+    /// Money that is gone if it isn't used by a day, such as dental. The server sends it only near the end.
+    struct UseBy: Codable, Sendable, Identifiable {
+        let id: String
+        let name: String
+        let date: String
+        let remindOn: String
+        let note: String
+    }
     struct Derived: Codable, Sendable {
         let items: [Item]
         let upcoming: [Event]
         let monthly: Double
+        var useBy: [UseBy]? = nil
     }
     let profile: Profile
     let derived: Derived
@@ -57,11 +66,21 @@ private let monthNames = Calendar.current.monthSymbols
 enum SupplementReminders {
     private static let prefix = "talli.supp."
 
-    static func schedule(_ events: [Supplements.Event], now: Date = Date()) async {
+    static func schedule(_ events: [Supplements.Event], useBy: [Supplements.UseBy] = [], now: Date = Date()) async {
         let center = UNUserNotificationCenter.current()
         let pending = await center.pendingNotificationRequests()
         center.removePendingNotificationRequests(withIdentifiers: pending.map(\.identifier).filter { $0.hasPrefix(prefix) })
         guard await center.notificationSettings().authorizationStatus == .authorized else { return }
+        for u in useBy {
+            guard let day = isoDay.date(from: u.remindOn), let fire = Calendar.current.date(bySettingHour: 9, minute: 0, second: 0, of: day), fire > now else { continue }
+            let content = UNMutableNotificationContent()
+            content.title = u.name
+            content.body = u.note
+            content.sound = .default
+            content.threadIdentifier = "talli.supplements"
+            let trigger = UNCalendarNotificationTrigger(dateMatching: Calendar.current.dateComponents([.year, .month, .day, .hour, .minute], from: fire), repeats: false)
+            try? await center.add(UNNotificationRequest(identifier: prefix + u.id + u.date, content: content, trigger: trigger))
+        }
         let cad = FloatingPointFormatStyle<Double>.Currency(code: "CAD")
         for e in events.filter(\.remind).prefix(20) {
             guard let remindDay = isoDay.date(from: e.remindOn), let due = isoDay.date(from: e.date) else { continue }
@@ -99,6 +118,13 @@ struct SupplementsView: View {
                 Button(managing ? "Done" : "Manage") { withAnimation(.easeOut(duration: 0.2)) { managing.toggle() } }.font(.footnote)
             }
             if let d = data?.derived {
+                ForEach(d.useBy ?? []) { u in
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(u.name).font(.subheadline.weight(.semibold))
+                        Text(u.note).font(.footnote).foregroundStyle(.secondary)
+                    }
+                    .accessibilityElement(children: .combine)
+                }
                 if d.upcoming.isEmpty && !managing {
                     Text("Tick the supplements you get and they land on your calendar with a reminder.")
                         .font(.footnote).foregroundStyle(.secondary)
@@ -132,7 +158,7 @@ struct SupplementsView: View {
     private func send(_ save: SupplementsRequest?) async {
         guard let d = try? await fetch(save) else { return }
         data = d
-        await SupplementReminders.schedule(d.derived.upcoming)
+        await SupplementReminders.schedule(d.derived.upcoming, useBy: d.derived.useBy ?? [])
     }
 
     private func patch(_ id: String, _ change: (inout Supplements.Saved) -> Void) {

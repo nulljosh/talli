@@ -1,5 +1,5 @@
 const assert = require('assert');
-const { deriveSupplements, cleanSupplements, CATALOG } = require('../src/programs/supplements');
+const { deriveSupplements, cleanSupplements, useBy, CATALOG } = require('../src/programs/supplements');
 
 let passed = 0, failed = 0;
 const test = (name, fn) => { try { fn(); console.log(`  [OK] ${name}`); passed++; } catch (e) { console.log(`  [FAIL] ${name}: ${e.message}`); failed++; } };
@@ -49,6 +49,18 @@ test('bus pass without a month is flagged', () => {
 test('reminders can be switched off per supplement', () => {
   const d = deriveSupplements({ items: { transport: { on: true, remind: false } } }, now);
   assert.ok(d.upcoming.every((e) => e.remind === false));
+});
+
+test('dental money shows in the last 90 days of an even year, and only on PWD', () => {
+  const at = (s) => useBy(new Date(s)).map((u) => u.date);
+  assert.deepStrictEqual(at('2026-10-01T20:00:00Z'), []);
+  assert.deepStrictEqual(at('2026-10-02T20:00:00Z'), ['2026-12-31']);
+  assert.deepStrictEqual(at('2027-01-01T06:30:00Z'), ['2026-12-31'], 'still December 31 in Vancouver');
+  assert.deepStrictEqual(at('2027-01-01T08:30:00Z'), []);
+  assert.deepStrictEqual(at('2027-12-20T20:00:00Z'), [], 'an odd year is only halfway');
+  assert.strictEqual(useBy(new Date('2026-12-22T20:00:00Z'))[0].remindOn, '2026-12-17');
+  assert.strictEqual(deriveSupplements({}, new Date('2026-12-22T20:00:00Z')).useBy.length, 0);
+  assert.strictEqual(deriveSupplements({}, new Date('2026-12-22T20:00:00Z'), { pwd: true }).useBy.length, 1);
 });
 
 test('junk input is dropped', () => {

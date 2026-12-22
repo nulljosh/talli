@@ -38,7 +38,20 @@ function cleanSupplements(raw) {
   return { items };
 }
 
-function deriveSupplements(raw, now = new Date()) {
+// Money that is gone if it isn't used. On PWD the ministry pays up to $1,000 of basic dental over two calendar
+// years, and the count starts over on January 1 of every odd year (gov.bc.ca, on-assistance/supplements/dental,
+// checked 2026-12-22). Shown for the last USE_BY_DAYS, with a reminder two weeks before the end.
+const USE_BY_DAYS = 90;
+function useBy(now = new Date()) {
+  const today = now.toLocaleDateString('en-CA', { timeZone: 'America/Vancouver' });
+  const year = Number(today.slice(0, 4));
+  const date = `${year + (year % 2)}-12-31`;
+  if (date > addDays(today, USE_BY_DAYS)) return [];
+  return [{ id: 'dental', name: 'Dental', date, remindOn: addDays(date, -14),
+    note: 'Whatever is left of your $1,000 for dental is gone after December 31. A new $1,000 starts the next day.' }];
+}
+
+function deriveSupplements(raw, now = new Date(), { pwd = false } = {}) {
   const { items: saved } = cleanSupplements(raw);
   const today = iso(now);
   const limit = addDays(today, CHEQUE_WINDOW_DAYS);
@@ -66,7 +79,7 @@ function deriveSupplements(raw, now = new Date()) {
   }
   upcoming.sort((a, b) => a.date.localeCompare(b.date) || a.name.localeCompare(b.name));
   const monthly = Math.round(items.filter((i) => i.on && i.kind === 'cheque' && !i.needs).reduce((a, i) => a + i.amount, 0) * 100) / 100;
-  return { items, upcoming, monthly };
+  return { items, upcoming, monthly, useBy: pwd ? useBy(now) : [] };
 }
 
-module.exports = { deriveSupplements, cleanSupplements, CATALOG };
+module.exports = { deriveSupplements, cleanSupplements, useBy, CATALOG };
