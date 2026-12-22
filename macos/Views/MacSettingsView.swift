@@ -13,15 +13,27 @@ struct MacSettingsView: View {
         MacPage {
             VStack(alignment: .leading, spacing: 24) {
                 section("Account") {
-                    row(Text(appState.username.isEmpty ? "Unknown" : appState.username), detail: "BC Self-Serve") {
-                        Button("Sign Out") { Task { await appState.logout() } }
+                    HStack(spacing: 0) {
+                        PictureButton().padding(.leading, 20)
+                        row(Text(appState.username.isEmpty ? "Unknown" : appState.username), detail: "BC Self-Serve") {
+                            Button("Sign Out") { Task { await appState.logout() } }
+                        }
+                    }
+                    line
+                    row(Text("Assistance"), detail: "Income assistance has a report to file every month. PWD doesn't.") {
+                        AssistancePicker(kind: appState.assistance) { await appState.setAssistance($0) }
+                            .labelsHidden()
+                            .fixedSize()
                     }
                 }
 
                 section("Notifications") {
                     toggle("Payday Reminder", $paydayEnabled, [PaydayNotificationScheduler.paydayId])
-                    line
-                    toggle("Reporting Window Reminder", $reportingWindowEnabled, [PaydayNotificationScheduler.reportingWindowId, PaydayNotificationScheduler.reportNudgeId])
+                    // People on PWD have no report, so there is nothing to remind them of.
+                    if appState.assistance != .pwd {
+                        line
+                        toggle("Reporting Window Reminder", $reportingWindowEnabled, [PaydayNotificationScheduler.reportingWindowId, PaydayNotificationScheduler.reportNudgeId])
+                    }
                     line
                     toggle("Earnings Limit Warning", $earningsEnabled, [PaydayNotificationScheduler.earningsId])
                 }
@@ -71,6 +83,36 @@ struct MacSettingsView: View {
                     if !on { UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: ids) }
                 }
         }
+    }
+}
+
+/// The picture beside the name. A click asks for another one, as on iPhone.
+@MainActor
+private struct PictureButton: View {
+    @EnvironmentObject private var appState: MacAppState
+    @State private var busy = false
+
+    var body: some View {
+        Button {
+            busy = true
+            Task { await appState.refreshPicture(next: true); busy = false }
+        } label: {
+            Group {
+                if let data = appState.picture, let image = NSImage(data: data) {
+                    Image(nsImage: image).resizable().scaledToFill()
+                } else {
+                    Circle().fill(Color.bcDeep.opacity(0.15))
+                        .overlay { Text(appState.username.prefix(1).uppercased()).font(.title3.weight(.semibold)).foregroundStyle(Color.bcDeep) }
+                }
+            }
+            .frame(width: 48, height: 48)
+            .clipShape(Circle())
+            .overlay { if busy { ProgressView().controlSize(.small) } }
+        }
+        .buttonStyle(.plain)
+        .disabled(busy)
+        .help("Change picture")
+        .accessibilityLabel("Change picture")
     }
 }
 

@@ -13,6 +13,7 @@ struct TalliMacApp: App {
                 .environmentObject(appState)
                 .preferredColorScheme(theme == "dark" ? .dark : theme == "light" ? .light : nil)
                 .frame(minWidth: 480, minHeight: 520)
+                .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in Task { await appState.syncIfDue() } }
                 .task {
                     await appState.bootstrap()
                     guard MacDemo.on, let size = MacDemo.size else { return }

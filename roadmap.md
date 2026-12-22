@@ -4,14 +4,17 @@ Talli is free and stays free. The job is accuracy: what lands, when, and what yo
 
 **How the numbers work.** Each number is a step with one theme. Steps are not store versions: an app gets a new version when its own code changes. A step counts as done only when it is live, has a test, and somebody used it on the real thing (QA: the page or app opened, photographed, and tried, not only the tests). Nothing goes in that shows a guess as a fact.
 
-## Now: 4.1
-- [ ] iPhone 4.1.0 on TestFlight with the last fixes, then the App Store (#131, #144). Mac 4.1.0 is with App Store review.
+## 4.1
+- [x] iPhone 4.1.0 on the App Store (2026-12-22, #144). [ ] Mac 4.1.0, with App Store review (#131).
 - [ ] Joshua: check the account contribution figures against the real account (#57).
 
 ## 4.2 Cheque days, everywhere
 - [x] A calendar anyone can subscribe to, no account: `/api/open/pay-dates.ics`, with a button on the pay dates page (2026-12-22).
-- [ ] The same button in Paydays on iPhone and Mac.
-- [ ] No "Not up to date" bar. The apps sync by themselves when opened and say something only when the sign-in stops working.
+- [x] The same button in Paydays on iPhone and Mac (4.2).
+- [x] No "Not up to date" bar. The apps sync by themselves when opened, and speak up only after a week without a good read (4.2).
+- [x] Home asks which assistance you are on, on the web (2026-12-22). [x] The same on iPhone, Mac, Android and Linux (4.2).
+- [x] The monthly report opens the real form in My Self Serve, on the web (2026-12-22). Filing it for you never worked on the live server and would have declared $0. [x] The same in the apps, with the SIN, phone and PIN boxes gone (4.2).
+- [x] Mac: how many messages are new, the same on every device (4.2). [x] Mac: your picture, and signing out clears everything about you on every device (4.2, #136).
 
 ## 5: your password stays with you
 - [ ] Sign in to My Self Serve from the phone or Mac itself, so the BCeID password never reaches Talli's server. Today the server signs in, with the password encrypted in the session cookie (`src/api.js`). Done when the server has no code that can read a password for an app that has moved over.

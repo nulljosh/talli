@@ -62,6 +62,18 @@ private struct AuthenticatedShell: View {
                     Label(LocalizedStringKey(section.rawValue), systemImage: section.icon)
                         .font(.body.weight(on ? .semibold : .regular))
                         .foregroundStyle(on ? Color.bcLink : .secondary)
+                        .overlay(alignment: .topTrailing) {
+                            if section == .messages, appState.unreadMessageCount > 0 {
+                                Text("\(appState.unreadMessageCount)")
+                                    .font(.caption2.weight(.bold)).monospacedDigit()
+                                    .foregroundStyle(.white)
+                                    .padding(.horizontal, 4)
+                                    .frame(minWidth: 16, minHeight: 16)
+                                    .background(.red, in: Capsule())
+                                    .offset(x: 12, y: -8)
+                                    .accessibilityLabel("\(appState.unreadMessageCount) unread")
+                            }
+                        }
                         .padding(.horizontal, 16)
                         .frame(height: 40)
                         .background(on ? Color.bcPrimary.opacity(0.12) : .clear, in: Capsule())

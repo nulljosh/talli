@@ -9,7 +9,7 @@ struct BenefitsView: View {
         List {
             Section("Active benefits") {
                 if let income = appState.income {
-                    benefitRow("Disability assistance", appState.moneyText(income.pwdMonthly), "Monthly")
+                    benefitRow(AssistanceKind.label(income.kind), appState.moneyText(income.pwdMonthly), "Monthly")
                     if income.cdbMonthly > 0 {
                         benefitRow("Canada Disability Benefit", appState.moneyText(income.cdbMonthly), "Monthly")
                     }
@@ -64,10 +64,10 @@ struct BenefitsView: View {
         }
     }
 
-    private func benefitRow(_ title: String, _ amount: String, _ how: String) -> some View {
+    private func benefitRow(_ title: LocalizedStringKey, _ amount: String, _ how: String) -> some View {
         HStack {
             VStack(alignment: .leading, spacing: 2) {
-                Text(LocalizedStringKey(title)).font(.subheadline.weight(.medium))
+                Text(title).font(.subheadline.weight(.medium))
                 Text(LocalizedStringKey(how)).font(.caption).foregroundStyle(.secondary)
             }
             Spacer()

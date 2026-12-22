@@ -5,7 +5,7 @@ extension Notification.Name {
     static let talliTokenChanged = Notification.Name("talliTokenChanged")
 }
 
-/// Receives the signed-in account's token from the iPhone app.
+/// Receives the signed-in account's token from the iPhone app. An empty one means they signed out there.
 final class PhoneSync: NSObject, WCSessionDelegate, @unchecked Sendable {
     static let shared = PhoneSync()
 
@@ -24,7 +24,7 @@ final class PhoneSync: NSObject, WCSessionDelegate, @unchecked Sendable {
     }
 
     private func apply(_ context: [String: Any]) {
-        guard let token = context["api_token"] as? String, !token.isEmpty,
+        guard let token = context["api_token"] as? String,
               token != WatchAPI.shared.apiToken else { return }
         WatchAPI.shared.apiToken = token
         DispatchQueue.main.async {

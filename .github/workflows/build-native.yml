@@ -107,5 +107,5 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with: { pattern: Talli-*, merge-multiple: true }
-      - run: gh release upload "$GITHUB_REF_NAME" Talli.apk Talli-linux.deb --clobber -R "$GITHUB_REPOSITORY"
+      - run: gh release upload "$GITHUB_REF_NAME" $(ls Talli.apk Talli-linux.deb 2>/dev/null) --clobber -R "$GITHUB_REPOSITORY"
         env: { GH_TOKEN: '${{ github.token }}' }

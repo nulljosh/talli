@@ -24,8 +24,10 @@ struct MacLoginView: View {
             ScrollView {
                 VStack(spacing: 24) {
                     VStack(spacing: 8) {
-                        Image(nsImage: NSApp.applicationIconImage)
+                        // Our own copy: asking macOS to draw the icon can freeze the page.
+                        Image("LaunchIcon")
                             .resizable()
+                            .scaledToFit()
                             .frame(width: 96, height: 96)
                             .accessibilityHidden(true)
                         Text("See your next cheque.")

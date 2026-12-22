@@ -1,6 +1,7 @@
 import Combine
 import Foundation
 import Network
+import UserNotifications
 import WidgetKit
 
 /// ObservableObject (not @Observable) so the Mac app runs on macOS 13 Ventura.
@@ -30,18 +31,26 @@ final class MacAppState: ObservableObject {
     @Published var selectedSection: AppSection = .dashboard
     @Published var reportMonths: [String: String] = [:]
     @Published var pwdApproved: Bool = false
+    /// Nil until they answer the question on Home.
+    @Published var assistance: AssistanceKind? = nil
+    @Published var asksAssistance: Bool = MacDemo.on && UserDefaults.standard.bool(forKey: "demoAsk")
     @Published var paidMonths: [String: String] = [:]
+    /// Read on any device: the server keeps the list.
+    @Published var readMessageIds: Set<String> = []
+    @Published var picture: Data?
     @Published var lastSyncDate: Date? = UserDefaults.standard.object(forKey: Constants.lastSyncKey) as? Date
 
-    /// Hours after which a successful scrape is old enough to surface quietly.
-    private static let staleSyncHours = 24.0
-
-    /// True when the last *successful* scrape is old enough to be worth showing.
-    /// nil lastSyncDate means no successful sync has ever been recorded.
+    /// True once a week has gone by without a good read of the account.
     var isSyncStale: Bool {
-        guard isAuthenticated, dashboard != nil else { return false }
-        guard let lastSyncDate else { return !isLoading } // the first sync is still running right after sign-in
-        return Date().timeIntervalSince(lastSyncDate) > Self.staleSyncHours * 3600
+        isAuthenticated && dashboard != nil && SyncRule.isOverdue(lastSync: lastSyncDate)
+    }
+
+    private var lastSyncTry: Date?
+
+    /// Called whenever the app comes to the front, so the numbers are current without a click.
+    func syncIfDue() async {
+        guard isAuthenticated, !isOffline, !isLoading, SyncRule.isDue(lastTry: lastSyncTry) else { return }
+        await refresh()
     }
 
     /// This year's earnings in the shape the limit warning needs, or nil when the server has not sent them.
@@ -71,7 +80,9 @@ final class MacAppState: ObservableObject {
     }
 
     var isFilingWindowOpen: Bool {
-        !pwdApproved && Calendar.current.component(.day, from: Date()) <= 5
+        // -demoReport YES: a report is due, whatever the date
+        (MacDemo.on && UserDefaults.standard.bool(forKey: "demoReport"))
+            || (!pwdApproved && Calendar.current.component(.day, from: Date()) <= 5)
     }
 
     var income: MacDashboardData.Income? {
@@ -117,8 +128,10 @@ final class MacAppState: ObservableObject {
             username = "your.username"
             dashboard = MacDemo.dashboard
             lastSyncDate = Date()
-            reportMonths = [currentMonthKey: "filed"]
+            reportMonths = UserDefaults.standard.bool(forKey: "demoReport") ? [:] : [currentMonthKey: "filed"]
+            assistance = asksAssistance ? nil : UserDefaults.standard.bool(forKey: "demoReport") ? .income : .pwd
             selectedSection = AppSection.allCases[min(MacDemo.tab, AppSection.allCases.count - 1)]
+            Task { picture = try? await URLSession.shared.data(from: URL(string: "https://talli.jaybulb.com/avatars/07-front-counter.png")!).0 }
             return
         }
         startNetworkMonitoring()
@@ -230,12 +243,31 @@ final class MacAppState: ObservableObject {
     func logout() async {
         try? await MacAPIClient.shared.logout()
         isAuthenticated = false
-        username = ""
+        clearPerson()
         MacKeychainHelper.clearCredentials()
         clearCookies()
         OfflineCache.clear()
         let shared = UserDefaults(suiteName: Constants.appGroup)
-        shared?.removeObject(forKey: "api_token")
+        ["api_token", "widget_sync_data", "widget_summary_mac"].forEach { shared?.removeObject(forKey: $0) }
+        WidgetCenter.shared.reloadAllTimelines()
+    }
+
+    /// Signing out: nothing of one person's is left for whoever signs in next.
+    private func clearPerson() {
+        UserDefaults.standard.removeObject(forKey: Constants.dashboardCacheKey)
+        UserDefaults.standard.removeObject(forKey: Constants.lastSyncKey)
+        UNUserNotificationCenter.current().removeAllPendingNotificationRequests()
+        dashboard = nil   // takes the widget's total with it
+        lastSyncDate = nil
+        lastSyncTry = nil
+        username = ""
+        picture = nil
+        paidMonths = [:]
+        readMessageIds = []
+        reportMonths = [:]
+        pwdApproved = false
+        assistance = nil
+        asksAssistance = false
     }
 
     // MARK: - Data
@@ -245,7 +277,44 @@ final class MacAppState: ObservableObject {
         if let status = try? await MacAPIClient.shared.getReportStatus() {
             reportMonths = status.months
             pwdApproved = status.pwdApproved
+            assistance = status.assistance
+            asksAssistance = status.assistance == nil
         }
+    }
+
+    func setAssistance(_ kind: AssistanceKind) async {
+        if !MacDemo.on {
+            guard (try? await MacAPIClient.shared.setAssistance(kind)) != nil else { return }
+        }
+        assistance = kind
+        asksAssistance = false
+        pwdApproved = kind == .pwd
+        guard !MacDemo.on else { return }
+        // The amounts depend on it, so read them again.
+        await refresh()
+    }
+
+    var unreadMessageCount: Int { Set(statusMessages.map(\.id)).subtracting(readMessageIds).count }
+
+    func refreshReadMessages() async {
+        guard isAuthenticated, !MacDemo.on, let read = try? await MacAPIClient.shared.readMessages() else { return }
+        // Added to, never replaced: an old copy from the server must not bring the badge back.
+        readMessageIds.formUnion(read)
+    }
+
+    /// Opening Messages reads everything, as on iPhone.
+    func markAllMessagesRead() async {
+        guard unreadMessageCount > 0 else { return }
+        let ids = statusMessages.map(\.id)
+        readMessageIds.formUnion(ids)
+        guard isAuthenticated, !MacDemo.on else { return }
+        try? await MacAPIClient.shared.markMessagesRead(ids)
+    }
+
+    /// `next` swaps it for another one, as a tap on it does on iPhone.
+    func refreshPicture(next: Bool = false) async {
+        guard isAuthenticated, !MacDemo.on, let data = try? await MacAPIClient.shared.picture(next: next) else { return }
+        picture = data
     }
 
     func refreshPaidStatus() async {
@@ -273,7 +342,7 @@ final class MacAppState: ObservableObject {
         let key = String(format: "%04d-%02d", c.component(.year, from: now), c.component(.month, from: now))
         try? await MacAPIClient.shared.setReportStatus(month: key, filed: true)
         await refreshReportStatus()
-        await PaydayNotificationScheduler.reschedule(nextPaymentDate: parsedNextPaymentDate, currentMonthFiled: isCurrentMonthFiled, earnings: earningsForWarning, lastIssued: dashboard?.lastIssued)
+        await PaydayNotificationScheduler.reschedule(nextPaymentDate: parsedNextPaymentDate, currentMonthFiled: isCurrentMonthFiled, filesReports: assistance != .pwd, earnings: earningsForWarning, lastIssued: dashboard?.lastIssued)
     }
 
     func updateWidgetToken() async {
@@ -295,21 +364,26 @@ final class MacAppState: ObservableObject {
         syncToWidgets(data)
         if !MacDemo.on {
             await PaydayNotificationScheduler.requestAuthorizationIfNeeded()
-            await PaydayNotificationScheduler.reschedule(nextPaymentDate: parsedNextPaymentDate, currentMonthFiled: isCurrentMonthFiled, earnings: earningsForWarning, lastIssued: dashboard?.lastIssued)
+            await PaydayNotificationScheduler.reschedule(nextPaymentDate: parsedNextPaymentDate, currentMonthFiled: isCurrentMonthFiled, filesReports: assistance != .pwd, earnings: earningsForWarning, lastIssued: dashboard?.lastIssued)
         }
     }
 
     func refresh() async {
         guard isAuthenticated, !MacDemo.on else { return }
+        lastSyncTry = Date()
         isLoading = true
         defer { isLoading = false }
 
         do {
+            let person = username
             async let dashTask = MacAPIClient.shared.check()
             async let reportTask: Void = refreshReportStatus()
             async let paidTask: Void = refreshPaidStatus()
+            async let readTask: Void = refreshReadMessages()
+            async let pictureTask: Void = refreshPicture()
             let fresh = try await dashTask
-            _ = await (reportTask, paidTask)
+            _ = await (reportTask, paidTask, readTask, pictureTask)
+            guard isAuthenticated, username == person else { return }   // signed out while this was loading
             dashboard = fresh.data
             cacheDashboard(fresh.data)
             syncToWidgets(fresh.data)
@@ -318,7 +392,7 @@ final class MacAppState: ObservableObject {
             await updateWidgetToken()
             if !MacDemo.on {
                 await PaydayNotificationScheduler.requestAuthorizationIfNeeded()
-                await PaydayNotificationScheduler.reschedule(nextPaymentDate: parsedNextPaymentDate, currentMonthFiled: isCurrentMonthFiled, earnings: earningsForWarning, lastIssued: dashboard?.lastIssued)
+                await PaydayNotificationScheduler.reschedule(nextPaymentDate: parsedNextPaymentDate, currentMonthFiled: isCurrentMonthFiled, filesReports: assistance != .pwd, earnings: earningsForWarning, lastIssued: dashboard?.lastIssued)
             }
         } catch {
             if dashboard != nil {
