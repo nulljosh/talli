@@ -57,3 +57,30 @@ export const V = {
 };
 // The two colours Icon Composer paints behind the layers, top then bottom, for light and dark.
 export const FILL = { light: ['#1A4C9C', '#2A62B0'], dark: ['#050E22', '#0B2350'] };
+
+// The same country, wide, for the site: a range that sits behind a page section and the hills that hide its foot.
+// Peaks as [x, y]; the sun is in the middle, so each lit face looks that way.
+const PEAKS = [[-60, 300], [120, 170], [210, 226], [330, 92], [470, 236], [560, 196], [700, 268], [860, 214], [1010, 300], [1200, 318], [1380, 296], [1520, 214], [1640, 262], [1760, 110], [1846, 184], [1950, 40], [2110, 226], [2230, 158], [2330, 236], [2460, 180]];
+export function range(v) {
+  const tip = (i) => i % 2 === 1, lerp = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k].map((n) => +n.toFixed(1)), P = PEAKS;
+  let d = `M${P[0]}`; const lit = [];
+  for (let i = 1; i < P.length - 1; i++) {
+    const k = tip(i) ? .07 : .12, a = lerp(P[i], P[i - 1], k), b = lerp(P[i], P[i + 1], k); d += `L${a}Q${P[i]} ${b}`;
+    if (!tip(i)) continue;
+    const s = P[i][0] < 1200 ? 1 : -1, foot = P[i + s], from = s > 0 ? a : b, to = s > 0 ? b : a, at = (kx, ky) => [P[i][0] + (foot[0] - P[i][0]) * kx, P[i][1] + (foot[1] - P[i][1]) * ky].map((n) => +n.toFixed(1));
+    lit.push(`<path fill="url(#l)" d="M${from}Q${P[i]} ${to}L${at(.92, .92)}L${at(.42, .98)}L${at(.3, .62)}L${at(.06, .42)}Z"/>`);
+  }
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2400 420" width="2400" height="420"><defs><linearGradient id="f" gradientUnits="userSpaceOnUse" x1="0" y1="40" x2="0" y2="420">${g(v.far)}</linearGradient><linearGradient id="l" x1="0" y1="0" x2="0" y2="1">${g(v.lit)}</linearGradient></defs><path fill="url(#f)" d="${d}L${P.at(-1)}V420H-60Z"/>${lit.join('')}</svg>`;
+}
+export function hills(v) {
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2400 300" width="2400" height="300" preserveAspectRatio="none"><defs><linearGradient id="h" x1="0" y1="0" x2="0" y2="1">${g(v.hill)}</linearGradient><linearGradient id="g" x1="0" y1="0" x2="0" y2="1">${g(v.ground)}</linearGradient></defs><path fill="url(#h)" d="M0 60C240 0 520 10 840 70S1480 130 1800 60S2280 0 2400 24V300H0Z"/><path fill="url(#g)" d="M0 190C320 90 700 110 1120 170S1960 220 2400 100V300H0Z"/></svg>`;
+}
+
+// The picture a shared link shows, 1200 by 630.
+export function card(v, title, line) {
+  const inner = (svg, x, y, w, h, box) => svg.replace(/^<svg[^>]*>/, `<svg x="${x}" y="${y}" width="${w}" height="${h}" viewBox="${box}" preserveAspectRatio="none">`);
+  const font = `font-family="-apple-system, 'SF Pro Display', 'Helvetica Neue', sans-serif" fill="#fff"`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630"><defs><linearGradient id="cs" x1="0" y1="0" x2="0" y2="1">${g(v.sky.map(([o, c]) => [o * 1.12, c]))}</linearGradient></defs><rect width="1200" height="630" fill="url(#cs)"/>
+${inner(range(v), -300, 262, 1714, 300, '0 0 2400 420')}${inner(icon(v, { only: ['four'] }), 610, 36, 580, 580, '0 0 1024 1024')}${inner(hills(v), 0, 470, 1280, 160, '0 0 2400 300')}${inner(icon(v, { only: ['fifth'] }), 610, 36, 580, 580, '0 0 1024 1024')}
+<text x="72" y="208" ${font} font-size="112" font-weight="700" letter-spacing="-4">${title}</text>${line.map((t, i) => `<text x="76" y="${270 + i * 46}" ${font} font-size="36" font-weight="500" letter-spacing="-.6">${t}</text>`).join('')}</svg>`;
+}

@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { icon, mono, V, FILL } from './icon.mjs';
+import { icon, card, LAYERS, mono, range, hills, V, FILL } from './icon.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const only = process.argv[2];
@@ -26,6 +26,12 @@ put('web/icon-192.svg', icon(V.dawn, { round: true, size: 192 }));
 put('web/icon-512.svg', icon(V.dawn, { round: true, size: 512 }));
 put('web/favicon.svg', icon(V.dawn, { round: true, size: 64 }));
 
+for (const n of ['dawn', 'night']) { put(`web/art/range-${n}.svg`, range(V[n])); put(`web/art/hills-${n}.svg`, hills(V[n])); }
+// The brand page takes the icon apart and shows its other two faces.
+for (const n of LAYERS) put(`web/art/layer-${n}.svg`, icon(V.dawn, { only: [n], round: true }));
+put('web/art/icon-night.svg', icon(V.night, { round: true }));
+put('web/art/icon-tinted.svg', mono());
+
 // PNG: [path, svg, size, clear background]
 const mac = [16, 32, 64, 128, 256, 512, 1024].map((n) => [`macos/Assets.xcassets/AppIcon.appiconset/icon-${n}.png`, macTile(), n, true]);
 const png = [
@@ -38,6 +44,7 @@ const png = [
   ['web/icon-192.png', rounded, 192, true],
   ['web/icon-512.png', rounded, 512, true],
   ['web/favicon-32.png', rounded, 32, true],
+  ['web/og.png', card(V.dawn, 'Talli', ['See your next cheque:', 'when it lands and how much.']), [1200, 630]],
   // Icon Composer layers. The sky fades out at the top so the fill shows through, which is what turns dark in dark mode.
   ['Talli.icon/Assets/horizon.png', icon(V.dawn, { only: ['sky', 'glow'], fade: true }), 1024, true],
   ['Talli.icon/Assets/far.png', icon(V.dawn, { only: ['far'] }), 1024, true],
@@ -74,8 +81,9 @@ if (png.length) {
   await send('Page.enable');
   const page = path.join(prof, 'p.html');
   for (const [p, svg, size, clear] of png) {
-    fs.writeFileSync(page, `<body style="margin:0;background:${clear ? 'transparent' : '#000'}">${svg.replace('<svg ', `<svg style="display:block" width="${size}" height="${size}" `)}`);
-    await send('Emulation.setDeviceMetricsOverride', { width: size, height: size, deviceScaleFactor: 1, mobile: false });
+    const [w, h] = [size].flat().length > 1 ? size : [size, size];
+    fs.writeFileSync(page, `<body style="margin:0;background:${clear ? 'transparent' : '#000'}">${svg.replace('<svg ', `<svg style="display:block" width="${w}" height="${h}" `)}`);
+    await send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 1, mobile: false });
     await send('Emulation.setDefaultBackgroundColorOverride', { color: { r: 0, g: 0, b: 0, a: clear ? 0 : 1 } });
     await send('Page.navigate', { url: 'file://' + page }); await sleep(700);
     put(p, Buffer.from((await send('Page.captureScreenshot', { format: 'png', optimizeForSpeed: false })).data, 'base64'));
