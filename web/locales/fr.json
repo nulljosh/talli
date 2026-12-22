@@ -48,5 +48,10 @@
   "Tap to regenerate": "Touchez pour régénérer",
   "Used to file your monthly report. Stored only in this device's keychain.": "Utilisé pour déclarer votre rapport mensuel. Stocké uniquement dans le trousseau de cet appareil.",
   "No messages": "Aucun message",
-  "Got it": "Compris"
+  "Got it": "Compris",
+  "Next payment": "Prochain paiement",
+  "Today": "Aujourd’hui",
+  "Tomorrow": "Demain",
+  "in %lld days": "dans %lld jours",
+  "%@ payment": "Paiement de %@"
 }

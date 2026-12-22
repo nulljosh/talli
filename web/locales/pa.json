@@ -28,5 +28,10 @@
   "Log Out": "ਲੌਗ ਆਉਟ ਕਰੋ",
   "Tap to regenerate": "ਦੁਬਾਰਾ ਬਣਾਉਣ ਲਈ ਟੈਪ ਕਰੋ",
   "No messages": "ਕੋਈ ਸੁਨੇਹਾ ਨਹੀਂ",
-  "Got it": "ਸਮਝ ਗਿਆ"
+  "Got it": "ਸਮਝ ਗਿਆ",
+  "Next payment": "ਅਗਲਾ ਭੁਗਤਾਨ",
+  "Today": "ਅੱਜ",
+  "Tomorrow": "ਕੱਲ੍ਹ",
+  "in %lld days": "%lld ਦਿਨਾਂ ਵਿੱਚ",
+  "%@ payment": "%@ ਦਾ ਭੁਗਤਾਨ"
 }

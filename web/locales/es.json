@@ -28,5 +28,10 @@
   "Log Out": "Cerrar sesión",
   "Tap to regenerate": "Toca para regenerar",
   "No messages": "No hay mensajes",
-  "Got it": "Entendido"
+  "Got it": "Entendido",
+  "Next payment": "Próximo pago",
+  "Today": "Hoy",
+  "Tomorrow": "Mañana",
+  "in %lld days": "en %lld días",
+  "%@ payment": "Pago de %@"
 }

@@ -1932,11 +1932,30 @@
       }
     },
     "Next payment": {
+      "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Next payment"
+          }
+        },
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Prochain paiement"
+          }
+        },
+        "zh": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下次付款"
+          }
+        },
+        "pa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ਅਗਲਾ ਭੁਗਤਾਨ"
           }
         },
         "es": {
@@ -1945,44 +1964,51 @@
             "value": "Próximo pago"
           }
         },
-        "zh": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "下次付款"
-          }
-        },
-        "pa": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "ਅਗਲਾ ਭੁਗਤਾਨ"
-          }
-        },
         "fil": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Susunod na bayad"
           }
         },
         "ar": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "الدفعة القادمة"
           }
         },
         "fa": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "پرداخت بعدی"
           }
         }
       }
     },
     "Today": {
+      "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Today"
+          }
+        },
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Aujourd’hui"
+          }
+        },
+        "zh": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今天"
+          }
+        },
+        "pa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ਅੱਜ"
           }
         },
         "es": {
@@ -1991,44 +2017,51 @@
             "value": "Hoy"
           }
         },
-        "zh": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "今天"
-          }
-        },
-        "pa": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "ਅੱਜ"
-          }
-        },
         "fil": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Ngayon"
           }
         },
         "ar": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "اليوم"
           }
         },
         "fa": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "امروز"
           }
         }
       }
     },
     "Tomorrow": {
+      "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tomorrow"
+          }
+        },
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Demain"
+          }
+        },
+        "zh": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "明天"
+          }
+        },
+        "pa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ਕੱਲ੍ਹ"
           }
         },
         "es": {
@@ -2037,44 +2070,51 @@
             "value": "Mañana"
           }
         },
-        "zh": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "明天"
-          }
-        },
-        "pa": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "ਕੱਲ੍ਹ"
-          }
-        },
         "fil": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Bukas"
           }
         },
         "ar": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "غدًا"
           }
         },
         "fa": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "فردا"
           }
         }
       }
     },
     "in %lld days": {
+      "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "in %lld days"
+          }
+        },
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "dans %lld jours"
+          }
+        },
+        "zh": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 天后"
+          }
+        },
+        "pa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld ਦਿਨਾਂ ਵਿੱਚ"
           }
         },
         "es": {
@@ -2083,44 +2123,51 @@
             "value": "en %lld días"
           }
         },
-        "zh": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "%lld 天后"
-          }
-        },
-        "pa": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "%lld ਦਿਨਾਂ ਵਿੱਚ"
-          }
-        },
         "fil": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "sa loob ng %lld araw"
           }
         },
         "ar": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "خلال %lld يومًا"
           }
         },
         "fa": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "%lld روز دیگر"
           }
         }
       }
     },
     "%@ payment": {
+      "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ payment"
+          }
+        },
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Paiement de %@"
+          }
+        },
+        "zh": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@付款"
+          }
+        },
+        "pa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ ਦਾ ਭੁਗਤਾਨ"
           }
         },
         "es": {
@@ -2129,33 +2176,21 @@
             "value": "Pago de %@"
           }
         },
-        "zh": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "%@付款"
-          }
-        },
-        "pa": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "%@ ਦਾ ਭੁਗਤਾਨ"
-          }
-        },
         "fil": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "Bayad sa %@"
           }
         },
         "ar": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "دفعة %@"
           }
         },
         "fa": {
           "stringUnit": {
-            "state": "needs_review",
+            "state": "translated",
             "value": "پرداخت %@"
           }
         }
