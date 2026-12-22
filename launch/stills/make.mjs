@@ -1,4 +1,5 @@
 // node launch/stills/make.mjs <folder of "ios shots" pictures> <out> [only=ph-1,store-2]
+// only=readme draws the frames of the README's two GIFs (it also needs the "mac shots" pictures); launch/stills/gif.sh joins them.
 // The App Store pictures (1320 by 2868) and the Product Hunt pictures (2540 by 1520, shown at half that), drawn with
 // Chrome from the icon's own scene. The phone screens are the app on made-up numbers.
 import { spawn } from 'node:child_process'; import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path';
@@ -23,6 +24,11 @@ const PH = [
   ['ph-3', ['page-Details'], 'What you can<br>still earn.', 'What you have used this year, and what is left before your cheque changes.', 'dawn'],
   ['ph-4', ['dark-paid', 'light-tab1'], 'Free, everywhere.', 'iPhone, iPad, Mac, Apple Watch and the web. No ads, open code.', 'night'],
 ];
+// The README's GIFs: the iPhone's tabs, then the Mac's
+const README = [
+  ...[['light-tomorrow'], ['light-tab1'], ['light-tab2'], ['page-Paydays'], ['dark-paid', 'night']].map(([s, v = 'dawn'], i) => [`ios-${i + 1}`, s, v]),
+  ...[['ui-1-main'], ['ui-2-status'], ['ui-3-messages'], ['ui-paydays'], ['ui-1-main-dark', 'night']].map(([s, v = 'dawn'], i) => [`mac-${i + 1}`, s, v]),
+];
 const css = `*{margin:0;box-sizing:border-box}html,body{overflow:hidden}body{position:relative;color:#fff;font-family:system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .range,.hills{position:absolute;left:0;width:100%}.phone{position:absolute;background:#0B0F18;box-shadow:0 0 0 calc(var(--w)*.0035) #5B6B85,0 40px 90px rgba(6,36,74,.45)}.phone img{display:block;width:100%;height:auto}
 h1{font-weight:700;text-wrap:balance}p{font-weight:500;text-wrap:balance}`;
@@ -41,7 +47,13 @@ function ph([, shot, big, small, v, icon]) {
   return [1270, 760, 2, `<style>${css}body{width:1270px;height:760px;background:${sky(v, 94)}}.copy{position:absolute;left:80px;top:0;bottom:${icon ? 190 : 170}px;width:${two ? 480 : 600}px;display:flex;flex-direction:column;justify-content:center}h1{font-size:72px;line-height:74px;letter-spacing:-.018em}p{margin-top:22px;font-size:27px;line-height:36px}</style>${r}${phones}${h}<div class="copy">${mark}<h1>${big}</h1><p>${small}</p></div>`];
 }
 
-const jobs = [...STORE.map((s, i) => [s[0], () => store(s, i)]), ...PH.map((s) => [s[0], () => ph(s)])].filter(([n]) => !want.length || want.includes(n));
+function readme([name, shot, v]) {
+  const mac = name.startsWith('mac'), w = mac ? 640 : 400, [r, h] = land(v, mac ? -160 : -260, mac ? 960 : 920, mac ? 60 : 40, mac ? 110 : 84);
+  const app = mac ? `<img src="${pic(shot)}" style="position:absolute;left:80px;top:94px;width:480px;border-radius:26px;box-shadow:0 24px 60px rgba(6,36,74,.45)">` : phone(shot, 300, 50, 26);
+  return [w, 760, 1, `<style>${css}body{width:${w}px;height:760px;background:${sky(v, 94)}}</style>${r}${mac ? h + app : app + h}`];
+}
+
+const jobs = [...STORE.map((s, i) => [s[0], () => store(s, i)]), ...PH.map((s) => [s[0], () => ph(s)]), ...(want.includes('readme') ? README.map((s) => [s[0], () => readme(s), true]) : [])].filter(([n, , extra]) => extra || !want.length || want.includes(n));
 fs.mkdirSync(out, { recursive: true });
 const prof = fs.mkdtempSync(path.join(os.tmpdir(), 'stills-'));
 const c = spawn(CHROME, ['--headless=new', '--hide-scrollbars', `--user-data-dir=${prof}`, '--remote-debugging-port=0', '--no-first-run', '--force-color-profile=srgb', ...(process.env.CI ? ['--no-sandbox'] : []), 'about:blank'], { stdio: 'ignore' });
