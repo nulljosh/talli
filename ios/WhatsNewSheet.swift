@@ -2,10 +2,10 @@ import SwiftUI
 
 private let whatsNewVersion = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.0"
 private let whatsNewBullets = [
-    "A simpler Home: your payment, what it is made of, and when it lands",
-    "A bar in Details shows how much of your yearly earnings limit you have used",
-    "Log money in and out under Status, Money in and out",
-    "Expenses now come with your tax-time export",
+    "Home asks once if you are on PWD or income assistance. Change it any time in Settings",
+    "The monthly report opens the real form in My Self Serve, then you tick it off here",
+    "Talli no longer keeps your SIN, phone number or PIN, and deletes any it had",
+    "Add cheque days to your calendar from Paydays",
 ]
 
 @MainActor

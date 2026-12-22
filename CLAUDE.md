@@ -37,7 +37,7 @@ The iMac can't build for the store. Push to an `ios-shots/` or `mac-shots/` bran
 
 - TestFlight opens on the highest version number, so expire any build numbered above the current one.
 - Store pictures: `node launch/stills/make.mjs <shots> <out>`. README GIFs: the same with `only=readme`, then `launch/stills/gif.sh`. Banner and trailer: push `launch/film/` to a `film/` branch.
-- Apple reviews pictures and videos without a new app version (`asc review items add --item-type appAssetLibraryImages`), then `asc localizations placements swap` puts them on the live page.
+- On a live version only the banner video can change (`asc review items add --item-type appAssetLibraryVideos`, then `asc localizations placements swap`). New store pictures need a new version.
 
 ## The loop
 `docs/LOOP-HANDOFF.md` says where things stand. Open work is in `roadmap.md`.

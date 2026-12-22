@@ -6,14 +6,14 @@ Talli is a BC disability benefits tracker on web, iPhone and Mac at talli.jaybul
 
 ## Where things stand
 
-- iOS 4.0.1 and Mac 4.0.0 are live on the App Store. The 4.1.0 iPhone draft has its pictures, keywords and description; Joshua asked for it to ship on 2026-12-22: attach the next build, check it, submit.
-- iPhone: TestFlight has 4.1.0 (202612220754). The next build fixes What's New, the moving amount and the big sign-in button. It comes from `ios-shots/whats-new`, run 51014667367; its `store` job found no Mac, so rerun that job. Then `scripts/sign-ios.sh`, `asc builds upload`, attach it to the draft.
-- Mac: 4.1.0 (202612220856) is notarized, on GitHub releases, on TestFlight, and with App Store review since 2026-12-22 (submission ffefe094-7e7c-46a7-97a7-3bd3b6aa6bbd). It goes live by itself once approved.
+- iPhone 4.1.0 is live on the App Store since 2026-12-22. Mac 4.1.0 waits for App Store review and goes live by itself.
+- 4.2.0 is on branch `ios-4.2`: which assistance you are on, the real monthly report form, no SIN, phone or PIN, unread messages on the Mac. `ios-shots/4.2` and `mac-shots/4.2` build it. Then `scripts/sign-ios.sh`, `scripts/sign-mac.sh` and `asc builds upload` put it on TestFlight.
+- Android and Linux are one Compose project in `kmp/` (see `docs/ARCHITECTURE.md`). There is no Java on the iMac: GitHub builds them and `kmp/qa/drive.py` uses the real app against a pretend server. A public Android download still needs a signing key.
+- Talli never filed the monthly report on the live server, so every client now opens the real form. Don't bring automatic filing back: it would have declared $0 without asking.
 - Mac store pictures: `node launch/stills/make.mjs <mac shots> <out> only=mac`.
-- iPhone and Watch store pictures: 13 wait for Apple on their own (submission 770c6f93-0c8a-434f-bb52-332fb91020d9). Once approved, swap them onto the live page with `asc localizations placements swap`. TestFlight seems to copy that page.
 - The App Store header video is approved and live.
 - Trailer: approved by Joshua on 2026-12-22 (run 51016458812). A longer recut with the Mac and the Watch is parked on `trailer-recut`.
-- Product Hunt: new pictures are in `launch/ph`, not on the page yet.
+- Product Hunt has the new icon, pictures and text.
 - 4.1's money log is live on the web and API and in every app: work earnings and expenses, the earnings limit bar, and the tax-time CSV.
 - GitHub's Macs can queue for an hour. If a finished run has a usable build, send that one to TestFlight and follow up with the next.
 - Apple needs the iOS 27 SDK (Xcode 27) for uploads from April 2027; it only warns today.
@@ -22,15 +22,13 @@ Talli is a BC disability benefits tracker on web, iPhone and Mac at talli.jaybul
 - The web side of that work is live. The iPhone and Mac side (sign-in province links, the reminders, the offline copies) ships in the next store builds.
 - Alberta AISH earnings follow the official $350 a month from July 2, 2026. Ontario ODSP and report windows are on the server.
 - An accessibility audit UI test on the signed-out screens is in progress and not committed yet.
-- Open: 5.0 zh and pa review strings and the Watch real-device check; 6.0 Android (blocked on disk and a signing key); 7.0 ADAP has no published rate.
+- Open: 5.0 zh and pa review strings and the Watch real-device check; 6.0 Android (needs a signing key); 7.0 ADAP has no published rate.
 
 ## Next, in order
 
-1. Finish 4.1.0 as listed above (iPhone, Mac, pictures, trailer), then ask Joshua before submitting it. Check the money log on a real device (#131).
+1. 4.2.0 on TestFlight, then ask Joshua before submitting it. Check the money log on a real device (#131).
 2. Accessibility audit fixes: finish the signed-out UI test, then fix what it finds (VoiceOver labels, Dynamic Type at the largest size, contrast).
 3. The 11 to 20 depth band in roadmap.md: benefits checker, RDSP planner, housing and shelter rates, appeals helper, then the accessibility audit per major.
-
-When Mac 4.0.0 is approved, flip the GitHub 4.0.0 release to Latest (#62).
 
 ## For Joshua
 
