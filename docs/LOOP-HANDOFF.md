@@ -6,12 +6,14 @@ Talli is a BC disability benefits tracker on web, iPhone and Mac at talli.jaybul
 
 ## Where things stand
 
-- 4.1 money log is built and live on the web and API. Work earnings and expenses log through /api/money-log on iPhone, Mac and web, with every save checked and cleaned. Home has the earnings limit bar, and expenses ride the tax-time CSV export. iPhone 4.1.0 is on TestFlight; Mac is not yet.
-- iPhone 4.1.0 (202612220754) is on TestFlight with the new Home. Its sign-in button and launch icon are too big; both are fixed on `ios-shots/home` and come out of the `ios shots` run 51009066889. When that is green: check the pictures, `scripts/sign-ios.sh`, `asc builds upload`, attach it to the 4.1.0 draft, merge the branch.
-- iOS 4.0.1 and Mac 4.0.0 are live. The new App Store header video waits for review on its own (submission de7ac118); once approved, swap it onto the live page.
-- Mac: `mac-shots/home` has the new look, waiting on run 51007507532. Then sign, check, merge, GitHub release, App Store draft.
-- Store and Product Hunt pictures: `launch/stills/make.mjs` draws them from the app screenshots. The 4.1.0 draft and `launch/ph` have the new ones.
-- Trailer: only `launch/film/shots/light-today.png` is still the old look. Replace it from the new run and push `film/dawn`.
+- iOS 4.0.1 and Mac 4.0.0 are live on the App Store. The 4.1.0 iPhone draft has its pictures, keywords and description; it still needs the next build attached and Joshua's yes. There is no Mac 4.1.0 draft yet.
+- iPhone: TestFlight has 4.1.0 (202612220754). The next build fixes What's New, the moving amount and the big sign-in button. It comes from `ios-shots/whats-new`, run 51014667367; its `store` job found no Mac, so rerun that job. Then `scripts/sign-ios.sh`, `asc builds upload`, attach it to the draft.
+- Mac: 4.1.0 (202612220856) is notarized, on GitHub releases and uploaded to TestFlight.
+- App Store pictures: 13 wait for Apple on their own (submission 770c6f93-0c8a-434f-bb52-332fb91020d9). Once approved, swap them onto the live page with `asc localizations placements swap`. TestFlight seems to copy that page.
+- The App Store header video is approved and live.
+- Trailer: approved by Joshua on 2026-12-22 (run 51016458812). A longer recut with the Mac and the Watch is parked on `trailer-recut`.
+- Product Hunt: new pictures are in `launch/ph`, not on the page yet.
+- 4.1's money log is live on the web and API and in every app: work earnings and expenses, the earnings limit bar, and the tax-time CSV.
 - GitHub's Macs can queue for an hour. If a finished run has a usable build, send that one to TestFlight and follow up with the next.
 - Apple needs the iOS 27 SDK (Xcode 27) for uploads from April 2027; it only warns today.
 - The App Store header, its 3:2 search version and the trailer are drawn by `launch/film/` from the icon's own scene. Push to a `film/` branch and the `film` workflow renders all three; download the artifacts. `asc asset-library videos upload` prints `videoId`, `asc localizations placements swap` puts it on a localization, and a video can go to review on its own with `asc review items add --item-type appAssetLibraryVideos`.

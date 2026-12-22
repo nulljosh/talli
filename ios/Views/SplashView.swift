@@ -15,16 +15,15 @@ struct SplashView: View {
 
             Text("Talli")
                 .font(.system(size: titleSize, weight: .bold))
-                .foregroundStyle(.primary)
 
             Text("Your benefits. No bureaucracy.")
                 .font(.body)
-                .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
                 .containerRelativeFrame(.horizontal) { width, _ in width * 0.8 }
         }
+        .foregroundStyle(.white)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Color(.systemBackground))
+        .background(SkyScene().ignoresSafeArea())
     }
 }
 
