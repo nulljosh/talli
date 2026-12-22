@@ -39,7 +39,7 @@
     /* Rows: a card on their own, or one grouped card with hairlines inside .group (the iPhone's Home). */
     .fold{width:100%;min-height:52px;display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:start;padding:12px 16px;border:0;border-radius:20px;margin-bottom:12px;font:inherit;font-size:17px;line-height:22px;cursor:pointer;background:var(--card);color:var(--ink)}
     .fold small{display:block;font-size:13px;line-height:18px;color:var(--soft)}
-    .group{background:var(--card);border-radius:20px;overflow:hidden}
+    .group{background:var(--card);border-radius:20px;overflow:hidden;flex-shrink:0}
     .group>*{margin:0 !important;border-radius:0 !important}
     .group>*+*{box-shadow:inset 0 1px 0 var(--line)}
     .group>.fold-open{padding:16px}
@@ -587,7 +587,7 @@ function HomeTab({dark, amount, yearIncome, yearReview, earnings, assets, daysUn
       <MissedPayment dark={dark} onPaidChange={onPaidChange}/>
 
       {/* Two cards, like the iPhone: what is coming and what it is made of, then what you can do. */}
-      <div style={{background:t.bg2,borderRadius:20,marginBottom:16,animation:'fadeUp 0.4s ease both'}}>
+      <div style={{background:t.bg2,borderRadius:20,marginBottom:16,flexShrink:0,animation:'fadeUp 0.4s ease both'}}>
         <div style={{padding:20}}>
           <div style={{fontSize:15,lineHeight:'20px',fontWeight:500,color:t.muted,marginBottom:12}}>Next payment</div>
           <div className="hero-amount" role="img" aria-label={'$'+digits} style={{transition:'filter 0.25s ease',filter:hidden?'blur(22px)':'none',userSelect:'none',WebkitUserSelect:'none',WebkitTouchCallout:'none'}} onPointerDown={()=>{holdAmount.current=setTimeout(toggleHidden,HOLD_MS);}} onPointerUp={()=>clearTimeout(holdAmount.current)} onPointerLeave={()=>clearTimeout(holdAmount.current)} onPointerCancel={()=>clearTimeout(holdAmount.current)} onContextMenu={e=>e.preventDefault()}>
@@ -615,7 +615,7 @@ function HomeTab({dark, amount, yearIncome, yearReview, earnings, assets, daysUn
         <span style={{fontWeight:paid?400:600,color:paid?t.muted:t.accent}}>{paid?'Paid':'Paid yet?'}</span>
       </button>
       <Fold dark={dark} title="Paydays" summary={upcomingPaydays(3).map(d=>d.toLocaleDateString('en-CA',{month:'short',day:'numeric'})).join(', ')}><PaydayCalendar dark={dark}/></Fold>
-      <Fold dark={dark} title="Details" summary="This year, recent payments, tax-time file">
+      <Fold dark={dark} title="Details" summary="This year, tax-time file">
       <div className="home-details" style={{'--card':t.bg}}>
       {/* Monthly amount -- always visible */}
       <div style={{marginTop:24,animation:'fadeUp 0.45s 0.5s ease both'}}>
@@ -643,21 +643,22 @@ function HomeTab({dark, amount, yearIncome, yearReview, earnings, assets, daysUn
 
       {yearReview?.items?.length > 0 && (
         <div style={{marginTop:24,animation:'fadeUp 0.45s 0.5s ease both'}}>
-          <div style={{fontSize:13,fontWeight:600,color:t.muted,marginBottom:6}}>{yearReview.year} in review{yearReview.complete ? '' : ' so far'}</div>
+          <div style={{fontSize:13,fontWeight:600,color:t.muted,marginBottom:6}}>{yearReview.year} in review{yearReview.complete ? '' : ' so far'}, estimated</div>
           <div style={{fontSize:22,fontWeight:700,letterSpacing:'-1px',color:t.text}}>${yearReview.totals.all.toLocaleString('en-CA')}</div>
           <div style={{fontSize:12,color:t.mutedMid,marginTop:4}}>
             ${yearReview.totals.benefits.toLocaleString('en-CA')} benefits, ${yearReview.totals.credits.toLocaleString('en-CA')} credits, ${yearReview.totals.earnings.toLocaleString('en-CA')} work earnings{yearReview.totals.expenses > 0 && `, $${yearReview.totals.expenses.toLocaleString('en-CA')} spent`}
           </div>
           <button onClick={()=>downloadYearReview(yearReview)} style={{marginTop:10,padding:'6px 14px',borderRadius:100,border:`1px solid ${t.border}`,background:'none',cursor:'pointer',fontSize:13,fontWeight:500,color:t.text,fontFamily:'inherit'}}>Download for tax time (CSV)</button>
+          <div style={{fontSize:13,lineHeight:'18px',color:t.mutedMid,marginTop:8}}>Benefits are counted at today's rate. Use your tax slips for the real totals.</div>
         </div>
       )}
 
       {/* Talli is free: payment history is open to everyone (Joshua 2026-11-20). */}
       <div>
-          {/* Stats row */}
+          {/* An estimate: My Self Serve shows only the latest cheque, so past ones are counted at today's rate. */}
           <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:1,marginTop:24,animation:'fadeUp 0.45s 0.5s ease both'}}>
             {[
-              {label:`${new Date().getFullYear()} received`, value:`$${ytd.toLocaleString('en-CA')}`},
+              {label:`${new Date().getFullYear()} so far, estimated`, value:`$${ytd.toLocaleString('en-CA')}`},
               {label:'Monthly amount', value: amount || '$1,060'},
             ].map(({label,value},i)=>(
               <div key={i} style={{padding:'16px 0',borderRight:i===0?`1px solid ${t.border}`:'none',paddingRight:i===0?16:0,paddingLeft:i===1?16:0}}>
@@ -665,26 +666,6 @@ function HomeTab({dark, amount, yearIncome, yearReview, earnings, assets, daysUn
                 <div style={{fontSize:22,fontWeight:700,letterSpacing:'-1px',color:t.text}}>{value}</div>
               </div>
             ))}
-          </div>
-
-          {/* Bar chart */}
-          <div style={{marginTop:24,animation:'fadeUp 0.45s 0.58s ease both'}}>
-            <div style={{fontSize:13,fontWeight:600,color:t.muted,marginBottom:14}}>Recent payments</div>
-            <div style={{display:'flex',gap:6,alignItems:'flex-end',height:56}}>
-              {payments.slice(0,5).map((p,i)=>{
-                const val=parseDollar(p.amount);
-                const max=Math.max(...payments.slice(0,5).map(x=>parseDollar(x.amount)));
-                const pct=val/max;
-                const label=new Date(p.year,p.month,p.day).toLocaleString('en-CA',{month:'short'});
-                return (
-                  <div key={i} style={{flex:1,display:'flex',flexDirection:'column',alignItems:'center',gap:4}}>
-                    <span style={{fontSize:9,fontWeight:600,color:i===0?t.text:t.muted,letterSpacing:'-0.2px'}}>{`$${(parseDollar(p.amount)/1000).toFixed(1)}k`}</span>
-                    <div style={{width:'100%',borderRadius:3,height:Math.round(pct*32),background:i===0?t.accent:t.bg3,opacity:i===0?1:0.55+(0.45*(1-i/5))}}/>
-                    <span style={{fontSize:9,color:t.muted,letterSpacing:'-0.1px'}}>{label}</span>
-                  </div>
-                );
-              })}
-            </div>
           </div>
       </div>
       </div>
@@ -1924,7 +1905,7 @@ function StatusTab({dark, yearIncome, pwdApproved, pwdMedicalDone, pwdStatus, pw
   const reportWindowDate=`${MONTHS[now.getMonth()]} 1–5`;
   const upcoming=[
     ...(pwdApproved?[]:[{label:'Income report window',date:reportWindowDate,warn:!reportFiled,action:!reportFiled,done:reportFiled}]),
-    {label:'T4 slip available',date:'Feb 2027'},
+    {label:'T5007 tax slip',date:'Feb 2027'},
     {label:'PharmaCare renewal',date:'Jun 1'},
   ];
   const reportDue = !pwdApproved && !reportFiled;
