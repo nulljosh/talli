@@ -1,4 +1,5 @@
 // node launch/stills/make.mjs <folder of "ios shots" pictures> <out> [only=ph-1,store-2]
+// only=mac draws the Mac App Store pictures (1280 by 800, the window at its real size) from the "mac shots" pictures.
 // only=readme draws the frames of the README's two GIFs (it also needs the "mac shots" pictures); launch/stills/gif.sh joins them.
 // The App Store pictures (1320 by 2868) and the Product Hunt pictures (2540 by 1520, shown at half that), drawn with
 // Chrome from the icon's own scene. The phone screens are the app on made-up numbers.
@@ -24,6 +25,13 @@ const PH = [
   ['ph-3', ['page-Details'], 'What you can<br>still earn.', 'What you have used this year, and what is left before your cheque changes.', 'dawn'],
   ['ph-4', ['dark-paid', 'light-tab1'], 'Free, everywhere.', 'iPhone, iPad, Mac, Apple Watch and the web. No ads, open code.', 'night'],
 ];
+const MAC = [
+  ['mac-store-1', 'ui-1-main', 'Your next<br>cheque.', 'The day, the amount and what is in it.', 'dawn'],
+  ['mac-store-2', 'ui-3-messages', 'Every ministry<br>letter.', 'One clean list. No portal.', 'dawn'],
+  ['mac-store-3', 'ui-details', 'What you can<br>still earn.', 'Before it changes your cheque.', 'dawn'],
+  ['mac-store-4', 'ui-status-money-tools', 'Find what you<br>are missing.', 'BC and federal benefits, in a few questions.', 'night'],
+  ['mac-store-5', 'ui-1-main-dark', 'Free, day<br>and night.', 'No ads, and the code is open.', 'night'],
+];
 // The README's GIFs: the iPhone's tabs, then the Mac's
 const README = [
   ...[['light-tomorrow'], ['light-tab1'], ['light-tab2'], ['page-Paydays'], ['dark-paid', 'night']].map(([s, v = 'dawn'], i) => [`ios-${i + 1}`, s, v]),
@@ -47,13 +55,18 @@ function ph([, shot, big, small, v, icon]) {
   return [1270, 760, 2, `<style>${css}body{width:1270px;height:760px;background:${sky(v, 94)}}.copy{position:absolute;left:80px;top:0;bottom:${icon ? 190 : 170}px;width:${two ? 480 : 600}px;display:flex;flex-direction:column;justify-content:center}h1{font-size:72px;line-height:74px;letter-spacing:-.018em}p{margin-top:22px;font-size:27px;line-height:36px}</style>${r}${phones}${h}<div class="copy">${mark}<h1>${big}</h1><p>${small}</p></div>`];
 }
 
+function mac([, shot, big, small, v], i) {
+  const [r, h] = land(v, -300 - i * 90, 2100, 50, 150);
+  return [1280, 800, 1, `<style>${css}body{width:1280px;height:800px;background:${sky(v, 94)}}.copy{position:absolute;left:88px;top:0;bottom:170px;width:540px;display:flex;flex-direction:column;justify-content:center}h1{font-size:72px;line-height:76px;letter-spacing:-.018em}p{margin-top:20px;font-size:26px;line-height:36px}</style>${r}${h}<img src="${pic(shot)}" style="position:absolute;left:712px;top:104px;width:480px;border-radius:26px;box-shadow:0 0 0 1px rgba(6,20,44,.35),0 30px 70px rgba(6,36,74,.5)"><div class="copy"><h1>${big}</h1><p>${small}</p></div>`];
+}
+
 function readme([name, shot, v]) {
   const mac = name.startsWith('mac'), w = mac ? 640 : 400, [r, h] = land(v, mac ? -160 : -260, mac ? 960 : 920, mac ? 60 : 40, mac ? 110 : 84);
   const app = mac ? `<img src="${pic(shot)}" style="position:absolute;left:80px;top:94px;width:480px;border-radius:26px;box-shadow:0 24px 60px rgba(6,36,74,.45)">` : phone(shot, 300, 50, 26);
   return [w, 760, 1, `<style>${css}body{width:${w}px;height:760px;background:${sky(v, 94)}}</style>${r}${mac ? h + app : app + h}`];
 }
 
-const jobs = [...STORE.map((s, i) => [s[0], () => store(s, i)]), ...PH.map((s) => [s[0], () => ph(s)]), ...(want.includes('readme') ? README.map((s) => [s[0], () => readme(s), true]) : [])].filter(([n, , extra]) => extra || !want.length || want.includes(n));
+const jobs = [...STORE.map((s, i) => [s[0], () => store(s, i)]), ...PH.map((s) => [s[0], () => ph(s)]), ...(want.includes('mac') ? MAC.map((s, i) => [s[0], () => mac(s, i), true]) : []), ...(want.includes('readme') ? README.map((s) => [s[0], () => readme(s), true]) : [])].filter(([n, , extra]) => extra || !want.length || want.includes(n));
 fs.mkdirSync(out, { recursive: true });
 const prof = fs.mkdtempSync(path.join(os.tmpdir(), 'stills-'));
 const c = spawn(CHROME, ['--headless=new', '--hide-scrollbars', `--user-data-dir=${prof}`, '--remote-debugging-port=0', '--no-first-run', '--force-color-profile=srgb', ...(process.env.CI ? ['--no-sandbox'] : []), 'about:blank'], { stdio: 'ignore' });
