@@ -28,5 +28,10 @@
   "Log Out": "تسجيل الخروج",
   "Tap to regenerate": "اضغط لإعادة الإنشاء",
   "No messages": "لا توجد رسائل",
-  "Got it": "حسنًا"
+  "Got it": "حسنًا",
+  "Next payment": "الدفعة القادمة",
+  "Today": "اليوم",
+  "Tomorrow": "غدًا",
+  "in %lld days": "خلال %lld يومًا",
+  "%@ payment": "دفعة %@"
 }

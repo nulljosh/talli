@@ -48,5 +48,10 @@
   "Tap to regenerate": "Tap to regenerate",
   "Used to file your monthly report. Stored only in this device's keychain.": "Used to file your monthly report. Stored only in this device's keychain.",
   "No messages": "No messages",
-  "Got it": "Got it"
+  "Got it": "Got it",
+  "Next payment": "Next payment",
+  "Today": "Today",
+  "Tomorrow": "Tomorrow",
+  "in %lld days": "in %lld days",
+  "%@ payment": "%@ payment"
 }

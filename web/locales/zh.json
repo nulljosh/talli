@@ -28,5 +28,10 @@
   "Log Out": "退出登录",
   "Tap to regenerate": "轻点以重新生成",
   "No messages": "没有消息",
-  "Got it": "知道了"
+  "Got it": "知道了",
+  "Next payment": "下次付款",
+  "Today": "今天",
+  "Tomorrow": "明天",
+  "in %lld days": "%lld 天后",
+  "%@ payment": "%@付款"
 }
