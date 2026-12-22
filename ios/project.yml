@@ -24,6 +24,7 @@ targets:
       - Views
       - Talli
       - Assets.xcassets
+      - Scene.xcassets
       - ContentView.swift
       - KeychainHelper.swift
       - PrivacyInfo.xcprivacy
@@ -61,6 +62,9 @@ targets:
           - "*.yml"
           - "*.md"
           - "*.svg"
+      # The sky and hills, one copy for the app, the widgets and the Watch
+      - path: Views/SkyScene.swift
+      - path: Scene.xcassets
     settings:
       GENERATE_INFOPLIST_FILE: YES
       INFOPLIST_KEY_CFBundleDisplayName: Talli Widgets
@@ -94,6 +98,9 @@ targets:
           - "*.md"
           - "*.svg"
           - fastlane
+      # The sky and hills, one copy for the app, the widgets and the Watch
+      - path: Views/SkyScene.swift
+      - path: Scene.xcassets
     settings:
       GENERATE_INFOPLIST_FILE: YES
       INFOPLIST_KEY_CFBundleDisplayName: Talli
