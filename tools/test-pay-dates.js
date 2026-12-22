@@ -112,7 +112,7 @@ t('year review mid-year only counts what already landed', () => {
   assert.strictEqual(r.year, 2026);
   assert.strictEqual(r.complete, false);
   assert.strictEqual(r.totals.benefits, 1000 * 9); // Oct 21 hasn't landed yet
-  assert.strictEqual(r.items.every((i) => i.what === 'PWD assistance'), true); // $0 CDB lines dropped
+  assert.strictEqual(r.items.every((i) => i.what === 'PWD assistance (estimate)'), true); // $0 CDB lines dropped; today's rate, never passed off as history
 });
 
 t('lastIssuedDate reads the previous cheque off Payment Info, or null', () => {
