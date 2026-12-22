@@ -1,78 +1,68 @@
 # Talli Roadmap
 
-Talli is free and stays free. The job is accuracy: what lands, when, and what you are allowed to earn. History lives in git. Store state comes from `asc versions list --app 6782366555`, never from this file.
+Talli is free and stays free. The job is accuracy: what lands, when, and what you may still earn. History lives in git, and store state comes from `asc versions list --app 6782366555`, never from this file.
 
-## Now (4.0.x)
-- [ ] Verify the account contribution figures against the real account (#57, Joshua's login).
+**How the numbers work.** Each number is a step with one theme. Steps are not store versions: an app gets a new version when its own code changes. A step counts as done only when it is live, has a test, and somebody used it on the real thing (QA: the page or app opened, photographed, and tried, not only the tests). Nothing goes in that shows a guess as a fact.
 
-## 4.1 Money log
-Built 2026-11-15: earnings limit bar on Home (iPhone, web) and in the new "Money in and out" tool (iPhone, Mac), earnings and expenses logged on every platform through `/api/money-log`, entries cleaned on every save (`cleanEntries`), expenses in the tax-time CSV. Test: `tools/test-money-log.js`.
-- [ ] Ship 4.1.0 to TestFlight (iPhone and Mac) and check the tool on a real device.
-Skipped: receipts, categories, bank import. Entries are read-modify-write, so two devices saving at once can drop one; move to append-only if that ever bites.
+## Now: 4.1
+- [ ] iPhone 4.1.0 on TestFlight with the last fixes, then the App Store (#131, #144). Mac 4.1.0 is with App Store review.
+- [ ] Joshua: check the account contribution figures against the real account (#57).
 
-## 5.0 Every platform, every tool
-- [ ] fr, zh and pa strings complete in the String Catalog, checked by a test. fr done; zh and pa have every plain string, the 20 benefit strings marked `review` each need a human or DeepL pass.
-- [ ] Real-device pass: reminders fire on the day, Watch handoff, vault encryption.
+## 4.2 Cheque days, everywhere
+- [x] A calendar anyone can subscribe to, no account: `/api/open/pay-dates.ics`, with a button on the pay dates page (2026-12-22).
+- [ ] The same button in Paydays on iPhone and Mac.
+- [ ] No "Not up to date" bar. The apps sync by themselves when opened and say something only when the sign-in stops working.
 
-## 6.0 Android
-- [ ] Ship `kmp/` as a signed APK on the GitHub release, same API, same four tabs.
+## 5: your password stays with you
+- [ ] Sign in to My Self Serve from the phone or Mac itself, so the BCeID password never reaches Talli's server. Today the server signs in, with the password encrypted in the session cookie (`src/api.js`). Done when the server has no code that can read a password for an app that has moved over.
+- [ ] French, Chinese and Punjabi complete, the benefit words checked by a person (#91).
+- [ ] On real devices: reminders fire on the day, Watch handoff, the locked papers (#94).
 
-## 7.0 More provinces
-- [ ] (blocked: no Alberta or Ontario account source to read from, 2026-11-01) Province picked at sign-in, rules tested per province like BC. In: "Alberta or Ontario? See your rules" on the iPhone and Mac sign-in screens (next cheque, earnings, reporting, no account). Left: a per-province Home once an AB or ON account source exists.
+## 6: Android
+- [ ] `kmp/` as a signed app on the GitHub release: the same four tabs, the same API (#129).
 
-## 8.0 Reminders that matter
+## 7: Alberta and Ontario at home
+- [ ] A real Home for AISH and ODSP. Their rules and dates are in already; their accounts can't be read yet, so it starts with a cheque amount you type in (#128).
 
-## 9.0 Helpers
+## 8 to 10: nothing missed
+- [ ] 8: every program in the finder has the date its rule was last checked, and a weekly check that its official page hasn't changed.
+- [ ] 9: "What changed": when a rate or rule moves, say what it does to your own cheque.
+- [ ] 10: the monthly report filled in from the money log, ready for you to read and send.
 
-## 10.0 Offline first
+## 11 to 20: depth in BC
+- [ ] 11 to 13: RDSP planner, housing and shelter, moving and crisis help.
+- [ ] 14 to 16: denied, late or cut off: dates, forms and what to say, read by an advocate.
+- [ ] 17 and 18: medical and dental coverage, and what is left of it this year.
+- [ ] 19 and 20: a helper's view for family and caseworkers, and one page to print for an appointment.
 
-## 11 to 20: depth
-- Benefits checker for every federal and BC program a person might be missing.
-- RDSP planner: grants and bonds by year, what to put in to get the most.
-- Housing and shelter rates, moving and crisis supplement guides.
-- Appeals helper: dates, forms, and what to say, reviewed by an advocate.
-- Accessibility audit each major: VoiceOver, Dynamic Type at the largest size, contrast.
+Done when a BC advocate has used it on ten real cases and found nothing wrong.
 
-## 21 to 50: reach
-- Every Canadian province and territory.
-- Advocate and legal clinic directory by city.
-- Plain-language mode for every screen.
-- Community-maintained rule tables with a test for every change.
+## 21 to 30: taxes
+- [ ] The slips you should have, what to claim (disability tax credit, medical costs), and a check that nobody loses a credit by not filing (#142).
+- [ ] Hand the numbers to free filing software. Talli does not file for you: that needs CRA certification.
+
+## 31 to 50: all of Canada
+- [ ] Every province and territory, one data file each, every figure linked to its source and tested.
+- [ ] Income that isn't provincial: CPP disability, EI sickness, OAS and GIS, the child benefit.
+- [ ] Legal and advocate directory by city. A plain-language mode for every screen.
 
 ## 51 to 100: the standard
-- The default place anyone on assistance in Canada checks their money.
-- Open data on cheque dates and rates for any app to use.
-- Partnerships with advocacy groups, still free, still no ads.
-- Each major is one theme, shipped on every platform, tested, and documented.
+- [ ] 51 to 70: rules kept by the people who know them. An advocate suggests a change, a test proves it, and it is live the same day.
+- [ ] 71 to 90: other people's tools run on Talli's open data: libraries, clinics, food banks.
+- [ ] 91 to 99: twelve months with no wrong pay date and no wrong amount.
+- [ ] **100: anyone in Canada on assistance can open Talli, in their language, and see what they are owed, when it comes and what they are missing.**
 
-## Ingested 2026-10-21
+## 101 to 1000: the long road
+One band at a time, and none starts before the one above is true.
+- [ ] 101 to 200: everyone living on a small income in Canada: seniors, students, newcomers, low-wage workers.
+- [ ] 201 to 400: the United States, one state at a time: SSI, SSDI, SNAP, Medicaid, and state tax credits.
+- [ ] 401 to 600: other countries with open rules, starting with the UK, Australia and New Zealand, each run by people who live there.
+- [ ] 601 to 800: from telling to doing. Fill in the form, send it with your yes, and follow it until there is an answer.
+- [ ] 801 to 999: built to last without its maker: a foundation or co-op, public finances, and rule tables any government can publish straight into.
+- [ ] **1000: nobody misses money they are owed because they did not know.**
 
-- On-device Self-Serve login (2026-10-25): today the BCeID password goes through the backend, encrypted in the session cookie, and the server re-logs in on every pull (src/api.js:165). Moving the login and scrape onto the phone would make "Talli never holds your credentials" true, and is the strongest answer to App Review guideline 5.1.1(ix), which otherwise needs an organization developer account for the next update.
+## Joshua decides
+- Rename to "Tali" (#143). The standing answer is no: the name stays Talli.
 
-## Ingested 2026-10-27
-- [ ] (blocked 11-01: the rest wait on Apple) Animated hero for the other apps. Placed and live on 14: Epiphany, Echo, Bugle, Melete, Machaon, Pan, Patois, Temida, Kernel, Eponym, Gastown, Nimble, Icelus, Coda. Waiting for review: Doorstock, Hamurapi, Toroid. No live iOS version yet, so theirs go in with the next version: Horula, Atlin, Plaintxt, Scrounger, Airwell, Blackcomb. Rerun `_attic/store-headers/place.py --go` once they clear.
-
-## Ingested 2026-10-30
-
-## Ingested 2026-11-18
-
-## Ingested 2026-11-23
-
-- [ ] **Talli**: macOS app still behind
-  - It still has the enormous text
-  - And the weird font.
-- [ ] **Talli**: Needs GitHub release refresh
-  - And git version and tag bump
-
-## Ingested 2026-11-30
-- [ ] Extend features: should be able to do your taxes (CRA and Wealthsimple or whatever, America too)
-- [ ] Rename to just "Tali"? (note title was Tali; repo and store name are talli, check asc-name-creator before touching the store)
-
-## Ingested 2026-12-14
-- [ ] (Note "Talli") "Font still weird. Too big too. Maybe we fixed locally, but App Store is still behind." Screenshot of the iPhone Home screen: the next payment amount is a huge condensed face that fills the width. Check whether the fix is in the repo and which build the store has. ~/Documents/Code/notes/attachments/2026-12-14/24179-1.png
-
-## Ingested 2026-12-17
-- [ ] (Note "Talli") Fix huge text and font. Raised again, same as the 2026-12-14 item.
-- [ ] (Note "Talli") Remove "not up to date" at the top. Make it stay synced.
-- [ ] (Note "Talli") QA the Mac app.
-- [ ] (Note "Talli") Create a skill for finding more benefits that can stack. Loop toward a target total (number is in the vault) and keep growing recursively. Also "Ftp". (Question: what is Ftp here?)
+## Not Talli
+- Animated store headers for the other apps (#130). Waiting on Apple for Doorstock, Hamurapi and Toroid. Horula, Atlin, Plain, Scrounger, Airwell and Blackcomb get theirs with their next version. Rerun `_attic/store-headers/place.py --go`.

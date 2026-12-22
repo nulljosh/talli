@@ -19,6 +19,7 @@ const { parseMessages, hasMoreMessages, countMessages } = require('./parse-messa
 const { nextPaymentDate, lastIssuedDate } = require('./pay-dates');
 const helper = require('./programs/helper');
 const { buildOpenData } = require('./programs/open-data');
+const { chequeCalendar } = require('./calendar');
 const { listProvinces } = require('./programs/provinces');
 const { deriveBudget, cleanBudget } = require('./programs/budget');
 const { deriveLife, cleanLife } = require('./programs/lifechange');
@@ -362,12 +363,17 @@ const openRoute = (pick) => (req, res) => {
 const openHeader = (d) => ({ license: d.license, updated: d.updated });
 openRouter.get('/', openRoute((d) => ({ ...openHeader(d), name: d.name, endpoints: {
   '/api/open/pay-dates': 'BC cheque issue dates',
+  '/api/open/pay-dates.ics': 'The same dates as a calendar to subscribe to',
   '/api/open/rates': 'BC and federal rate tables and earnings limits',
   '/api/open/provinces': 'Alberta, Ontario and BC programs, with earnings rules',
   '/api/open/all': 'Everything in one file',
 } })));
 openRouter.get('/all', openRoute((d) => d));
 openRouter.get('/pay-dates', openRoute((d) => ({ ...openHeader(d), ...d.payDates })));
+openRouter.get('/pay-dates.ics', (req, res) => {
+  res.set({ 'Access-Control-Allow-Origin': '*', 'Cache-Control': 'public, max-age=3600', 'Content-Type': 'text/calendar; charset=utf-8', 'Content-Disposition': 'inline; filename="bc-cheque-days.ics"' });
+  res.send(chequeCalendar(buildOpenData().updated));
+});
 openRouter.get('/rates', openRoute((d) => ({ ...openHeader(d), bc: d.bc, federal: d.federal })));
 openRouter.get('/provinces', openRoute((d) => ({ ...openHeader(d), provinces: d.provinces })));
 app.set('trust proxy', 1);
