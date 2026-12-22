@@ -2,7 +2,7 @@
 # sh launch/film/finish.sh <header|search|trailer> <folder of frames> <out>: the video, a still, contact sheets and the numbers.
 set -eu
 FILM=$1 F=$2 OUT=$3; mkdir -p "$OUT"; V="$OUT/talli-$FILM.mp4"
-case $FILM in trailer) CRF=17 RATE=16M EVERY=15 GRID=8 STILL=${STILL:-0000};; *) CRF=15 RATE=40M EVERY=10 GRID=5 STILL=${STILL:-0150};; esac
+case $FILM in trailer) CRF=19 RATE=10M EVERY=15 GRID=8 STILL=${STILL:-0930};; *) CRF=15 RATE=40M EVERY=10 GRID=5 STILL=${STILL:-0150};; esac
 N=$(ls "$F" | grep -c '\.png$'); LAST=$(ls "$F" | sort | tail -1)
 # A whisper of noise (under one step in most places) keeps the big sky gradients from showing bands once they are 8-bit video.
 ffmpeg -y -loglevel error -framerate 30 -i "$F/%04d.png" -vf "scale=out_color_matrix=bt709:out_range=tv,noise=c0s=2:c0f=t,format=yuv420p,setsar=1" \
