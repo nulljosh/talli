@@ -64,3 +64,7 @@ macos/TalliMacLocal.xcodeproj/
 .private/
 scraper-results*.json
 sample-data*.json
+
+# Pictures the Android and Linux apps ship with
+!kmp/composeApp/icon.png
+!kmp/composeApp/src/**/*.png

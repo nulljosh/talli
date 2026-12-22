@@ -17,6 +17,7 @@ kotlin {
         }
         commonTest.dependencies {
             implementation(kotlin("test"))
+            implementation(libs.coroutines.test)
         }
         jvmMain.dependencies { implementation(libs.ktor.cio) }
         androidMain.dependencies { implementation(libs.ktor.okhttp) }
@@ -27,4 +28,8 @@ android {
     namespace = "com.nulljosh.talli.shared"
     compileSdk = 36
     defaultConfig { minSdk = 26 }
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
 }
