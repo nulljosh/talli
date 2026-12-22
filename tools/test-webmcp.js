@@ -5,14 +5,11 @@ const vm = require('vm');
 
 // In-process tests for web/js/webmcp.js:
 //   - the registered tool set is exactly what we intend
-//   - only the two filings are confirmation-gated
+//   - the record of a filing is confirmation-gated
 //   - no credential ever becomes a tool argument
 //
-// The last group is the point of this file. POST /api/submit-report accepts
-// sin/phone/pin in its body, and the tool deliberately does not expose them --
-// the route falls back to the encrypted PIN in the user's profile blob, so the
-// credential never has to enter an agent's context. If someone later "helpfully"
-// adds those arguments, this test fails.
+// The last group is the point of this file: nobody should "helpfully" add a SIN, PIN
+// or password argument, or a tool that files a report for someone.
 
 const ROOT = path.resolve(__dirname, '..');
 const source = fs.readFileSync(path.join(ROOT, 'web/js/webmcp.js'), 'utf8');
@@ -50,7 +47,6 @@ assert.deepStrictEqual(names, [
   'mark_messages_read',
   'mark_payment_paid',
   'mark_taxes_filed',
-  'submit_monthly_report',
 ], 'registered tool set changed');
 
 for (const tool of tools) {
@@ -61,8 +57,8 @@ for (const tool of tools) {
 
 // --- gating -----------------------------------------------------------------
 const gated = tools.filter((t) => t.requiresConfirmation).map((t) => t.name).sort();
-assert.deepStrictEqual(gated, ['mark_taxes_filed', 'submit_monthly_report'],
-  'the confirmation-gated set changed -- both entries are filings, do not ungate them');
+assert.deepStrictEqual(gated, ['mark_taxes_filed'],
+  'the confirmation-gated set changed -- it records a filing, do not ungate it');
 
 // --- credentials never become arguments -------------------------------------
 const FORBIDDEN = ['sin', 'pin', 'password', 'bceid', 'phone'];
@@ -73,15 +69,9 @@ for (const tool of tools) {
   }
 }
 
-// The PIN-setting route must have no tool at all.
-assert.ok(!names.some((n) => /pin/i.test(n)), 'no tool may set the security PIN');
-// Match a quoted request path, not the prose in the file header that explains
-// why this endpoint is deliberately absent.
-assert.ok(!/['"`]\/api\/profile\/pin/.test(source), 'webmcp.js must not call the PIN endpoint');
-
-// submit_monthly_report must offer a dry run -- it is how an agent previews a filing.
-assert.ok(byName.submit_monthly_report.inputSchema.properties.dryRun,
-  'submit_monthly_report must keep its dryRun option');
+// Talli never files the report or touches the PIN.
+assert.ok(!names.some((n) => /pin|submit/i.test(n)), 'no tool may file a report or set a PIN');
+assert.ok(!/['"`]\/api\/(profile\/pin|submit-report)/.test(source), 'webmcp.js must not call those endpoints');
 
 console.log(`✓ webmcp: ${tools.length} tools, ${gated.length} confirmation-gated, no credential arguments`);
 }

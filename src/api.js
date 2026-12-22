@@ -1905,30 +1905,19 @@ app.get('/api/profile', requireAuth, async (req, res) => {
   try {
     const userId = req.session?.userId;
     const profile = await loadUserBlob(userId, 'profile', {});
+    if (profile.encryptedPin) { // saved for a report form that is gone, so nothing needs it any more
+      delete profile.encryptedPin;
+      await saveUserBlob(userId, 'profile', profile);
+    }
     const avatarUrl = await ensureAvatar(userId, profile).catch(() => profile.avatarUrl || null);
     res.json({
       username: req.session.bceidUsername,
       skn: profile.skn || null,
       avatarUrl,
-      pinSet: !!(profile.encryptedPin),
     });
   } catch (err) {
     log('[PROFILE] GET error:', err.message);
-    res.json({ username: req.session?.bceidUsername, skn: null, avatarUrl: null, pinSet: false });
-  }
-});
-
-app.post('/api/profile/pin', requireAuth, async (req, res) => {
-  try {
-    const { pin } = req.body || {};
-    if (!/^\d{4,6}$/.test(pin)) return res.status(400).json({ error: 'PIN must be 4-6 digits' });
-    const userId = req.session?.userId;
-    const existing = await loadUserBlob(userId, 'profile', {});
-    await saveUserBlob(userId, 'profile', { ...existing, encryptedPin: encrypt(pin) });
-    res.json({ pinSet: true });
-  } catch (err) {
-    log('[PROFILE] PIN save error:', err.message);
-    res.status(500).json({ error: 'Failed to save PIN' });
+    res.json({ username: req.session?.bceidUsername, skn: null, avatarUrl: null });
   }
 });
 
@@ -2514,63 +2503,11 @@ app.post('/api/avatar', requireAuth, async (req, res) => {
 });
 
 // Submit monthly report
-let isSubmitting = false;
-app.post('/api/submit-report', scrapeLimiter, requireAuth, async (req, res) => {
-  if (req.session?.isDemo) {
-    return res.json({ success: true, message: 'Demo account: nothing was sent to BC Self-Serve.', preview: 'Demo account: no real report is filed.', submittedAt: new Date().toISOString() });
-  }
-  if (isSubmitting) {
-    return res.status(429).json({ error: 'Submission already in progress' });
-  }
-  isSubmitting = true;
-
-  try {
-    const { sin, phone, pin, dryRun } = req.body || {};
-
-    // PIN is required; load from user's encrypted Blob profile if not provided in request
-    let resolvedPin = pin;
-    if (!resolvedPin) {
-      const profile = await loadUserBlob(req.session?.userId, 'profile', {});
-      if (profile.encryptedPin) resolvedPin = decrypt(profile.encryptedPin);
-    }
-    if (!resolvedPin) {
-      return res.status(400).json({ error: 'PIN required — save your PIN in Account settings' });
-    }
-    // Pass SIN/phone only if explicitly provided -- BC portal uses its own pre-filled values
-    const resolvedSin = sin || null;
-    const resolvedPhone = phone || null;
-
-    // Get login credentials from session
-    let username, password;
-    if (req.session && req.session.authenticated) {
-      username = req.session.bceidUsername;
-      password = decrypt(req.session.bceidPassword);
-    } else if (!IS_PRODUCTION) {
-      username = process.env.BCEID_USERNAME;
-      password = process.env.BCEID_PASSWORD;
-    }
-
-    if (!username || !password) {
-      return res.status(401).json({ error: 'No login credentials available' });
-    }
-
-    const result = await scraper().runSubmitMonthlyReport({
-      username,
-      password,
-      ...(resolvedSin && { sin: resolvedSin }),
-      ...(resolvedPhone && { phone: resolvedPhone }),
-      pin: resolvedPin,
-      dryRun: !!dryRun,
-      headless: true
-    });
-
-    res.json(result);
-  } catch (error) {
-    console.error('[API] submit-report error:', error);
-    res.status(500).json({ success: false, error: safeApiError(error, 'Failed to submit report') });
-  } finally {
-    isSubmitting = false;
-  }
+// Talli does not file the monthly report. It needs a browser the Worker does not have, and it filled in
+// $0 for every kind of income without asking. Older apps still call this, so tell them where to go.
+app.post('/api/submit-report', requireAuth, (req, res) => {
+  const error = "Talli can't file this for you. Open My Self Serve, file the report there, then mark it filed here.";
+  res.json({ success: false, message: error, error, preview: error });
 });
 
 app.get('/api/check', scrapeLimiter, requireAuth, async (req, res) => {

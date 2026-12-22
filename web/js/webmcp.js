@@ -6,13 +6,8 @@
 // state worth reaching into, and fetch() with the session cookie is the whole
 // integration.
 //
-// Two deliberate omissions, both about credentials:
-//   - No tool sets the security PIN (POST /api/profile/pin). An agent choosing
-//     someone's PIN is not a feature.
-//   - submit_monthly_report takes NO sin/phone/pin arguments even though the
-//     route accepts them. The route already falls back to the encrypted PIN in
-//     the user's profile blob, so the credential never has to enter an agent's
-//     context. Do not add those arguments later.
+// No tool files the monthly report, and none takes a SIN, PIN or password: the person
+// files it themselves in My Self Serve.
 (function () {
   const mc = document.modelContext;
   if (!mc?.registerTool) return; // browser without WebMCP support
@@ -117,20 +112,7 @@
     },
 
     // ---- consequential ----------------------------------------------------
-    // Both of these are filings to a government body, or the record of one.
-    {
-      name: 'submit_monthly_report',
-      description: 'Submit the monthly report to the BC self-serve portal. This files a real report with the ministry under the user\'s BCeID. Use dryRun first to see what would be submitted without filing.',
-      requiresConfirmation: true,
-      inputSchema: {
-        type: 'object',
-        properties: {
-          dryRun: { type: 'boolean', description: 'true to walk the portal and report what would be submitted, without submitting' },
-        },
-      },
-      // No sin/phone/pin here on purpose -- see the file header.
-      execute: ({ dryRun } = {}) => post('/api/submit-report', { dryRun: !!dryRun }),
-    },
+    // The record of a filing to a government body.
     {
       name: 'mark_taxes_filed',
       description: 'Replace the list of tax years the user has marked filed. This overwrites the whole list, so include every year that should stay marked.',
