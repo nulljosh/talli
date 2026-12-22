@@ -2396,11 +2396,13 @@ app.get('/api/missed-payment', requireAuth, async (req, res) => {
 });
 
 // Supplements on the calendar (src/programs/supplements.js).
-const supplementsShape = (profile) => ({ profile: cleanSupplements(profile), derived: deriveSupplements(profile) });
+const supplementsShape = (profile, pwd) => ({ profile: cleanSupplements(profile), derived: deriveSupplements(profile, new Date(), { pwd }) });
+const onPwd = async (userId) => hasPwd(await loadUserBlob(userId, 'pwd-profile', {}).catch(() => ({})), PWD_APPROVED);
 
 app.get('/api/supplements', requireAuth, async (req, res) => {
   try {
-    res.json(supplementsShape(await loadUserBlob(req.session?.userId, 'supplements-profile', {})));
+    const userId = req.session?.userId;
+    res.json(supplementsShape(await loadUserBlob(userId, 'supplements-profile', {}), await onPwd(userId)));
   } catch (err) {
     log('[SUPPLEMENTS] GET error:', err.message);
     res.json(supplementsShape({}));
@@ -2411,7 +2413,7 @@ app.post('/api/supplements', requireAuth, async (req, res) => {
   try {
     const saved = cleanSupplements(req.body);
     await saveUserBlob(req.session?.userId, 'supplements-profile', saved);
-    res.json(supplementsShape(saved));
+    res.json(supplementsShape(saved, await onPwd(req.session?.userId)));
   } catch (err) {
     log('[SUPPLEMENTS] POST error:', err.message);
     res.status(500).json({ error: 'Failed to save supplements' });
