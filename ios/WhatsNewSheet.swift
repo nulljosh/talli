@@ -3,7 +3,7 @@ import SwiftUI
 private let whatsNewVersion = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.0"
 private let whatsNewBullets = [
     "What changed: rates and rules that moved, and what they do to your money. It is under Status, Money tools",
-    "A reminder before your dental money runs out",
+    "Supplements say when your dental money runs out",
     "Home asks once if you are on PWD or income assistance. Change it any time in Settings",
     "Talli no longer keeps your SIN, phone number or PIN, and signing out clears the rest",
 ]
