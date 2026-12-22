@@ -31,8 +31,10 @@ test('a mark made before the cheque date does not count', () => {
 });
 
 test('an unfiled report is named as the likely cause', () => {
-  const { missed } = deriveMissedPayment({ ...base, reportMonths: {}, now: day('2026-10-22') });
+  const { missed } = deriveMissedPayment({ ...base, reportMonths: {}, filesReports: true, now: day('2026-10-22') });
   assert.ok(missed.cause.includes('October report'));
+  // People on PWD have no monthly report, so it is never the reason.
+  assert.strictEqual(deriveMissedPayment({ ...base, reportMonths: {}, now: day('2026-10-22') }).missed.cause, null);
 });
 
 test('stops chasing after two weeks', () => {

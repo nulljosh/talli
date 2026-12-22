@@ -564,6 +564,7 @@ function prefill({ pwd, dtc, rdsp, cdb } = {}) {
   const out = {};
   const good = (p, list) => list.includes(p?.status);
   if (good(pwd, ['approved'])) out.status = ['pwd'];
+  if (good(pwd, ['income'])) out.status = ['ia'];
   if (good(dtc, ['approved'])) out.dtc = ['yes'];
   if (good(rdsp, ['account_opened', 'funded', 'active'])) out.rdsp = ['yes'];
   if (good(cdb, ['approved', 'funded'])) out.have = ['cdb'];

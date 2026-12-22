@@ -15,8 +15,9 @@ const monthName = (isoDate) => at(isoDate).toLocaleString('en-CA', { month: 'lon
 const dayText = (isoDate) => at(isoDate).toLocaleString('en-CA', { month: 'long', day: 'numeric' });
 
 // paidMonths is {'YYYY-MM': isoTimestamp}; a mark made on or after the issue date
-// means the money arrived, whatever month key the client used.
-function deriveMissedPayment({ paidMonths = {}, reportMonths = {}, onAssistance = false, now = new Date() } = {}) {
+// means the money arrived, whatever month key the client used. filesReports: only people on
+// regular income assistance have a monthly report, so only they are told about a missed one.
+function deriveMissedPayment({ paidMonths = {}, reportMonths = {}, onAssistance = false, filesReports = false, now = new Date() } = {}) {
   const today = iso(now);
   const known = onAssistance || Object.keys(paidMonths || {}).length > 0;
   if (!known) return { missed: null, watch: [] };
@@ -33,7 +34,7 @@ function deriveMissedPayment({ paidMonths = {}, reportMonths = {}, onAssistance 
     watch,
     missed: {
       due, month: due.slice(0, 7), daysLate: daysBetween(due, today),
-      cause: reportFiled ? null : `Talli has not seen your ${month} report filed. BC holds the cheque when the monthly report is missed, and that is the most common reason a payment does not show.`,
+      cause: !filesReports || reportFiled ? null : `Talli has not seen your ${month} report filed. BC holds the cheque when the monthly report is missed, and that is the most common reason a payment does not show.`,
       steps: [
         'Check your bank account again. Deposits can post late in the day.',
         'Open My Self Serve and look for a message about a hold or a missing document.',

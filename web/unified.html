@@ -499,22 +499,22 @@ function MissedPayment({dark, onPaidChange}) {
     load();
   };
   const when = new Date(m.due+'T12:00:00').toLocaleString('en-CA',{month:'long',day:'numeric'});
-  const pill = (solid) => ({padding:'6px 14px',borderRadius:100,background:solid?t.warning:'none',color:solid?t.bg:t.muted,border:solid?'none':`1px solid ${t.border2}`,fontSize:12,fontWeight:700,fontFamily:'inherit',cursor:'pointer'});
+  const pill = (main) => ({minHeight:48,display:'inline-flex',alignItems:'center',padding:'0 20px',borderRadius:100,background:main?t.accentBg:'none',color:main?t.accent:t.muted,border:main?0:`1px solid ${t.border2}`,fontSize:17,fontWeight:600,fontFamily:'inherit',cursor:'pointer'});
   return (
-    <div style={{background:`${t.warning}14`,border:`1px solid ${t.warning}40`,borderRadius:10,padding:'13px 14px',marginBottom:18,animation:'fadeUp 0.3s ease both'}}>
-      <div style={{fontSize:13,fontWeight:700,color:t.warning}}>{T('Has your cheque arrived?')}</div>
-      <div style={{fontSize:13,color:t.text,marginTop:4,lineHeight:1.45}}>{T('It was due')} {when}{m.daysLate>1?`, ${m.daysLate} ${T('days ago')}`:''}. {T('You have not marked it received.')}</div>
-      <div style={{display:'flex',gap:8,marginTop:10,flexWrap:'wrap'}}>
+    <div style={{background:t.bg2,borderRadius:20,padding:20,marginBottom:16,flexShrink:0,animation:'fadeUp 0.3s ease both'}}>
+      <div style={{fontSize:17,lineHeight:'22px',fontWeight:600}}>{T('Has your cheque arrived?')}</div>
+      <div style={{fontSize:15,lineHeight:'20px',color:t.muted,marginTop:4}}>{T('It was due')} {when}{m.daysLate>1?`, ${m.daysLate} ${T('days ago')}`:''}. {T('You have not marked it received.')}</div>
+      <div style={{display:'flex',gap:8,marginTop:12,flexWrap:'wrap'}}>
         <button onClick={arrived} style={pill(true)}>{T('It arrived')}</button>
         <button onClick={()=>setOpen(!open)} aria-expanded={open} style={pill(false)}>{open?T('Hide'):T('Still missing')}</button>
       </div>
       {open && <div style={{marginTop:12,animation:'fadeIn 0.2s ease both'}}>
-        {m.cause && <div style={{fontSize:12,color:t.text,lineHeight:1.5,marginBottom:8,padding:'8px 10px',borderRadius:8,background:`${t.warning}18`}}>{m.cause}</div>}
+        {m.cause && <div style={{fontSize:15,lineHeight:'20px',marginBottom:12}}>{m.cause}</div>}
         <ol style={{margin:0,paddingInlineStart:18,fontSize:13,color:t.mutedMid,lineHeight:1.5}}>{m.steps.map((s,i)=><li key={i} style={{marginBottom:4}}>{s}</li>)}</ol>
         <div style={{marginTop:10,padding:'10px 12px',borderRadius:8,border:`1px solid ${t.border2}`}}>
           <div style={{fontSize:13,fontWeight:600,color:t.muted,marginBottom:4}}>{T('What to say')}</div>
           <div style={{fontSize:13,color:t.text,lineHeight:1.5}}>{m.say}</div>
-          <button onClick={()=>navigator.clipboard?.writeText(m.say).then(()=>{setCopied(true);setTimeout(()=>setCopied(false),1500);}).catch(()=>{})} style={{...pill(false),marginTop:8,padding:'4px 11px',fontSize:11}}>{copied?T('Copied'):T('Copy')}</button>
+          <button onClick={()=>navigator.clipboard?.writeText(m.say).then(()=>{setCopied(true);setTimeout(()=>setCopied(false),1500);}).catch(()=>{})} style={{...pill(false),marginTop:8}}>{copied?T('Copied'):T('Copy')}</button>
         </div>
         <div style={{display:'flex',gap:8,marginTop:12,flexWrap:'wrap'}}>
           <a href={`tel:${m.phone}`} style={{...pill(true),textDecoration:'none'}}>{T('Call')} {m.phone}</a>
@@ -525,7 +525,7 @@ function MissedPayment({dark, onPaidChange}) {
   );
 }
 
-function HomeTab({dark, amount, yearIncome, yearReview, earnings, assets, daysUntil, paymentDate, paid, onPaidChange, reportMonths, onSubmitReport, onMarkFiled, pwdApproved}) {
+function HomeTab({dark, amount, yearIncome, yearReview, earnings, assets, daysUntil, paymentDate, paid, onPaidChange, reportMonths, onSubmitReport, onMarkFiled, pwdApproved, assistance, onAssistance}) {
   const t = tk(dark);
   const [loaded, setLoaded] = useState(false);
   const [bounce, setBounce] = useState(false);
@@ -584,6 +584,16 @@ function HomeTab({dark, amount, yearIncome, yearReview, earnings, assets, daysUn
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="11" fill={t.gold}/><path d="M7 12.5l3.5 3.5L17 9" stroke="#0A2850" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"/></svg>
         <span style={{fontSize:15}}>Report filed this month</span>
       </div>}
+      {/* Asked once. undefined means the server has not said yet; null means nobody has answered. */}
+      {assistance===null&&<div style={{background:t.bg2,borderRadius:20,padding:20,marginBottom:16,flexShrink:0}}>
+        <div style={{fontSize:17,lineHeight:'22px',fontWeight:600}}>Do you have PWD status?</div>
+        <div style={{fontSize:15,lineHeight:'20px',color:t.muted,margin:'4px 0 12px'}}>Without it, there's a report to file every month. You can change this in Settings.</div>
+        <div style={{display:'flex',flexWrap:'wrap',gap:8}}>
+          {[['pwd',"Yes, I'm on PWD"],['income','No, income assistance']].map(([kind,label])=>(
+            <button key={kind} onClick={()=>onAssistance(kind)} style={{minHeight:48,padding:'0 20px',borderRadius:100,border:0,background:t.accentBg,color:t.accent,font:'inherit',fontSize:17,fontWeight:600,cursor:'pointer'}}>{label}</button>
+          ))}
+        </div>
+      </div>}
       <MissedPayment dark={dark} onPaidChange={onPaidChange}/>
 
       {/* Two cards, like the iPhone: what is coming and what it is made of, then what you can do. */}
@@ -599,7 +609,7 @@ function HomeTab({dark, amount, yearIncome, yearReview, earnings, assets, daysUn
           </div>
         </div>
         {yearIncome?.pwdMonthly > 0 && <div style={{borderTop:`1px solid ${t.border2}`,marginLeft:20,padding:'16px 20px 16px 0',display:'grid',gap:12,fontSize:15,lineHeight:'20px'}}>
-          {[['Disability assistance',yearIncome.pwdMonthly],['Canada Disability Benefit',yearIncome.cdbMonthly]].filter(x=>x[1]>0).map(([k,v])=>(
+          {[[yearIncome.kind==='income'?'Income assistance':'Disability assistance',yearIncome.pwdMonthly],['Canada Disability Benefit',yearIncome.cdbMonthly]].filter(x=>x[1]>0).map(([k,v])=>(
             <div key={k} style={{display:'flex',justifyContent:'space-between',gap:12}}><span style={{color:t.muted}}>{k}</span><span style={{fontVariantNumeric:'tabular-nums'}}>${v.toLocaleString('en-CA',{minimumFractionDigits:Number.isInteger(v)?0:2,maximumFractionDigits:2})}</span></div>
           ))}
         </div>}
@@ -1780,7 +1790,7 @@ function BenniesSection({dark, yearIncome, applications, appsSummary, appsOpen})
   return (
     <div style={{animation:'fadeIn 0.2s ease both'}}>
       <div style={{display:'grid',gridTemplateColumns:'1fr 1fr 1fr',gap:1,marginBottom:20,border:`1px solid ${t.border}`,borderRadius:10,overflow:'hidden'}}>
-        {[['PWD monthly',(n=>'$'+n.toLocaleString('en-CA',{minimumFractionDigits:Number.isInteger(n)?0:2,maximumFractionDigits:2}))(pwdMonthly)],['CDB monthly',(n=>'$'+n.toLocaleString('en-CA',{minimumFractionDigits:Number.isInteger(n)?0:2,maximumFractionDigits:2}))(cdbMonthly)],['Total monthly',(n=>'$'+n.toLocaleString('en-CA',{minimumFractionDigits:Number.isInteger(n)?0:2,maximumFractionDigits:2}))(totalMonthly)]].map(([label,val],i)=>(
+        {[[yearIncome?.kind==='income'?'Assistance monthly':'PWD monthly',(n=>'$'+n.toLocaleString('en-CA',{minimumFractionDigits:Number.isInteger(n)?0:2,maximumFractionDigits:2}))(pwdMonthly)],['CDB monthly',(n=>'$'+n.toLocaleString('en-CA',{minimumFractionDigits:Number.isInteger(n)?0:2,maximumFractionDigits:2}))(cdbMonthly)],['Total monthly',(n=>'$'+n.toLocaleString('en-CA',{minimumFractionDigits:Number.isInteger(n)?0:2,maximumFractionDigits:2}))(totalMonthly)]].map(([label,val],i)=>(
           <div key={i} style={{padding:'14px 12px',background:t.bg2}}>
             <div style={{fontSize:13,fontWeight:500,color:t.muted,marginBottom:6}}>{label}</div>
             <div style={{fontSize:17,fontWeight:700,letterSpacing:'-0.5px',color:t.text}}>{val}</div>
@@ -1876,7 +1886,7 @@ function BenniesSection({dark, yearIncome, applications, appsSummary, appsOpen})
 // ════════════════════════════════════════════════════
 // STATUS TAB
 // ════════════════════════════════════════════════════
-function StatusTab({dark, yearIncome, pwdApproved, pwdMedicalDone, pwdStatus, pwdDeniedDate, rdspStatus, rdspAccountOpenedDate, rdspAccountNumber, cdbStatus, cdbAppliedDate, cdbApprovalDate, cdbMonthlyAmount, cdbRetroactiveEligible, cgeb, skn, onSubmitReport, onPwdResubmit, reportMonths, username, pinSet, onSetPin}) {
+function StatusTab({dark, assistance, yearIncome, pwdApproved, pwdMedicalDone, pwdStatus, pwdDeniedDate, rdspStatus, rdspAccountOpenedDate, rdspAccountNumber, cdbStatus, cdbAppliedDate, cdbApprovalDate, cdbMonthlyAmount, cdbRetroactiveEligible, cgeb, skn, onSubmitReport, onPwdResubmit, reportMonths, username, pinSet, onSetPin}) {
   const t = tk(dark);
   const now = new Date();
   const monthKey = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`;
@@ -1910,9 +1920,9 @@ function StatusTab({dark, yearIncome, pwdApproved, pwdMedicalDone, pwdStatus, pw
         </div>
         <div style={{flex:1,minWidth:0}}>
           <div style={{fontSize:13,fontWeight:700,color:t.text,letterSpacing:'-0.2px'}}>{isDenied?'PWD Application Denied':'Active, receiving benefits'}</div>
-          <div style={{fontSize:12,color:t.mutedMid,marginTop:2}}>{isDenied?'Your deadline is in your decision letter':(pwdApproved?`PWD approved${cdbStatus==='approved'||cdbStatus==='funded'?' · CDB approved':''}`:`PWD application in progress · Step ${pwdMedicalDone?'3':'2'} of 4`)}</div>
+          <div style={{fontSize:12,color:t.mutedMid,marginTop:2}}>{isDenied?'Your deadline is in your decision letter':assistance==='income'?'Income assistance':(pwdApproved?`PWD approved${cdbStatus==='approved'||cdbStatus==='funded'?' · CDB approved':''}`:`PWD application in progress · Step ${pwdMedicalDone?'3':'2'} of 4`)}</div>
         </div>
-        <div style={{fontSize:11,fontWeight:600,color:isDenied?t.error:t.accent,background:isDenied?`${t.error}18`:`${t.accent}18`,padding:'3px 9px',borderRadius:100,flexShrink:0}}>{isDenied?'Denied':isResubmitted?'Resubmitted':pwdApproved?'Approved':pwdMedicalDone?'With ministry':'In review'}</div>
+        <div style={{fontSize:11,fontWeight:600,color:isDenied?t.error:t.accent,background:isDenied?`${t.error}18`:`${t.accent}18`,padding:'3px 9px',borderRadius:100,flexShrink:0}}>{isDenied?'Denied':isResubmitted?'Resubmitted':pwdApproved?'Approved':assistance==='income'?'Active':pwdMedicalDone?'With ministry':'In review'}</div>
       </div>
 
       {/* Denied CTA */}
@@ -1927,9 +1937,9 @@ function StatusTab({dark, yearIncome, pwdApproved, pwdMedicalDone, pwdStatus, pw
       </div>}
 
       <BenniesSection dark={dark} yearIncome={yearIncome} appsOpen={isDenied}
-        appsSummary={'PWD '+(isDenied?'denied':pwdApproved?'approved':pwdMedicalDone?'with the ministry':'in review')+', RDSP, DTC, CDB'}
+        appsSummary={assistance==='income'?'RDSP, DTC, CDB':'PWD '+(isDenied?'denied':pwdApproved?'approved':pwdMedicalDone?'with the ministry':'in review')+', RDSP, DTC, CDB'}
         applications={<>
-      <Fold dark={dark} title="PWD application" summary={isDenied?'Denied':pwdApproved?'Approved':pwdMedicalDone?'With the ministry':'Medical review in progress'} defaultOpen={isDenied}>
+      {assistance!=='income'&&<Fold dark={dark} title="PWD application" summary={isDenied?'Denied':pwdApproved?'Approved':pwdMedicalDone?'With the ministry':'Medical review in progress'} defaultOpen={isDenied}>
       <div style={{marginBottom:28}}>
         <div style={{fontSize:13,fontWeight:600,color:t.muted,marginBottom:16}}>PWD Application</div>
         <div style={{borderLeft:`1.5px solid ${t.border}`,marginLeft:5,paddingLeft:18}}>
@@ -1952,7 +1962,7 @@ function StatusTab({dark, yearIncome, pwdApproved, pwdMedicalDone, pwdStatus, pw
         </div>
       </div>
 
-      </Fold>
+      </Fold>}
 
       <Fold dark={dark} title="RDSP application" summary={({pending:'Not started',dtc_required:'Needs the DTC first',account_opened:'Account opened',funded:'Funded',active:'Active'})[rdspStatus]||'Not started'}>
       <div style={{marginBottom:28}}>
@@ -2228,7 +2238,7 @@ function MessagesTab({dark, messages, readIds, onRead, onRefresh}) {
 // ════════════════════════════════════════════════════
 // SETTINGS TAB
 // ════════════════════════════════════════════════════
-function SettingsTab({dark, username, avatarUrl, onAvatarRefresh, refreshing, avatarError, setAvatarError, onLogout, onAvatarBroken}) {
+function SettingsTab({dark, assistance, onAssistance, username, avatarUrl, onAvatarRefresh, refreshing, avatarError, setAvatarError, onLogout, onAvatarBroken}) {
   const t = tk(dark);
   const [imgError, setImgError] = useState(false);
   useEffect(() => { setImgError(false); }, [avatarUrl]);
@@ -2262,6 +2272,19 @@ function SettingsTab({dark, username, avatarUrl, onAvatarRefresh, refreshing, av
         <div className="group"><Row label="BCeID" value={username || '--'} /><Row label="Data source" value="BC Self-Serve" /></div>
       </div>
 
+      {/* Which assistance: decides whether there is a monthly report */}
+      <div style={{marginBottom:24}}>
+        <div id="assistance-label" style={{fontSize:13,fontWeight:600,color:t.muted,margin:'0 0 8px 16px'}}>Assistance</div>
+        <div className="group" role="radiogroup" aria-labelledby="assistance-label">
+          {[['pwd','PWD','No monthly report'],['income','Income assistance','A report to file every month']].map(([kind,label,note])=>(
+            <button key={kind} className="fold" role="radio" aria-checked={assistance===kind} onClick={()=>onAssistance(kind)}>
+              <span>{label}<small>{note}</small></span>
+              {assistance===kind&&<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke={t.accent} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>}
+            </button>
+          ))}
+        </div>
+      </div>
+
       {/* Sign out */}
       <button onClick={onLogout} className="fold" style={{justifyContent:'center',color:t.error}}>
         Sign out
@@ -2278,7 +2301,7 @@ function SettingsTab({dark, username, avatarUrl, onAvatarRefresh, refreshing, av
 const TAB_ORDER = ['home','status','messages','settings'];
 const urlParam = (k) => new URLSearchParams(window.location.search).get(k);
 
-function Screen({dark, amount, yearIncome, yearReview, earnings, assets, daysUntil, paymentDate, payDateObj, paid, onPaidChange, messages, readIds, onRead, onRefresh, pwdApproved, pwdMedicalDone, pwdStatus, pwdDeniedDate, rdspStatus, rdspAccountOpenedDate, rdspAccountNumber, cdbStatus, cdbAppliedDate, cdbApprovalDate, cdbMonthlyAmount, cdbRetroactiveEligible, cgeb, username, onLogout, avatarUrl, onAvatarClick, onAvatarBroken, avatarError, setAvatarError, skn, reportMonths, onMarkFiled, onPwdResubmitted, pinSet, setPinSet, showPinSheet, setShowPinSheet}) {
+function Screen({dark, amount, yearIncome, yearReview, earnings, assets, daysUntil, paymentDate, payDateObj, paid, onPaidChange, messages, readIds, onRead, onRefresh, pwdApproved, pwdMedicalDone, pwdStatus, pwdDeniedDate, rdspStatus, rdspAccountOpenedDate, rdspAccountNumber, cdbStatus, cdbAppliedDate, cdbApprovalDate, cdbMonthlyAmount, cdbRetroactiveEligible, cgeb, assistance, onAssistance, username, onLogout, avatarUrl, onAvatarClick, onAvatarBroken, avatarError, setAvatarError, skn, reportMonths, onMarkFiled, onPwdResubmitted, pinSet, setPinSet, showPinSheet, setShowPinSheet}) {
   const t = tk(dark);
   const [tab, setTab] = useState(() => TAB_ORDER.includes(urlParam('tab')) ? urlParam('tab') : 'home');
   const [showSubmit, setShowSubmit] = useState(false);
@@ -2322,10 +2345,10 @@ function Screen({dark, amount, yearIncome, yearReview, earnings, assets, daysUnt
       </div>}
       <div style={{height:'max(env(safe-area-inset-top,0px),16px)',flexShrink:0}}/>
 
-      {tab==='home'     &&<HomeTab     dark={dark} amount={amount} yearIncome={yearIncome} yearReview={yearReview} earnings={earnings} assets={assets} daysUntil={daysUntil} paymentDate={paymentDate} paid={paid} onPaidChange={onPaidChange} reportMonths={reportMonths} onSubmitReport={()=>setShowSubmit(true)} onMarkFiled={onMarkFiled} pwdApproved={pwdApproved}/>}
-      {tab==='status'   &&<StatusTab   dark={dark} yearIncome={yearIncome} pwdApproved={pwdApproved} pwdMedicalDone={pwdMedicalDone} pwdStatus={pwdStatus} pwdDeniedDate={pwdDeniedDate} rdspStatus={rdspStatus} rdspAccountOpenedDate={rdspAccountOpenedDate} rdspAccountNumber={rdspAccountNumber} cdbStatus={cdbStatus} cdbAppliedDate={cdbAppliedDate} cdbApprovalDate={cdbApprovalDate} cdbMonthlyAmount={cdbMonthlyAmount} cdbRetroactiveEligible={cdbRetroactiveEligible} cgeb={cgeb} skn={skn} onSubmitReport={()=>setShowSubmit(true)} onPwdResubmit={()=>setShowPwdResubmit(true)} reportMonths={reportMonths} username={username} pinSet={pinSet} onSetPin={()=>setShowPinSheet(true)}/>}
+      {tab==='home'     &&<HomeTab     dark={dark} amount={amount} yearIncome={yearIncome} yearReview={yearReview} earnings={earnings} assets={assets} daysUntil={daysUntil} paymentDate={paymentDate} paid={paid} onPaidChange={onPaidChange} reportMonths={reportMonths} onSubmitReport={()=>setShowSubmit(true)} onMarkFiled={onMarkFiled} pwdApproved={pwdApproved} assistance={assistance} onAssistance={onAssistance}/>}
+      {tab==='status'   &&<StatusTab   dark={dark} assistance={assistance} yearIncome={yearIncome} pwdApproved={pwdApproved} pwdMedicalDone={pwdMedicalDone} pwdStatus={pwdStatus} pwdDeniedDate={pwdDeniedDate} rdspStatus={rdspStatus} rdspAccountOpenedDate={rdspAccountOpenedDate} rdspAccountNumber={rdspAccountNumber} cdbStatus={cdbStatus} cdbAppliedDate={cdbAppliedDate} cdbApprovalDate={cdbApprovalDate} cdbMonthlyAmount={cdbMonthlyAmount} cdbRetroactiveEligible={cdbRetroactiveEligible} cgeb={cgeb} skn={skn} onSubmitReport={()=>setShowSubmit(true)} onPwdResubmit={()=>setShowPwdResubmit(true)} reportMonths={reportMonths} username={username} pinSet={pinSet} onSetPin={()=>setShowPinSheet(true)}/>}
       {tab==='messages' &&<MessagesTab dark={dark} messages={messages} readIds={readIds} onRead={onRead} onRefresh={onRefresh}/>}
-      {tab==='settings' &&<SettingsTab dark={dark} username={username} avatarUrl={avatarUrl} onAvatarBroken={onAvatarBroken} onAvatarRefresh={doRefresh} refreshing={refreshing} avatarError={avatarError} setAvatarError={setAvatarError} onLogout={onLogout}/>}
+      {tab==='settings' &&<SettingsTab dark={dark} assistance={assistance} onAssistance={onAssistance} username={username} avatarUrl={avatarUrl} onAvatarBroken={onAvatarBroken} onAvatarRefresh={doRefresh} refreshing={refreshing} avatarError={avatarError} setAvatarError={setAvatarError} onLogout={onLogout}/>}
 
       <TabBar tab={tab} setTab={setTab} dark={dark} msgBadge={unread} holds={{messages:markAllRead, home:onRefresh}}/>
       {showSubmit&&<SubmitReportModal dark={dark} skn={skn} pinSet={pinSet} onPinSaved={()=>setPinSet(true)} onClose={()=>setShowSubmit(false)}/>}
@@ -2354,6 +2377,7 @@ function App() {
   const [pwdApproved, setPwdApproved] = useState(false);
   const [pwdMedicalDone, setPwdMedicalDone] = useState(false);
   const [pwdStatus, setPwdStatus] = useState('approved');
+  const [assistance, setAssistance] = useState(undefined);
   const [pwdDeniedDate, setPwdDeniedDate] = useState(null);
   const [rdspStatus, setRdspStatus] = useState('pending');
   const [rdspAccountOpenedDate, setRdspAccountOpenedDate] = useState(null);
@@ -2438,6 +2462,7 @@ function App() {
       setPwdApproved(json.uiConfig?.pwdApproved||false);
       setPwdMedicalDone(json.uiConfig?.pwdMedicalDone||false);
       setPwdStatus(json.uiConfig?.pwdStatus||'approved');
+      setAssistance(json.uiConfig?.assistance);
       setPwdDeniedDate(json.uiConfig?.pwdDeniedDate||null);
       setRdspStatus(json.uiConfig?.rdspStatus||'pending');
       setRdspAccountOpenedDate(json.uiConfig?.rdspAccountOpenedDate||null);
@@ -2547,6 +2572,14 @@ function App() {
     } catch(e){}
   };
 
+  // PWD or regular income assistance. The amounts and the monthly report depend on it, so load them again.
+  const handleAssistance = async (kind) => {
+    const r = await fetch('/api/pwd-profile',{method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify({status:kind==='pwd'?'approved':'income'})}).catch(()=>null);
+    if (!r || !r.ok) return;
+    setAssistance(kind);
+    loadData();
+  };
+
   // Tools that write money data (Status, Money tools) ask Home to reload its totals.
   useEffect(() => {
     const reload = () => loadData();
@@ -2556,7 +2589,7 @@ function App() {
 
   return (
     <>
-    <Screen dark={dark} amount={amount} yearIncome={yearIncome} yearReview={yearReview} earnings={earnings} assets={assets} daysUntil={daysUntil} paymentDate={paymentDate} payDateObj={payDateObj} paid={paid} onPaidChange={handlePaidChange} messages={messages} readIds={readIds} onRead={mergeReadIds} onRefresh={loadData} pwdApproved={pwdApproved} pwdMedicalDone={pwdMedicalDone} pwdStatus={pwdStatus} pwdDeniedDate={pwdDeniedDate} rdspStatus={rdspStatus} rdspAccountOpenedDate={rdspAccountOpenedDate} rdspAccountNumber={rdspAccountNumber} cdbStatus={cdbStatus} cdbAppliedDate={cdbAppliedDate} cdbApprovalDate={cdbApprovalDate} cdbMonthlyAmount={cdbMonthlyAmount} cdbRetroactiveEligible={cdbRetroactiveEligible} cgeb={cgeb} username={username} onLogout={handleLogout} avatarUrl={avatarUrl} onAvatarClick={handleAvatarClick} onAvatarBroken={handleAvatarBroken} setAvatarError={setAvatarError} skn={skn} reportMonths={reportMonths} onMarkFiled={handleMarkFiled} onPwdResubmitted={handlePwdResubmitted} pinSet={pinSet} setPinSet={setPinSet} showPinSheet={showPinSheet} setShowPinSheet={setShowPinSheet}/>
+    <Screen dark={dark} amount={amount} yearIncome={yearIncome} yearReview={yearReview} earnings={earnings} assets={assets} daysUntil={daysUntil} paymentDate={paymentDate} payDateObj={payDateObj} paid={paid} onPaidChange={handlePaidChange} messages={messages} readIds={readIds} onRead={mergeReadIds} onRefresh={loadData} pwdApproved={pwdApproved} pwdMedicalDone={pwdMedicalDone} pwdStatus={pwdStatus} pwdDeniedDate={pwdDeniedDate} rdspStatus={rdspStatus} rdspAccountOpenedDate={rdspAccountOpenedDate} rdspAccountNumber={rdspAccountNumber} cdbStatus={cdbStatus} cdbAppliedDate={cdbAppliedDate} cdbApprovalDate={cdbApprovalDate} cdbMonthlyAmount={cdbMonthlyAmount} cdbRetroactiveEligible={cdbRetroactiveEligible} cgeb={cgeb} assistance={assistance} onAssistance={handleAssistance} username={username} onLogout={handleLogout} avatarUrl={avatarUrl} onAvatarClick={handleAvatarClick} onAvatarBroken={handleAvatarBroken} setAvatarError={setAvatarError} skn={skn} reportMonths={reportMonths} onMarkFiled={handleMarkFiled} onPwdResubmitted={handlePwdResubmitted} pinSet={pinSet} setPinSet={setPinSet} showPinSheet={showPinSheet} setShowPinSheet={setShowPinSheet}/>
     </>
   );
 }
