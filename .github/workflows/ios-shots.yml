@@ -37,17 +37,29 @@ jobs:
           shot() { local n=$1; shift; xcrun simctl launch --terminate-running-process "$D" $ID UITEST_SNAPSHOT -whats_new_seen_version "$V" "$@" > /dev/null; sleep 8; xcrun simctl io "$D" screenshot "out/$n.png"; }
           xcrun simctl ui "$D" appearance light; sleep 20
           shot warmup; rm out/warmup.png
-          shot light-far -demoDays 31; shot light-tomorrow; shot light-today -demoDays 0
+          shot light-far -demoDays 31; shot light-tomorrow; shot light-today -demoDays 0; shot light-paid -demoDays 29 -demoPaid YES
           for t in 1 2 3; do shot light-tab$t -demoTab $t; done
-          xcrun simctl ui "$D" appearance dark; shot dark-far -demoDays 31
+          xcrun simctl ui "$D" appearance dark; shot dark-far -demoDays 31; shot dark-paid -demoDays 29 -demoPaid YES
           xcrun simctl ui "$D" appearance light; xcrun simctl ui "$D" content_size accessibility-large; shot large-text -demoDays 31
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with: { name: shots, path: ios/out }
       - name: Unit tests
         run: |
           xcodebuild test-without-building -quiet -scheme Talli -destination "id=$D" -derivedDataPath build > test.log 2>&1 \
             || { grep -E 'error:|failed' test.log | sort -u | cut -c1-400 | head -40; exit 1; }
+      # The pages one tap in, for the App Store pictures
+      - name: Inner pages
+        run: |
+          xcrun simctl ui "$D" content_size large
+          xcodebuild test -quiet -scheme TalliUITests -only-testing:TalliUITests/PreviewScreenshot/testInnerPages -destination "id=$D" -derivedDataPath build -resultBundlePath pages.xcresult \
+            COMPILER_INDEX_STORE_ENABLE=NO CODE_SIGN_IDENTITY=- DEVELOPMENT_TEAM= > pages.log 2>&1 || { grep -E 'error:|failed' pages.log | sort -u | cut -c1-400 | head -20; exit 1; }
+          xcrun xcresulttool export attachments --path pages.xcresult --output-path pages
+          python3 -c "
+          import json,shutil
+          for t in json.load(open('pages/manifest.json')):
+              for a in t['attachments']:
+                  if a['suggestedHumanReadableName'].startswith('page-'): shutil.copy('pages/'+a['exportedFileName'],'out/'+a['suggestedHumanReadableName'].split('_')[0]+'.png')"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: shots, path: ios/out }
   store:
     runs-on: macos-26
     timeout-minutes: 30

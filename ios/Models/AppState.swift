@@ -98,10 +98,18 @@ final class AppState {
                 nextPaymentDate: day(UserDefaults.standard.object(forKey: "demoDays") == nil ? 1 : UserDefaults.standard.integer(forKey: "demoDays")),
                 statusMessages: [
                     .init(text: "Your monthly report has been received.", timestamp: day(-1), kind: "received"),
-                    .init(text: "PWD application resubmitted.", timestamp: day(-12), kind: "general")
+                    .init(text: "Payment schedule for the new year is posted.", timestamp: day(-4), kind: "general"),
+                    .init(text: "Your diet supplement request was approved.", timestamp: day(-9), kind: "general"),
+                    .init(text: "PWD application resubmitted.", timestamp: day(-12), kind: "general"),
+                    .init(text: "Your bus pass renewal was received.", timestamp: day(-20), kind: "received")
                 ],
-                income: .init(pwdMonthly: 1550, cdbMonthly: 200, totalMonthly: 1750, yearTotal: 21000, yearRemaining: 1750, paymentsLeft: 1)
+                income: .init(pwdMonthly: 1550, cdbMonthly: 200, totalMonthly: 1750, yearTotal: 21000, yearRemaining: 1750, paymentsLeft: 1),
+                earnings: .init(year: Calendar.current.component(.year, from: Date()), earned: 2900, exemption: 16200, left: 13300, over: 0)
             )
+            // -demoPaid YES: this month's cheque is ticked off
+            if UserDefaults.standard.bool(forKey: "demoPaid") {
+                paidStatus = PaidStatus(paidMonths: [currentMonthKey(): day(-1)])
+            }
             lastSyncDate = Date()
             UserDefaults.standard.set(Date(), forKey: "report-last-submitted-at")
             reportMonths = [String(format: "%04d-%02d", Calendar.current.component(.year, from: Date()), Calendar.current.component(.month, from: Date())): "filed"]
@@ -147,7 +155,7 @@ final class AppState {
     }
 
     private static let moneyFormat: FloatingPointFormatStyle<Double>.Currency =
-        .currency(code: "CAD").precision(.fractionLength(0))
+        .currency(code: "CAD").presentation(.narrow).precision(.fractionLength(0))
 
     func moneyText(_ amount: Double) -> String {
         amount.formatted(Self.moneyFormat)
@@ -155,7 +163,7 @@ final class AppState {
 
     /// Whole dollars stay whole; anything else keeps its cents, so the parts add up to the payment.
     func exactMoneyText(_ amount: Double) -> String {
-        amount == amount.rounded() ? moneyText(amount) : amount.formatted(.currency(code: "CAD").precision(.fractionLength(2)))
+        amount == amount.rounded() ? moneyText(amount) : amount.formatted(.currency(code: "CAD").presentation(.narrow).precision(.fractionLength(2)))
     }
 
     /// BC minimum wage, indexed every June 1. Update the constant, nothing else.
@@ -165,7 +173,7 @@ final class AppState {
     /// Income framed as rates, matching the web dashboard's list.
     var incomeRates: [(label: String, value: String)] {
         guard let total = income?.totalMonthly, total > 0 else { return [] }
-        let money: (Double) -> String = { $0.formatted(.currency(code: "CAD").precision(.fractionLength(2))) }
+        let money: (Double) -> String = { $0.formatted(.currency(code: "CAD").presentation(.narrow).precision(.fractionLength(2))) }
         return [
             ("per day", money(total / 30)),
             ("per hour, every hour", money(total / 30 / 24)),

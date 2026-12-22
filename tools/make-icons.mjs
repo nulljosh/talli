@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { icon, card, LAYERS, mono, range, hills, V, FILL } from './icon.mjs';
+import { icon, card, home, LAYERS, mono, range, hills, V, FILL } from './icon.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const only = process.argv[2];
@@ -39,6 +39,8 @@ const png = [
   ['ios/Assets.xcassets/AppIcon.appiconset/AppIcon-dark.png', night, 1024],
   ['ios/Assets.xcassets/AppIcon.appiconset/AppIcon-tinted.png', mono(), 1024],
   ['ios/Assets.xcassets/LaunchIcon.imageset/LaunchIcon.png', rounded, 360, true],
+  ['ios/Assets.xcassets/HomeHills.imageset/HomeHills.png', home(V.dawn), [1600, 560], true],
+  ['ios/Assets.xcassets/HomeHills.imageset/HomeHills-dark.png', home(V.night), [1600, 560], true],
   ['watchos/Assets.xcassets/AppIcon.appiconset/AppIcon.png', dawn, 1024],
   ['web/apple-touch-icon.png', dawn, 180],
   ['web/icon-192.png', rounded, 192, true],
@@ -70,8 +72,8 @@ put('Talli.icon/icon.json', JSON.stringify({
 if (want('Talli.icon') && fs.existsSync(path.join(root, 'Talli.icon/Assets/glyph.png'))) fs.rmSync(path.join(root, 'Talli.icon/Assets/glyph.png'));
 
 if (png.length) {
-  const port = 9400 + (process.pid % 200), prof = fs.mkdtempSync(path.join(os.tmpdir(), 'icons-'));
-  const c = spawn(chrome, ['--headless=new', '--hide-scrollbars', `--user-data-dir=${prof}`, `--remote-debugging-port=${port}`, '--no-first-run', 'about:blank'], { stdio: 'ignore' });
+  const own = !process.env.CHROME_PORT, port = +process.env.CHROME_PORT || 9400 + (process.pid % 200), prof = fs.mkdtempSync(path.join(os.tmpdir(), 'icons-'));
+  const c = own ? spawn(chrome, ['--headless=new', '--hide-scrollbars', `--user-data-dir=${prof}`, `--remote-debugging-port=${port}`, '--no-first-run', 'about:blank'], { stdio: 'ignore' }) : { kill() {} };   // CHROME_PORT reuses a headless Chrome that is already open
   let t;
   for (let i = 0; i < 480 && !t; i++) { try { t = (await (await fetch(`http://127.0.0.1:${port}/json`)).json()).find((x) => x.type === 'page'); } catch {} if (!t) await sleep(250); }
   if (!t) { c.kill(); throw new Error('Chrome did not start'); }

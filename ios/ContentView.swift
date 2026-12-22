@@ -224,6 +224,8 @@ private struct DashboardScreen: View {
     @State private var now = Date()
     /// The screen's content size, for the hero amount.
     @State private var viewport: CGSize = .zero
+    /// The rows' icon column grows with the text.
+    @ScaledMetric(relativeTo: .body) private var iconWidth: CGFloat = 24
     /// The late-cheque card asks the same question as the payment row, so only one of them shows.
     @State private var askingAboutLateCheque = false
 
@@ -259,8 +261,19 @@ private struct DashboardScreen: View {
             .padding(.top, 8)
             .padding(.bottom, 24)
         }
-        // grouped background so the white cards read as cards in light mode
-        .background(Color(.systemGroupedBackground))
+        // grouped background so the white cards read as cards in light mode, with the icon's hills at the foot
+        .background(alignment: .bottom) {
+            Color(.systemGroupedBackground)
+                .overlay(alignment: .bottom) {
+                    Image("HomeHills")
+                        .resizable()
+                        .scaledToFill()
+                        .frame(width: geo.size.width, height: max(300, geo.size.width * 0.35), alignment: .bottom)
+                        .clipped()
+                        .accessibilityHidden(true)
+                }
+                .ignoresSafeArea()
+        }
         .onAppear { viewport = geo.size }
         .onChange(of: geo.size) { _, size in viewport = size }
         }
@@ -360,11 +373,11 @@ private struct DashboardScreen: View {
         VStack(spacing: 0) {
             if appState.isPaymentRowDue && !askingAboutLateCheque {
                 receivedRow
-                Divider().padding(.leading, 52)
+                Divider().padding(.leading, iconWidth + 28)
             }
             page("Paydays", "calendar") { dateCard }
             if appState.income != nil {
-                Divider().padding(.leading, 52)
+                Divider().padding(.leading, iconWidth + 28)
                 page("Details", "list.bullet") { incomeBreakdown }
             }
         }
@@ -381,7 +394,7 @@ private struct DashboardScreen: View {
             HStack(spacing: 12) {
                 Image(systemName: symbol)
                     .foregroundStyle(Color.talliBlue)
-                    .frame(width: 24)
+                    .frame(width: iconWidth)
                 Text(title)
                 Spacer()
                 Image(systemName: "chevron.right")
@@ -390,6 +403,7 @@ private struct DashboardScreen: View {
                     .accessibilityHidden(true)
             }
             .padding(.horizontal, 16)
+            .padding(.vertical, 8)
             .frame(minHeight: 52)
             .contentShape(Rectangle())
         }
@@ -472,8 +486,9 @@ private struct DashboardScreen: View {
             HStack(spacing: 12) {
                 Image(systemName: appState.isPaid ? "checkmark.circle.fill" : "circle")
                     .font(.title3)
-                    .foregroundStyle(appState.isPaid ? Color.green : Color.talliBlue)
-                    .frame(width: 24)
+                    .symbolRenderingMode(.palette)
+                    .foregroundStyle(appState.isPaid ? Color.talliGround : Color.talliBlue, Color.talliGold)
+                    .frame(width: iconWidth)
                     .contentTransition(.symbolEffect(.replace))
                 Text("\(now.formatted(.dateTime.month(.wide))) payment")
                 Spacer(minLength: 12)
@@ -484,6 +499,7 @@ private struct DashboardScreen: View {
                 }
             }
             .padding(.horizontal, 16)
+            .padding(.vertical, 8)
             .frame(minHeight: 52)
             .contentShape(Rectangle())
         }
