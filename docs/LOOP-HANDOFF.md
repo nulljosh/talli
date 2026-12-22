@@ -7,7 +7,8 @@ Talli is a BC disability benefits tracker on web, iPhone and Mac at talli.jaybul
 ## Where things stand
 
 - iPhone 4.1.0 is live on the App Store since 2026-12-22. Mac 4.1.0 waits for App Store review and goes live by itself.
-- 4.2.0 is on branch `ios-4.2`: which assistance you are on, the real monthly report form, no SIN, phone or PIN, unread messages on the Mac. `ios-shots/4.2` and `mac-shots/4.2` build it. Then `scripts/sign-ios.sh`, `scripts/sign-mac.sh` and `asc builds upload` put it on TestFlight.
+- 4.2.0 is on TestFlight for iPhone and Mac (2026-12-22): which assistance you are on, the real monthly report form, no SIN, phone or PIN, and signing out clears everything on every device. It waits for Joshua's yes before the App Store. `ios-shots/` and `mac-shots/` branches build the next one.
+- `npm run check-figures` reads the 40 official pages behind the benefit finder. Run it before each release, and in January and July when rates change.
 - Android and Linux are one Compose project in `kmp/` (see `docs/ARCHITECTURE.md`). There is no Java on the iMac: GitHub builds them and `kmp/qa/drive.py` uses the real app against a pretend server. A public Android download still needs a signing key.
 - Talli never filed the monthly report on the live server, so every client now opens the real form. Don't bring automatic filing back: it would have declared $0 without asking.
 - Mac store pictures: `node launch/stills/make.mjs <mac shots> <out> only=mac`.
@@ -26,7 +27,7 @@ Talli is a BC disability benefits tracker on web, iPhone and Mac at talli.jaybul
 
 ## Next, in order
 
-1. 4.2.0 on TestFlight, then ask Joshua before submitting it. Check the money log on a real device (#131).
+1. Submit 4.2.0 once Joshua says yes. Check the money log on a real device (#131).
 2. Accessibility audit fixes: finish the signed-out UI test, then fix what it finds (VoiceOver labels, Dynamic Type at the largest size, contrast).
 3. The 11 to 20 depth band in roadmap.md: benefits checker, RDSP planner, housing and shelter rates, appeals helper, then the accessibility audit per major.
 
