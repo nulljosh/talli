@@ -45,15 +45,18 @@ jobs:
         with: { name: mac-unsigned, path: "${{ runner.temp }}/Talli-mac-unsigned.zip", retention-days: 3 }
       - name: Pictures
         run: ./scripts/ci-shots.sh "$APP" out
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with: { name: mac-shots, path: macos/out }
+      # The tests also photograph the pages behind the rows (ui-*.png)
       - name: UI tests
         if: ${{ !cancelled() && env.APP != '' }}
         run: |
           xcodebuild test -scheme TalliMacUITests -destination platform=macOS -derivedDataPath build -resultBundlePath "$RUNNER_TEMP/ui.xcresult" \
             COMPILER_INDEX_STORE_ENABLE=NO CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY=- DEVELOPMENT_TEAM= CODE_SIGN_ENTITLEMENTS= ENABLE_HARDENED_RUNTIME=NO > test.log 2>&1 || F=1
-          grep -E "Test Case.*(passed|failed)|error:" test.log | sort -u | cut -c1-400 | head -40; [ -z "${F:-}" ] || tail -20 test.log | cut -c1-300; exit ${F:-0}
+          grep -E "Test Case.*(passed|failed)|error:" test.log | sort -u | cut -c1-400 | head -40; [ -z "${F:-}" ] || tail -20 test.log | cut -c1-300
+          find "$TMPDIR" ~/Library/Containers -path '*talli-mac-screenshots/*.png' 2>/dev/null | while read -r f; do cp "$f" "out/ui-$(basename "$f")"; done
+          ls out | wc -l; exit ${F:-0}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: mac-shots, path: macos/out }
       - uses: actions/upload-artifact@v4
         if: failure()
         with: { name: ui-tests, path: "${{ runner.temp }}/ui.xcresult", retention-days: 3 }

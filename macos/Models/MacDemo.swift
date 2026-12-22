@@ -7,13 +7,13 @@ import Foundation
 ///   -demoTab 2        the tab to open on, 0 to 3
 ///   -demoLate YES     last month's cheque has not turned up
 ///   -demoSignedOut YES
-///   -demoSmall YES    the window at its smallest
+///   -demoSize min     the window at its smallest, or "store" for 1280 by 800, the App Store's picture size
 enum MacDemo {
     static let on = ProcessInfo.processInfo.environment["UITEST_SNAPSHOT"] != nil
     static var tab: Int { UserDefaults.standard.integer(forKey: "demoTab") }
     static var late: Bool { UserDefaults.standard.bool(forKey: "demoLate") }
     static var signedOut: Bool { UserDefaults.standard.bool(forKey: "demoSignedOut") }
-    static var small: Bool { UserDefaults.standard.bool(forKey: "demoSmall") }
+    static var size: String? { UserDefaults.standard.string(forKey: "demoSize") }
 
     /// Days from today, so a picture never shows a payday that has passed.
     private static func day(_ offset: Int) -> String {

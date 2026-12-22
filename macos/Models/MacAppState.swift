@@ -139,13 +139,14 @@ final class MacAppState: ObservableObject {
         Double((dashboard?.paymentAmount ?? "").filter { $0.isNumber || $0 == "." })
     }
 
+    /// A plain $, like the big number, even on a Mac set to another country.
     func moneyText(_ amount: Double) -> String {
-        amount.formatted(.currency(code: "CAD").precision(.fractionLength(0)))
+        amount.formatted(.currency(code: "CAD").presentation(.narrow).precision(.fractionLength(0)))
     }
 
     /// Whole dollars stay whole; anything else keeps its cents, so the parts add up to the payment.
     func exactMoneyText(_ amount: Double) -> String {
-        amount == amount.rounded() ? moneyText(amount) : amount.formatted(.currency(code: "CAD").precision(.fractionLength(2)))
+        amount == amount.rounded() ? moneyText(amount) : amount.formatted(.currency(code: "CAD").presentation(.narrow).precision(.fractionLength(2)))
     }
 
     var statusMessages: [MacDashboardData.StatusMessage] {

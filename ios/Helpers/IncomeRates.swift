@@ -8,7 +8,7 @@ enum IncomeRates {
 
     static func list(monthly total: Double?) -> [(label: String, value: String)] {
         guard let total, total > 0 else { return [] }
-        let money: (Double) -> String = { $0.formatted(.currency(code: "CAD").precision(.fractionLength(2))) }
+        let money: (Double) -> String = { $0.formatted(.currency(code: "CAD").presentation(.narrow).precision(.fractionLength(2))) }
         return [
             ("per day", money(total / 30)),
             ("per hour, every hour", money(total / 30 / 24)),
