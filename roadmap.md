@@ -14,7 +14,7 @@ Talli is free and stays free. The job is accuracy: what lands, when, and what yo
 - [x] No "Not up to date" bar. The apps sync by themselves when opened, and speak up only after a week without a good read (4.2).
 - [x] Home asks which assistance you are on, on the web (2026-12-22). [x] The same on iPhone, Mac, Android and Linux (4.2).
 - [x] The monthly report opens the real form in My Self Serve, on the web (2026-12-22). Filing it for you never worked on the live server and would have declared $0. [x] The same in the apps, with the SIN, phone and PIN boxes gone (4.2).
-- [x] Mac: how many messages are new, the same on every device (4.2). [ ] Mac: change your name and picture (#136).
+- [x] Mac: how many messages are new, the same on every device (4.2). [x] Mac: your picture, and signing out clears everything about you on every device (4.2, #136).
 
 ## 5: your password stays with you
 - [ ] Sign in to My Self Serve from the phone or Mac itself, so the BCeID password never reaches Talli's server. Today the server signs in, with the password encrypted in the session cookie (`src/api.js`). Done when the server has no code that can read a password for an app that has moved over.
