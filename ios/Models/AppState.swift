@@ -420,10 +420,6 @@ final class AppState {
             }
             return
         }
-
-        if dashboard == nil {
-            errorMessage = "Please sign in to load your dashboard."
-        }
     }
 
     /// Settings > Security. Off by default: re-using the saved sign-in needs no Face ID prompt unless this is on.
