@@ -34,6 +34,12 @@ struct SettingsView: View {
                 .padding(.vertical, 4)
             }
 
+            Section {
+                AssistancePicker(kind: appState.assistance) { await appState.setAssistance($0) }
+            } footer: {
+                Text("Income assistance has a report to file every month. PWD doesn't.")
+            }
+
             PersonalInfoSection()
 
             Section("Notifications") {

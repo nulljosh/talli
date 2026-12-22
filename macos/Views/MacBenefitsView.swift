@@ -26,7 +26,7 @@ struct MacBenefitsView: View {
                     .padding(.horizontal, 20)
                     .padding(.top, 20)
                     .padding(.bottom, 4)
-                benefitRow("Disability assistance", "Monthly", appState.exactMoneyText(income.pwdMonthly))
+                benefitRow(AssistanceKind.label(income.kind), "Monthly", appState.exactMoneyText(income.pwdMonthly))
                 if income.cdbMonthly > 0 {
                     Divider().padding(.leading, 20)
                     benefitRow("Canada Disability Benefit", "Monthly", appState.exactMoneyText(income.cdbMonthly))

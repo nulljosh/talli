@@ -257,6 +257,11 @@ private struct DashboardScreen: View {
                     ReportFiledBanner()
                 }
 
+                if appState.asksAssistance {
+                    AssistanceQuestion { await appState.setAssistance($0) }
+                        .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(Color(.secondarySystemGroupedBackground)))
+                }
+
                 // Two cards: what is coming and what it is made of, then what you can do.
                 paymentCard
                     .lateCheque(
@@ -324,7 +329,7 @@ private struct DashboardScreen: View {
             if let income = appState.income {
                 Divider().padding(.leading, 20)
                 VStack(spacing: 12) {
-                    amountRow("Disability assistance", income.pwdMonthly)
+                    amountRow(AssistanceKind.label(income.kind), income.pwdMonthly)
                     if income.cdbMonthly > 0 {
                         amountRow("Canada Disability Benefit", income.cdbMonthly)
                     }

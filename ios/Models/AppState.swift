@@ -40,6 +40,9 @@ final class AppState {
     var avatarImageData: Data? = nil
     var reportMonths: [String: String] = [:]
     var pwdApproved: Bool = false
+    /// Nil until they answer the question on Home.
+    var assistance: AssistanceKind? = nil
+    var asksAssistance: Bool = false
 
     /// True once a week has gone by without a good read of the account.
     var isSyncStale: Bool {
@@ -110,6 +113,8 @@ final class AppState {
             if UserDefaults.standard.bool(forKey: "demoPaid") {
                 paidStatus = PaidStatus(paidMonths: [currentMonthKey(): day(-1)])
             }
+            // -demoAsk YES: nobody has said which assistance they are on
+            asksAssistance = UserDefaults.standard.bool(forKey: "demoAsk")
             lastSyncDate = Date()
             UserDefaults.standard.set(Date(), forKey: "report-last-submitted-at")
             reportMonths = [String(format: "%04d-%02d", Calendar.current.component(.year, from: Date()), Calendar.current.component(.month, from: Date())): "filed"]
@@ -271,6 +276,22 @@ final class AppState {
         if let status = try? await APIClient.shared.getReportStatus() {
             reportMonths = status.months
             pwdApproved = status.pwdApproved
+            assistance = status.assistance
+            asksAssistance = status.assistance == nil
+        }
+    }
+
+    func setAssistance(_ kind: AssistanceKind) async {
+        guard Self.isSnapshot || (try? await APIClient.shared.setAssistance(kind)) != nil else { return }
+        assistance = kind
+        asksAssistance = false
+        pwdApproved = kind == .pwd
+        guard !Self.isSnapshot else { return }
+        // The amounts depend on it, so read them again.
+        await refreshReportStatus()
+        if let fresh = try? await APIClient.shared.latest() {
+            dashboard = fresh
+            cacheDashboard(fresh)
         }
     }
 
@@ -280,7 +301,7 @@ final class AppState {
         let key = String(format: "%04d-%02d", c.component(.year, from: now), c.component(.month, from: now))
         try? await APIClient.shared.setReportStatus(month: key, filed: true)
         await refreshReportStatus()
-        await PaydayNotificationScheduler.reschedule(nextPaymentDate: parsedNextPaymentDate, currentMonthFiled: isCurrentMonthFiled, earnings: earningsForWarning, lastIssued: dashboard?.lastIssued)
+        await PaydayNotificationScheduler.reschedule(nextPaymentDate: parsedNextPaymentDate, currentMonthFiled: isCurrentMonthFiled, filesReports: assistance != .pwd, earnings: earningsForWarning, lastIssued: dashboard?.lastIssued)
     }
 
     func loadPaidStatus() async {
@@ -532,10 +553,12 @@ final class AppState {
             if let status = try? await APIClient.shared.getReportStatus() {
                 reportMonths = status.months
                 pwdApproved = status.pwdApproved
+                assistance = status.assistance
+                asksAssistance = status.assistance == nil
             }
             await updateWidgetToken()
             await PaydayNotificationScheduler.requestAuthorizationIfNeeded()
-            await PaydayNotificationScheduler.reschedule(nextPaymentDate: parsedNextPaymentDate, currentMonthFiled: isCurrentMonthFiled, earnings: earningsForWarning, lastIssued: dashboard?.lastIssued)
+            await PaydayNotificationScheduler.reschedule(nextPaymentDate: parsedNextPaymentDate, currentMonthFiled: isCurrentMonthFiled, filesReports: assistance != .pwd, earnings: earningsForWarning, lastIssued: dashboard?.lastIssued)
         } catch APIClientError.unauthorized {
             isAuthenticated = false
             errorMessage = "Session expired. Please sign in again."

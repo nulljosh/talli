@@ -100,10 +100,16 @@ final class MacAPIClient: @unchecked Sendable {
         return (data, scrapeSucceeded)
     }
 
-    func getReportStatus() async throws -> (months: [String: String], pwdApproved: Bool) {
-        struct R: Decodable { let reportMonths: [String: String]?; let pwdApproved: Bool? }
+    func getReportStatus() async throws -> (months: [String: String], pwdApproved: Bool, assistance: AssistanceKind?) {
+        struct R: Decodable { let reportMonths: [String: String]?; let pwdApproved: Bool?; let assistance: String? }
         let r = try await send(path: "api/report-status", responseType: R.self)
-        return (r.reportMonths ?? [:], r.pwdApproved ?? false)
+        return (r.reportMonths ?? [:], r.pwdApproved ?? false, r.assistance.flatMap(AssistanceKind.init))
+    }
+
+    func setAssistance(_ kind: AssistanceKind) async throws {
+        struct Body: Encodable { let status: String }
+        struct Resp: Decodable { let status: String? }
+        _ = try await send(path: "api/pwd-profile", method: "POST", body: Body(status: kind.status), responseType: Resp.self)
     }
 
     func setReportStatus(month: String, filed: Bool) async throws {

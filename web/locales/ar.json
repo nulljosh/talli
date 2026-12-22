@@ -36,5 +36,12 @@
   "%@ payment": "دفعة %@",
   "Add cheque days to your calendar": "أضف أيام الدفع إلى تقويمك",
   "Can't reach My Self Serve": "تعذّر الاتصال بـ My Self Serve",
-  "Try again": "حاول مرة أخرى"
+  "Try again": "حاول مرة أخرى",
+  "Do you have PWD status?": "هل لديك صفة PWD؟",
+  "Without it, there's a report to file every month. You can change this in Settings.": "بدونها يجب تقديم تقرير كل شهر. يمكنك تغيير ذلك في الإعدادات.",
+  "Yes, I'm on PWD": "نعم، لدي PWD",
+  "No, income assistance": "لا، مساعدة الدخل",
+  "Assistance": "المساعدة",
+  "Income assistance": "مساعدة الدخل",
+  "Income assistance has a report to file every month. PWD doesn't.": "تتطلب مساعدة الدخل تقريرًا كل شهر، أما PWD فلا."
 }

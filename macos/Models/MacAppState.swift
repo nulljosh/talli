@@ -30,6 +30,9 @@ final class MacAppState: ObservableObject {
     @Published var selectedSection: AppSection = .dashboard
     @Published var reportMonths: [String: String] = [:]
     @Published var pwdApproved: Bool = false
+    /// Nil until they answer the question on Home.
+    @Published var assistance: AssistanceKind? = nil
+    @Published var asksAssistance: Bool = MacDemo.on && UserDefaults.standard.bool(forKey: "demoAsk")
     @Published var paidMonths: [String: String] = [:]
     @Published var lastSyncDate: Date? = UserDefaults.standard.object(forKey: Constants.lastSyncKey) as? Date
 
@@ -247,7 +250,19 @@ final class MacAppState: ObservableObject {
         if let status = try? await MacAPIClient.shared.getReportStatus() {
             reportMonths = status.months
             pwdApproved = status.pwdApproved
+            assistance = status.assistance
+            asksAssistance = status.assistance == nil
         }
+    }
+
+    func setAssistance(_ kind: AssistanceKind) async {
+        guard MacDemo.on || (try? await MacAPIClient.shared.setAssistance(kind)) != nil else { return }
+        assistance = kind
+        asksAssistance = false
+        pwdApproved = kind == .pwd
+        guard !MacDemo.on else { return }
+        // The amounts depend on it, so read them again.
+        await refresh()
     }
 
     func refreshPaidStatus() async {
@@ -275,7 +290,7 @@ final class MacAppState: ObservableObject {
         let key = String(format: "%04d-%02d", c.component(.year, from: now), c.component(.month, from: now))
         try? await MacAPIClient.shared.setReportStatus(month: key, filed: true)
         await refreshReportStatus()
-        await PaydayNotificationScheduler.reschedule(nextPaymentDate: parsedNextPaymentDate, currentMonthFiled: isCurrentMonthFiled, earnings: earningsForWarning, lastIssued: dashboard?.lastIssued)
+        await PaydayNotificationScheduler.reschedule(nextPaymentDate: parsedNextPaymentDate, currentMonthFiled: isCurrentMonthFiled, filesReports: assistance != .pwd, earnings: earningsForWarning, lastIssued: dashboard?.lastIssued)
     }
 
     func updateWidgetToken() async {
@@ -297,7 +312,7 @@ final class MacAppState: ObservableObject {
         syncToWidgets(data)
         if !MacDemo.on {
             await PaydayNotificationScheduler.requestAuthorizationIfNeeded()
-            await PaydayNotificationScheduler.reschedule(nextPaymentDate: parsedNextPaymentDate, currentMonthFiled: isCurrentMonthFiled, earnings: earningsForWarning, lastIssued: dashboard?.lastIssued)
+            await PaydayNotificationScheduler.reschedule(nextPaymentDate: parsedNextPaymentDate, currentMonthFiled: isCurrentMonthFiled, filesReports: assistance != .pwd, earnings: earningsForWarning, lastIssued: dashboard?.lastIssued)
         }
     }
 
@@ -321,7 +336,7 @@ final class MacAppState: ObservableObject {
             await updateWidgetToken()
             if !MacDemo.on {
                 await PaydayNotificationScheduler.requestAuthorizationIfNeeded()
-                await PaydayNotificationScheduler.reschedule(nextPaymentDate: parsedNextPaymentDate, currentMonthFiled: isCurrentMonthFiled, earnings: earningsForWarning, lastIssued: dashboard?.lastIssued)
+                await PaydayNotificationScheduler.reschedule(nextPaymentDate: parsedNextPaymentDate, currentMonthFiled: isCurrentMonthFiled, filesReports: assistance != .pwd, earnings: earningsForWarning, lastIssued: dashboard?.lastIssued)
             }
         } catch {
             if dashboard != nil {

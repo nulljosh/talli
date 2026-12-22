@@ -56,5 +56,12 @@
   "%@ payment": "%@ payment",
   "Add cheque days to your calendar": "Add cheque days to your calendar",
   "Can't reach My Self Serve": "Can't reach My Self Serve",
-  "Try again": "Try again"
+  "Try again": "Try again",
+  "Do you have PWD status?": "Do you have PWD status?",
+  "Without it, there's a report to file every month. You can change this in Settings.": "Without it, there's a report to file every month. You can change this in Settings.",
+  "Yes, I'm on PWD": "Yes, I'm on PWD",
+  "No, income assistance": "No, income assistance",
+  "Assistance": "Assistance",
+  "Income assistance": "Income assistance",
+  "Income assistance has a report to file every month. PWD doesn't.": "Income assistance has a report to file every month. PWD doesn't."
 }

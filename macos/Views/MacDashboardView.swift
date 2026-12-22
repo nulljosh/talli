@@ -25,6 +25,11 @@ struct MacDashboardView: View {
                     }
                 }
 
+                if appState.asksAssistance {
+                    AssistanceQuestion { await appState.setAssistance($0) }
+                        .macCard(padding: 0)
+                }
+
                 paymentCard
                     .lateCheque(
                         fetch: { try await MacDemo.on ? MacDemo.missedPayment : MacAPIClient.shared.missedPayment() },
@@ -66,7 +71,7 @@ struct MacDashboardView: View {
             if let income = appState.income {
                 Divider().padding(.leading, 20)
                 VStack(spacing: 12) {
-                    amountRow("Disability assistance", income.pwdMonthly)
+                    amountRow(AssistanceKind.label(income.kind), income.pwdMonthly)
                     if income.cdbMonthly > 0 {
                         amountRow("Canada Disability Benefit", income.cdbMonthly)
                     }

@@ -36,5 +36,12 @@
   "%@ payment": "Bayad sa %@",
   "Add cheque days to your calendar": "Idagdag ang mga araw ng bayad sa kalendaryo mo",
   "Can't reach My Self Serve": "Hindi maabot ang My Self Serve",
-  "Try again": "Subukan muli"
+  "Try again": "Subukan muli",
+  "Do you have PWD status?": "May PWD status ka ba?",
+  "Without it, there's a report to file every month. You can change this in Settings.": "Kung wala, may report na isusumite buwan-buwan. Mababago mo ito sa Settings.",
+  "Yes, I'm on PWD": "Oo, may PWD ako",
+  "No, income assistance": "Hindi, income assistance",
+  "Assistance": "Tulong",
+  "Income assistance": "Income assistance",
+  "Income assistance has a report to file every month. PWD doesn't.": "May buwanang report ang income assistance. Wala ang PWD."
 }

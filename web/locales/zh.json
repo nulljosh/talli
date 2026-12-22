@@ -36,5 +36,12 @@
   "%@ payment": "%@付款",
   "Add cheque days to your calendar": "将发款日添加到您的日历",
   "Can't reach My Self Serve": "无法连接 My Self Serve",
-  "Try again": "重试"
+  "Try again": "重试",
+  "Do you have PWD status?": "您有 PWD 身份吗？",
+  "Without it, there's a report to file every month. You can change this in Settings.": "如果没有，每个月都需要提交报告。您可以在设置中更改。",
+  "Yes, I'm on PWD": "是，我有 PWD",
+  "No, income assistance": "没有，是收入援助",
+  "Assistance": "援助类型",
+  "Income assistance": "收入援助",
+  "Income assistance has a report to file every month. PWD doesn't.": "收入援助每月需要提交报告，PWD 不需要。"
 }

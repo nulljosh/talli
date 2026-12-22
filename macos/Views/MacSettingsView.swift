@@ -16,6 +16,12 @@ struct MacSettingsView: View {
                     row(Text(appState.username.isEmpty ? "Unknown" : appState.username), detail: "BC Self-Serve") {
                         Button("Sign Out") { Task { await appState.logout() } }
                     }
+                    line
+                    row(Text("Assistance"), detail: "Income assistance has a report to file every month. PWD doesn't.") {
+                        AssistancePicker(kind: appState.assistance) { await appState.setAssistance($0) }
+                            .labelsHidden()
+                            .fixedSize()
+                    }
                 }
 
                 section("Notifications") {

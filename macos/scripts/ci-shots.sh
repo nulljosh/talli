@@ -28,6 +28,7 @@ for look in light dark; do
   shot settings $look -demoTab 3
 done
 for look in light dark; do
+  shot home-ask $look -demoAsk YES -demoDays 29
   shot home-late $look -demoLate YES
   shot sign-in $look -demoSignedOut YES
   shot home-wide $look -demoDays 29 -demoSize wide

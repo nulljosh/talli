@@ -36,5 +36,12 @@
   "%@ payment": "%@ ਦਾ ਭੁਗਤਾਨ",
   "Add cheque days to your calendar": "ਚੈੱਕ ਦੇ ਦਿਨ ਆਪਣੇ ਕੈਲੰਡਰ ਵਿੱਚ ਜੋੜੋ",
   "Can't reach My Self Serve": "My Self Serve ਨਾਲ ਸੰਪਰਕ ਨਹੀਂ ਹੋ ਰਿਹਾ",
-  "Try again": "ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ"
+  "Try again": "ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ",
+  "Do you have PWD status?": "ਕੀ ਤੁਹਾਡੇ ਕੋਲ PWD ਦਰਜਾ ਹੈ?",
+  "Without it, there's a report to file every month. You can change this in Settings.": "ਇਸ ਤੋਂ ਬਿਨਾਂ, ਹਰ ਮਹੀਨੇ ਇੱਕ ਰਿਪੋਰਟ ਭਰਨੀ ਪੈਂਦੀ ਹੈ। ਤੁਸੀਂ ਇਸਨੂੰ ਸੈਟਿੰਗਾਂ ਵਿੱਚ ਬਦਲ ਸਕਦੇ ਹੋ।",
+  "Yes, I'm on PWD": "ਹਾਂ, ਮੇਰੇ ਕੋਲ PWD ਹੈ",
+  "No, income assistance": "ਨਹੀਂ, ਆਮਦਨ ਸਹਾਇਤਾ",
+  "Assistance": "ਸਹਾਇਤਾ",
+  "Income assistance": "ਆਮਦਨ ਸਹਾਇਤਾ",
+  "Income assistance has a report to file every month. PWD doesn't.": "ਆਮਦਨ ਸਹਾਇਤਾ ਲਈ ਹਰ ਮਹੀਨੇ ਰਿਪੋਰਟ ਭਰਨੀ ਪੈਂਦੀ ਹੈ। PWD ਲਈ ਨਹੀਂ।"
 }

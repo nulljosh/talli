@@ -25,6 +25,8 @@ struct MacDashboardData: Codable, Sendable {
         let pwdMonthly: Double
         let cdbMonthly: Double
         let totalMonthly: Double
+        /// "pwd" or "income": what the provincial part is. Older servers do not say.
+        var kind: String? = nil
         // BC's published paydays this year; optional for older servers.
         let yearTotal: Double?
         let yearRemaining: Double?
