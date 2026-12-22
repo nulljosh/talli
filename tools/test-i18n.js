@@ -120,6 +120,18 @@ async function main() {
     assert.ok(!cat.strings[reviewKey].localizations.zh, 'zh should be omitted for review-empty key');
   });
 
+  await test('Localizable.xcstrings: fr complete, zh/pa complete except strings waiting on review', () => {
+    const { strings } = readJSON('ios/Talli/Localizable.xcstrings');
+    for (const k of keys) {
+      for (const lng of ['fr', 'zh', 'pa']) {
+        const unit = strings[k].localizations[lng]?.stringUnit;
+        assert.strictEqual(unit?.value, src[k][lng] || undefined, `${k} ${lng} drift`);
+        const waiting = lng !== 'fr' && src[k].review === true;
+        assert.ok(unit || waiting, `${k} missing ${lng}: translate it, or mark it review:true if it is benefit text`);
+      }
+    }
+  });
+
   // --- Group C: runtime (real web/js/i18n.js in a mocked browser sandbox) ---
   await test('i18n.js: real runtime t() fallback + Intl formatters', async () => {
     const i18nSrc = read('web/js/i18n.js');

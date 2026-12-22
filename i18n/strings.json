@@ -597,7 +597,8 @@
   },
   "On income assistance, report every month. On PWD, report any month you earn, or when something changes.": {
     "en": "On income assistance, report every month. On PWD, report any month you earn, or when something changes.",
-    "fr": "Avec l'aide au revenu, faites un rapport chaque mois. Avec le statut PWD, faites-en un pour chaque mois où vous gagnez de l'argent, ou si quelque chose change."
+    "fr": "Avec l'aide au revenu, faites un rapport chaque mois. Avec le statut PWD, faites-en un pour chaque mois où vous gagnez de l'argent, ou si quelque chose change.",
+    "review": true
   },
   "Your monthly report is due": {
     "en": "Your monthly report is due",
@@ -688,42 +689,52 @@
   },
   "Monthly report": {
     "en": "Monthly report",
-    "fr": "Rapport mensuel"
+    "fr": "Rapport mensuel",
+    "review": true
   },
   "Before you send it": {
     "en": "Before you send it",
-    "fr": "Avant de l'envoyer"
+    "fr": "Avant de l'envoyer",
+    "review": true
   },
   "Your report for": {
     "en": "Your report for",
-    "fr": "Votre rapport pour"
+    "fr": "Votre rapport pour",
+    "review": true
   },
   "Your report for %@": {
     "en": "Your report for %@",
-    "fr": "Votre rapport pour %@"
+    "fr": "Votre rapport pour %@",
+    "review": true
   },
   "Your net employment income": {
     "en": "Your net employment income",
-    "fr": "Votre revenu d'emploi net"
+    "fr": "Votre revenu d'emploi net",
+    "review": true
   },
   "Enter what you were paid after tax, CPP, EI and union dues.": {
     "en": "Enter what you were paid after tax, CPP, EI and union dues.",
-    "fr": "Inscrivez ce que vous avez reçu après l'impôt, le RPC, l'AE et les cotisations syndicales."
+    "fr": "Inscrivez ce que vous avez reçu après l'impôt, le RPC, l'AE et les cotisations syndicales.",
+    "review": true
   },
   "Add any other money you got, like EI, support, a pension or a gift.": {
     "en": "Add any other money you got, like EI, support, a pension or a gift.",
-    "fr": "Ajoutez tout autre argent reçu, comme l'AE, une pension alimentaire, une pension ou un cadeau."
+    "fr": "Ajoutez tout autre argent reçu, comme l'AE, une pension alimentaire, une pension ou un cadeau.",
+    "review": true
   },
   "Say if your rent, address, work, school or household changed.": {
     "en": "Say if your rent, address, work, school or household changed.",
-    "fr": "Indiquez si votre loyer, adresse, travail, école ou ménage a changé."
+    "fr": "Indiquez si votre loyer, adresse, travail, école ou ménage a changé.",
+    "review": true
   },
   "Attach your pay stubs.": {
     "en": "Attach your pay stubs.",
-    "fr": "Joignez vos talons de paie."
+    "fr": "Joignez vos talons de paie.",
+    "review": true
   },
   "On income assistance you report every month.": {
     "en": "On income assistance you report every month.",
-    "fr": "Avec l'aide au revenu, vous faites un rapport chaque mois."
+    "fr": "Avec l'aide au revenu, vous faites un rapport chaque mois.",
+    "review": true
   }
 }
