@@ -174,6 +174,8 @@ private struct LoginScreen: View {
         }
         .background(SkyScene().ignoresSafeArea())
         .toolbar(.hidden, for: .navigationBar)
+        // A saved sign-in means BC, and Home is on its way
+        .onAppear { if ProvinceView.hasCheque, KeychainHelper.loadCredentials() == nil { showProvince = true } }
         .sheet(isPresented: $showFederal) {
             NavigationStack {
                 ScrollView { BenefitFinderView { try await APIClient.shared.federalFinder(answers: $0) }.padding(20) }

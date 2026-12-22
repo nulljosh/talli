@@ -630,6 +630,7 @@ final class AppState {
     func clearPerson() {
         UserDefaults.standard.removeObject(forKey: Constants.dashboardCacheKey)
         UserDefaults.standard.removeObject(forKey: Constants.lastSyncKey)
+        ProvinceView.keys.forEach { UserDefaults.standard.removeObject(forKey: $0) }
         try? FileManager.default.removeItem(at: Self.avatarFileURL)
         UNUserNotificationCenter.current().removeAllPendingNotificationRequests()
         dashboard = nil   // takes the widget's total with it

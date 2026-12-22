@@ -450,6 +450,27 @@ final class SyncRuleTests: XCTestCase {
     }
 }
 
+// MARK: - Alberta and Ontario Home
+
+@MainActor
+final class ProvinceHomeTests: XCTestCase {
+    func testReadsTheTypedAmount() {
+        XCTAssertEqual(ProvinceView.amount("1940"), 1940)
+        XCTAssertEqual(ProvinceView.amount("$1,940"), 1940)
+        XCTAssertEqual(ProvinceView.amount("1,436.50"), 1436.5)
+        XCTAssertEqual(ProvinceView.amount("1436,50"), 1436.5)
+        XCTAssertEqual(ProvinceView.amount("1940."), 1940)
+        for empty in ["", "0", ".", "abc"] { XCTAssertNil(ProvinceView.amount(empty), empty) }
+    }
+
+    func testCountsDaysToTheCheque() throws {
+        let now = try XCTUnwrap(Calendar.current.date(from: DateComponents(year: 2026, month: 10, day: 27, hour: 15)))
+        XCTAssertEqual(ProvinceView.daysUntil("2026-10-27", from: now), 0)
+        XCTAssertEqual(ProvinceView.daysUntil("2026-10-30", from: now), 3)
+        XCTAssertNil(ProvinceView.daysUntil("2026-10-26", from: now))
+    }
+}
+
 // MARK: - Signing out
 
 @MainActor
@@ -457,7 +478,7 @@ final class SignOutTests: XCTestCase {
     /// On a shared phone, the next person must not see the last one's payments.
     func testNothingOfThePersonIsLeft() {
         let state = AppState()
-        let keys = [AppState.Constants.dashboardCacheKey, AppState.Constants.lastSyncKey]
+        let keys = [AppState.Constants.dashboardCacheKey, AppState.Constants.lastSyncKey] + ProvinceView.keys
         keys.forEach { UserDefaults.standard.set("x", forKey: $0) }
         state.saveAvatarData(Data([1]))
         state.lastSyncDate = Date()

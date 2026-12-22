@@ -25,7 +25,7 @@ Talli is free and stays free. The job is accuracy: what lands, when, and what yo
 - [ ] `kmp/` as a signed app on the GitHub release: the same four tabs, the same API (#129).
 
 ## 7: Alberta and Ontario at home
-- [ ] A real Home for AISH and ODSP. Their rules and dates are in already; their accounts can't be read yet, so it starts with a cheque amount you type in (#128).
+- [ ] A real Home for AISH and ODSP. Their rules and dates are in already; their accounts can't be read yet, so it starts with a cheque amount you type in (#128). Written for iPhone and Mac; tick it once it is live and tried.
 
 ## 8 to 10: nothing missed
 - [x] 8: every program in the finder has the day it was last checked, and `npm run check-figures` reads all 40 official pages for the figures Talli quotes (2026-12-22). Run it before each release.
