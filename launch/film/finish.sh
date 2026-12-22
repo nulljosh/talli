@@ -2,11 +2,11 @@
 # sh launch/film/finish.sh <header|search|trailer> <folder of frames> <out>: the video, a still, contact sheets and the numbers.
 set -eu
 FILM=$1 F=$2 OUT=$3; mkdir -p "$OUT"; V="$OUT/talli-$FILM.mp4"
-case $FILM in trailer) CRF=19 RATE=10M EVERY=15 GRID=8 STILL=${STILL:-0940};; *) CRF=15 RATE=40M EVERY=10 GRID=5 STILL=${STILL:-0150};; esac
+case $FILM in trailer) LEVEL='-level 4.1 -refs 4' CRF=19 RATE=10M EVERY=15 GRID=8 STILL=${STILL:-0940};; *) LEVEL='' CRF=15 RATE=40M EVERY=10 GRID=5 STILL=${STILL:-0150};; esac
 N=$(ls "$F" | grep -c '\.png$'); LAST=$(ls "$F" | sort | tail -1)
 # A whisper of noise (under one step in most places) keeps the big sky gradients from showing bands once they are 8-bit video.
 ffmpeg -y -loglevel error -framerate 30 -i "$F/%04d.png" -vf "scale=out_color_matrix=bt709:out_range=tv,noise=c0s=2:c0f=t,format=yuv420p,setsar=1" \
-  -c:v libx264 -profile:v high -preset slow -crf $CRF -maxrate $RATE -bufsize $RATE -g 30 -colorspace bt709 -color_primaries bt709 -color_trc bt709 -color_range tv -movflags +faststart -an "$V"
+  -c:v libx264 -profile:v high $LEVEL -preset slow -crf $CRF -maxrate $RATE -bufsize $RATE -g 30 -colorspace bt709 -color_primaries bt709 -color_trc bt709 -color_range tv -movflags +faststart -an "$V"
 ffmpeg -y -loglevel error -i "$F/$STILL.png" -pix_fmt rgb24 "$OUT/talli-$FILM-still.png"
 # Sheets are cut from the finished video, not from the frames, so they show what ships.
 ffmpeg -y -loglevel error -i "$V" -vf "select='not(mod(n,$EVERY))',scale=380:-2,tile=${GRID}x$(( ((N + EVERY - 1) / EVERY + GRID - 1) / GRID )):padding=4" -frames:v 1 -update 1 "$OUT/$FILM-sheet.png"
