@@ -101,6 +101,7 @@ targets:
       path: TalliWidgets.entitlements
       properties:
         com.apple.security.app-sandbox: true
+        com.apple.security.network.client: true # the widgets fetch their own numbers
         com.apple.security.application-groups:
           - group.com.heyitsmejosh.tally
   TalliMacUITests:
