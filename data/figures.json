@@ -1,0 +1,107 @@
+{
+  "_about": "Where each dollar figure and percentage in src/programs/finder.js comes from. tools/check-figures.mjs reads these pages and looks for them. Figures not listed here are looked for on the program's own link. `from` is for a figure we worked out: it lists what must be on the page instead. `until` is the day the figure is due to change.",
+  "pwd": {
+    "$1,483.50": {
+      "from": [
+        "$983.50",
+        "$500"
+      ],
+      "page": "https://www2.gov.bc.ca/gov/content/governments/policies-for-government/bcea-policy-and-procedure-manual/bc-employment-and-assistance-rate-tables/disability-assistance-rate-table"
+    },
+    "$423.50": {
+      "from": [
+        "$560",
+        "$500"
+      ],
+      "page": "https://www2.gov.bc.ca/gov/content/governments/policies-for-government/bcea-policy-and-procedure-manual/bc-employment-and-assistance-rate-tables/income-assistance-rate-table"
+    },
+    "$16,200": {
+      "until": "2028-01-01",
+      "page": "https://www2.gov.bc.ca/gov/content/family-social-supports/services-for-people-with-disabilities/disability-assistance/on-disability-assistance/annual-earnings-exemption"
+    }
+  },
+  "ia": {
+    "$1,060": {
+      "from": [
+        "$560",
+        "$500"
+      ],
+      "page": "https://www2.gov.bc.ca/gov/content/governments/policies-for-government/bcea-policy-and-procedure-manual/bc-employment-and-assistance-rate-tables/income-assistance-rate-table"
+    }
+  },
+  "cdb": {
+    "$204.20": {
+      "until": "2027-07-01"
+    }
+  },
+  "ccb": {
+    "$8,157": {
+      "until": "2027-07-01"
+    },
+    "$6,883": {
+      "until": "2027-07-01"
+    }
+  },
+  "rdsp": {
+    "$1,000": {
+      "page": "https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/registered-disability-savings-plan-rdsp/canada-disability-savings-grant-canada-disability-savings-bond.html"
+    },
+    "$4,500": {
+      "from": [
+        "$3,500",
+        "$1,000"
+      ],
+      "page": "https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/registered-disability-savings-plan-rdsp/canada-disability-savings-grant-canada-disability-savings-bond.html"
+    }
+  },
+  "kids": {
+    "$120": {
+      "page": "https://www2.gov.bc.ca/gov/content/governments/policies-for-government/bcea-policy-and-procedure-manual/bc-employment-and-assistance-rate-tables/general-supplements-and-programs-rate-table"
+    },
+    "$210": {
+      "page": "https://www2.gov.bc.ca/gov/content/governments/policies-for-government/bcea-policy-and-procedure-manual/bc-employment-and-assistance-rate-tables/general-supplements-and-programs-rate-table"
+    }
+  },
+  "homeowner": {
+    "$275": {
+      "from": [
+        "$2,189,000",
+        "$2,244,000"
+      ],
+      "why": "the higher grant runs out $55,000 later, at $5 for each $1,000"
+    },
+    "$1,000": {
+      "page": "https://www2.gov.bc.ca/gov/content/taxes/income-taxes/personal/credits/seniors-renovation"
+    }
+  },
+  "hatc": {
+    "14%": {
+      "page": "https://www.canada.ca/en/revenue-agency/services/tax/individuals/tax-rates-brackets/current-year.html"
+    },
+    "$2,800": {
+      "from": [
+        "$20,000"
+      ],
+      "why": "14% of $20,000"
+    }
+  },
+  "metc": {
+    "$2,890": {
+      "until": "2027-05-01",
+      "page": "https://www.canada.ca/en/revenue-agency/services/tax/individuals/frequently-asked-questions-individuals/adjustment-personal-income-tax-benefit-amounts.html"
+    }
+  },
+  "med_supplement": {
+    "$1,534": {
+      "until": "2027-05-01",
+      "page": "https://www.canada.ca/en/revenue-agency/services/tax/individuals/frequently-asked-questions-individuals/adjustment-personal-income-tax-benefit-amounts.html"
+    },
+    "$4,478": {
+      "until": "2027-05-01",
+      "page": "https://www.canada.ca/en/revenue-agency/services/tax/individuals/frequently-asked-questions-individuals/adjustment-personal-income-tax-benefit-amounts.html"
+    },
+    "25%": {
+      "page": "https://www.canada.ca/en/department-finance/services/publications/federal-tax-expenditures/2026/part-7.html"
+    }
+  }
+}

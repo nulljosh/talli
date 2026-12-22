@@ -4,10 +4,11 @@
 //
 // Answers are {questionId: [optionId, ...]}. Single-choice questions hold one id.
 // A program matches when every key in its `when` shares at least one value with
-// the answer. Amounts were checked against the linked source on VERIFIED; when
-// a rate changes, change it here and nowhere else.
+// the answer. When a rate changes, change it here and nowhere else. data/figures.json
+// says where each figure comes from, and `npm run check-figures` reads those pages.
 
-const VERIFIED = '2026-10-02';
+const CHECKED = require('../../data/checked.json'); // written by tools/check-figures.mjs --save
+const VERIFIED = Object.values(CHECKED).sort()[0]; // the longest any of them has gone unchecked
 
 const BCEA_GENERAL = 'https://www2.gov.bc.ca/gov/content/governments/policies-for-government/bcea-policy-and-procedure-manual/bc-employment-and-assistance-rate-tables/general-supplements-and-programs-rate-table';
 const BCEA_HEALTH = 'https://www2.gov.bc.ca/gov/content/governments/policies-for-government/bcea-policy-and-procedure-manual/bc-employment-and-assistance-rate-tables/health-supplements-and-programs-rate-table';
@@ -138,7 +139,7 @@ const PROGRAMS = [
     ],
     say: 'I am approved for the Disability Tax Credit and want to apply for the Canada Disability Benefit.',
     phone: '1-833-486-3007',
-    link: 'https://www.canada.ca/en/services/benefits/disability/canada-disability-benefit.html',
+    link: 'https://www.canada.ca/en/services/benefits/disability/canada-disability-benefit/amount.html',
   },
   {
     id: 'rdsp', group: 'money', name: 'RDSP grants and bonds',
@@ -305,7 +306,7 @@ const PROGRAMS = [
       'Keep gas receipts and send form FIN 472 once a year.',
     ],
     phone: '1-877-388-4440',
-    link: 'https://www2.gov.bc.ca/gov/content/taxes/sales-taxes/motor-fuel-carbon-tax/apply-for-refund',
+    link: 'https://www2.gov.bc.ca/gov/content/taxes/sales-taxes/motor-fuel-carbon-tax/refund-disabilities',
   },
   {
     id: 'dental', group: 'savings', name: 'Dental and glasses', auto: true,
@@ -315,9 +316,10 @@ const PROGRAMS = [
     how: [
       'Give the dentist your care card number and say you are on PWD. They bill the ministry directly.',
       'Ask before treatment whether they charge above the ministry rate.',
+      'The $1,000 covers two calendar years and starts over on January 1 of every odd year. What you did not use is gone.',
       'Eye exams are covered every 2 years and basic glasses every 3.',
     ],
-    link: 'https://www2.gov.bc.ca/gov/content/family-social-supports/services-for-people-with-disabilities/disability-assistance/on-disability-assistance/supplements-and-other-help',
+    link: 'https://www2.gov.bc.ca/gov/content/family-social-supports/income-assistance/on-assistance/supplements/dental',
   },
   {
     id: 'cdcp', group: 'savings', name: 'Canadian Dental Care Plan',
@@ -326,7 +328,7 @@ const PROGRAMS = [
     why: 'For household income under $90,000 with no private insurance. A provincial plan like the one with PWD does not rule you out.',
     how: ['File your taxes, then apply online or by phone. Coverage starts on the date in your welcome letter.'],
     phone: '1-833-537-4342',
-    link: 'https://www.canada.ca/en/services/benefits/dental/dental-care-plan.html',
+    link: 'https://www.canada.ca/en/services/benefits/dental/dental-care-plan/qualify.html',
   },
   {
     id: 'pharmacare', group: 'savings', name: 'Prescriptions paid in full', auto: true,
@@ -335,7 +337,7 @@ const PROGRAMS = [
     why: 'On assistance your eligible prescriptions cost nothing. If a pharmacy charges you, something is set up wrong.',
     how: ['Show your care card. If you are charged, ask the pharmacist to check Plan C, then call the ministry.'],
     phone: MINISTRY_PHONE,
-    link: 'https://www2.gov.bc.ca/gov/content/health/health-drug-coverage/pharmacare-for-bc-residents',
+    link: 'https://www2.gov.bc.ca/gov/content/health/health-drug-coverage/pharmacare-for-bc-residents/who-we-cover',
   },
   {
     id: 'fair_pharmacare', group: 'savings', name: 'Fair PharmaCare',
@@ -456,8 +458,8 @@ const PROGRAMS = [
   {
     id: 'hatc', group: 'money', name: 'Home Accessibility Tax Credit',
     when: { dtc: ['yes'] }, disabled: true,
-    yearly: null, value: 'Up to $3,000 back on accessibility work',
-    why: 'You have the Disability Tax Credit. Ramps, grab bars, wider doors, a walk-in shower or a stair lift earn 15% back on up to $20,000 a year.',
+    yearly: null, value: 'Up to $2,800 off your tax for accessibility work',
+    why: 'You have the Disability Tax Credit. Ramps, grab bars, wider doors, a walk-in shower or a stair lift take 14% of what you spend off your tax, on up to $20,000 a year.',
     how: [
       'Keep every receipt for changes that make your home safer or easier to use.',
       'Claim it on your federal tax return (line 31285).',
@@ -498,7 +500,7 @@ const PROGRAMS = [
       'You need at least $4,478 of work income for the year.',
       'Claim it on your tax return (line 45200). Most tax software asks the question for you.',
     ],
-    link: 'https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/rc4065/medical-expenses.html',
+    link: 'https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/deductions-credits-expenses/line-45200-refundable-medical-expense-supplement.html',
   },
   {
     id: 'taxfree', group: 'savings', name: 'No GST or PST on assistive devices',
@@ -519,7 +521,7 @@ const PROGRAMS = [
       'Tell the CRA when a child moves in or out so the amount stays right.',
     ],
     phone: '1-800-387-1193',
-    link: 'https://www.canada.ca/en/revenue-agency/services/child-family-benefits/canada-child-benefit-overview.html',
+    link: 'https://www.canada.ca/en/revenue-agency/services/child-family-benefits/canada-child-benefit/how-much.html',
   },
   {
     id: 'advocate', group: 'help', name: 'A free advocate',
@@ -589,7 +591,7 @@ function findBenefits(rawAnswers, { scope = 'all' } = {}) {
       id: p.id, group: p.group, name: p.name, value: p.value, yearly: p.yearly ?? null,
       why: p.why, how: p.how, say: p.say || null, phone: p.phone || null, link: p.link,
       auto: !!p.auto, first: p.needsDtc && !hasDtc ? 'Get the Disability Tax Credit first' : null,
-      have: have.has(p.id),
+      have: have.has(p.id), checked: CHECKED[p.id],
     }))
     .sort((a, b) => (b.yearly || 0) - (a.yearly || 0));
 
