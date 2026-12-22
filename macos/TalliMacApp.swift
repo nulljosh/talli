@@ -12,14 +12,19 @@ struct TalliMacApp: App {
             MacContentView()
                 .environmentObject(appState)
                 .preferredColorScheme(theme == "dark" ? .dark : theme == "light" ? .light : nil)
+                .tint(Color.bcPrimary)
+                .frame(minWidth: 480, minHeight: 520)
                 .task {
-                    guard !(ProcessInfo.processInfo.environment["UITEST_SNAPSHOT"] != nil) else { return }
                     await appState.bootstrap()
+                    guard MacDemo.small else { return }
+                    try? await Task.sleep(for: .seconds(1)) // until SwiftUI has told the window its smallest size
+                    if let w = NSApp.windows.first(where: \.canBecomeMain) { w.setContentSize(w.contentMinSize) }
                 }
         }
         .windowStyle(.titleBar)
         .windowToolbarStyle(.unified)
-        .defaultSize(width: 900, height: 640)
+        .defaultSize(width: 800, height: 620)
+        .windowResizability(.contentMinSize)
 
         MenuBarExtra("Talli", systemImage: "chart.bar.doc.horizontal") {
             MenuBarView()

@@ -1,235 +1,243 @@
 import SwiftUI
 
+/// Home, the same two cards as iPhone: what is coming and what it is made of, then what you can do.
 @MainActor
 struct MacDashboardView: View {
     @EnvironmentObject private var appState: MacAppState
-    @State private var showDetails = false
-    /// The window's content size, for the hero; set by the GeometryReader around the scroll view.
-    @State private var viewport: CGSize = .zero
+    @State private var now = Date()
+    /// The late-cheque card asks the same question as the payment row, so only one of them shows.
+    @State private var askingAboutLateCheque = false
 
     var body: some View {
-        GeometryReader { geo in
-        ScrollViewReader { scroller in
-        ScrollView {
+        MacPage {
             VStack(spacing: 16) {
                 if appState.isOffline {
-                    offlineBanner
+                    banner("wifi.slash", Text("Offline. Showing saved data."))
                 } else if appState.isSyncStale {
-                    staleSyncBanner
+                    banner("clock.arrow.circlepath", appState.lastSyncDate.map {
+                        Text("Not up to date. Last synced \($0.formatted(.relative(presentation: .named)))")
+                    } ?? Text("Not up to date. Never synced."))
                 }
 
-                if appState.isFilingWindowOpen && !appState.isCurrentMonthFiled {
-                    filingWindowBanner
-                } else if appState.isFilingWindowOpen && appState.isCurrentMonthFiled {
-                    reportFiledBanner
+                if appState.isFilingWindowOpen {
+                    if appState.isCurrentMonthFiled {
+                        banner("checkmark.circle.fill", Text("Report filed this month"), tint: .green)
+                    } else {
+                        filingWindowBanner
+                    }
                 }
 
                 MissedPaymentView(
-                    fetch: { try await MacAPIClient.shared.missedPayment() },
-                    arrived: { await appState.setPaid(true, month: $0) }
+                    fetch: { try await MacDemo.on ? MacDemo.missedPayment : MacAPIClient.shared.missedPayment() },
+                    arrived: { await appState.setPaid(true, month: $0) },
+                    showing: $askingAboutLateCheque
                 )
 
-                // The first screen is the number, centred, with the same paid button as iPhone and web under it.
-                VStack(spacing: 24) {
-                    paymentCard
-                    Button {
-                        Task { await appState.setPaid(!appState.isPaid) }
-                    } label: {
-                        Label(LocalizedStringKey(appState.isPaid ? "Paid" : "Paid yet?"),
-                              systemImage: appState.isPaid ? "checkmark.circle.fill" : "circle")
-                            .frame(minWidth: 160)
-                    }
-                    .capsuleAction(prominent: !appState.isPaid)
-                    .tint(Color.bcPrimary)
-                    Button {
-                        withAnimation(.easeOut(duration: 0.2)) { showDetails.toggle() }
-                        if showDetails { withAnimation { scroller.scrollTo("details", anchor: .top) } }
-                    } label: {
-                        Label(showDetails ? "Hide details" : "Details", systemImage: showDetails ? "chevron.up" : "chevron.down")
-                    }
-                    .capsuleAction(prominent: false)
-                }
-                .frame(maxHeight: .infinity)
-                .modifier(FillsViewport(height: viewport.height))
+                paymentCard
+                more
+            }
+        }
+        .onAppear { now = Date() }
+    }
 
-                if showDetails {
-                    VStack(spacing: 16) {
-                        calendarCard
-                        if !appState.statusMessages.isEmpty {
-                            recentMessagesCard
-                        }
+    // MARK: - The payment
+
+    /// The amount, when it lands, and the benefits that add up to it.
+    private var paymentCard: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            VStack(alignment: .leading, spacing: 12) {
+                Text("Next payment")
+                    .font(.title3.weight(.medium))
+                    .foregroundStyle(.secondary)
+
+                HeroAmountView(
+                    digits: appState.paymentAmountText.replacingOccurrences(of: ".00", with: "").replacingOccurrences(of: "$", with: ""),
+                    width: 560,
+                    maxHeight: 56,
+                    alignment: .leading
+                )
+
+                HStack(alignment: .firstTextBaseline) {
+                    Text(appState.parsedNextPaymentDate?.formatted(.dateTime.weekday(.wide).month(.wide).day()) ?? "--")
+                    Spacer(minLength: 12)
+                    countdown
+                }
+                .font(.title2)
+            }
+            .padding(20)
+
+            if let income = appState.income {
+                Divider().padding(.leading, 20)
+                VStack(spacing: 12) {
+                    amountRow("Disability assistance", income.pwdMonthly)
+                    if income.cdbMonthly > 0 {
+                        amountRow("Canada Disability Benefit", income.cdbMonthly)
                     }
-                    .id("details")
+                    // Only when it says something the big number does not
+                    if abs(income.totalMonthly - (appState.parsedPaymentAmount ?? 0)) >= 0.01 {
+                        amountRow("Total a month", income.totalMonthly)
+                    }
+                }
+                .padding(.horizontal, 20)
+                .padding(.vertical, 16)
+            }
+        }
+        .macCard(padding: 0)
+    }
+
+    @ViewBuilder
+    private var countdown: some View {
+        if let days = appState.daysUntilPayment {
+            Group {
+                switch days {
+                case 0: Text("Today")
+                case 1: Text("Tomorrow")
+                default: Text("in \(days) days")
                 }
             }
-            .frame(maxWidth: 960)
-            .padding(.horizontal, 20)
-            .padding(.vertical, 24)
-            .frame(maxWidth: .infinity)
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-        }
-        .onAppear { viewport = geo.size }
-        .onChange(of: geo.size) { size in viewport = size }
+            .fontWeight(.semibold)
+            .foregroundStyle(Color.bcLink)
         }
     }
 
-    // MARK: - Payment Card
-
-    // Same hero as the web dashboard: bold system figures up to half the window tall, the $ small and raised.
-    private var paymentCard: some View {
-        VStack(spacing: 8) {
-            Text("NEXT PAYMENT")
-                .font(.system(.body, weight: .semibold))
-                .foregroundStyle(.secondary)
-                .ltrTracking(0.5)
-                .padding(.bottom, 8)
-
-            HeroAmountView(
-                digits: appState.paymentAmountText.replacingOccurrences(of: ".00", with: "").replacingOccurrences(of: "$", with: ""),
-                width: max(0, min(viewport.width - 40, 960)) * 0.6,
-                maxHeight: viewport.height * 0.2
-            )
-
-            Text(appState.countdownText)
-                .font(.system(.title, weight: .semibold))
-                .foregroundStyle(Color.bcLight)
-                .padding(.top, 16)
-
-            Text(appState.nextPaymentDateText)
-                .font(.title3)
-                .foregroundStyle(.secondary)
+    private func amountRow(_ label: LocalizedStringKey, _ amount: Double) -> some View {
+        HStack(alignment: .firstTextBaseline) {
+            Text(label).foregroundStyle(.secondary)
+            Spacer(minLength: 12)
+            Text(appState.exactMoneyText(amount)).monospacedDigit()
         }
-        .frame(maxWidth: .infinity)
+        .font(.title3)
+        .accessibilityElement(children: .combine)
     }
 
-    // MARK: - Calendar
+    // MARK: - What you can do
 
-    private var calendarCard: some View {
+    private var more: some View {
+        VStack(spacing: 0) {
+            if appState.isPaymentRowDue && !askingAboutLateCheque {
+                receivedRow
+                MacRowLine()
+            }
+            MacPageLink(title: "Paydays", symbol: "calendar") { paydays }
+            if appState.income != nil {
+                MacRowLine()
+                MacPageLink(title: "Details", symbol: "list.bullet") { MacIncomeDetails() }
+            }
+        }
+        .macCard(padding: 0)
+    }
+
+    /// Tick off this month's cheque, the way a reminder is ticked. Click again to undo.
+    private var receivedRow: some View {
+        Button {
+            Task { await appState.setPaid(!appState.isPaid) }
+        } label: {
+            MacRow(
+                title: Text("\(now.formatted(.dateTime.month(.wide))) payment"),
+                symbol: appState.isPaid ? "checkmark.circle.fill" : "circle",
+                tint: appState.isPaid ? .green : .bcPrimary
+            ) {
+                if appState.isPaid {
+                    Text(appState.paidDateText ?? String(localized: "Paid")).foregroundStyle(.secondary)
+                } else {
+                    Text("Paid yet?").fontWeight(.semibold).foregroundStyle(Color.bcLink)
+                }
+            }
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(appState.isPaid ? .isSelected : [])
+        .accessibilityIdentifier("received")
+    }
+
+    private var paydays: some View {
         VStack(alignment: .leading, spacing: 16) {
             MacPaymentCalendarView(paymentDate: appState.parsedNextPaymentDate)
             Divider()
-            SupplementsView { try await MacAPIClient.shared.supplements(save: $0) }
+            SupplementsView { try await MacDemo.on ? MacDemo.supplements : MacAPIClient.shared.supplements(save: $0) }
         }
-        .macGlassCard()
+        .macCard(padding: 20)
     }
 
-    // MARK: - Recent Messages
+    // MARK: - Banners
 
-    private var recentMessagesCard: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            HStack {
-                Image(systemName: "envelope.fill")
-                    .foregroundStyle(Color.bcPrimary)
-                Text("Recent messages")
-                    .font(.system(.title2, weight: .semibold))
-                Spacer()
-                Text("\(appState.statusMessages.count) total")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            }
-
-            Divider()
-
-            ForEach(appState.statusMessages.prefix(3)) { message in
-                HStack(alignment: .top, spacing: 12) {
-                    Circle()
-                        .fill(Color.bcLight)
-                        .frame(width: 6, height: 6)
-                        .padding(.top, 6)
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(message.text)
-                            .font(.subheadline)
-                            .lineLimit(2)
-                        if let ts = message.timestamp, let date = MacDateParsing.parse(ts) {
-                            Text(date.formatted(date: .abbreviated, time: .omitted))
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
-                        }
-                    }
-                }
-            }
+    private func banner(_ symbol: String, _ text: Text, tint: Color? = nil) -> some View {
+        HStack(spacing: 12) {
+            Image(systemName: symbol).foregroundStyle(tint ?? .secondary)
+            text
+            Spacer(minLength: 0)
         }
-        .macGlassCard()
+        .font(.body)
+        .padding(.vertical, 12)
+        .padding(.horizontal, 16)
+        .background(tint?.opacity(0.12) ?? .macCard, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .accessibilityElement(children: .combine)
     }
-
-    // MARK: - Shared
 
     private var filingWindowBanner: some View {
         HStack(spacing: 12) {
-            Image(systemName: "exclamationmark.circle.fill")
-                .foregroundStyle(Color.orange)
+            Image(systemName: "exclamationmark.circle.fill").foregroundStyle(.orange)
             VStack(alignment: .leading, spacing: 4) {
-                Text("Report window open")
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(Color.orange)
-                Text("Closes the 5th")
-                    .font(.caption2)
-                    .foregroundStyle(.secondary)
+                Text("Report window open").fontWeight(.semibold)
+                Text("Closes the 5th").foregroundStyle(.secondary)
             }
-            Spacer()
-            Button("Already filed") {
-                Task { await appState.markMonthFiled() }
-            }
-            .font(.caption.weight(.semibold))
-            .controlSize(.small)
+            Spacer(minLength: 12)
+            Button("Already filed") { Task { await appState.markMonthFiled() } }
         }
+        .font(.body)
         .padding(.vertical, 12)
         .padding(.horizontal, 16)
         .background(Color.orange.opacity(0.12), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
     }
-
-    private var reportFiledBanner: some View {
-        HStack(spacing: 12) {
-            Image(systemName: "checkmark.circle.fill")
-                .foregroundStyle(Color.green)
-            Text("Report filed this month")
-                .font(.caption.weight(.semibold))
-                .foregroundStyle(Color.green)
-            Spacer()
-        }
-        .padding(.vertical, 12)
-        .padding(.horizontal, 16)
-        .background(Color.green.opacity(0.12), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
-    }
-
-    private var staleSyncBanner: some View {
-        HStack {
-            Image(systemName: "clock.arrow.circlepath")
-                .font(.caption)
-            Text(appState.lastSyncDate.map {
-                "Not up to date. Last synced \($0.formatted(.relative(presentation: .named)))"
-            } ?? "Not up to date. Never synced.")
-                .font(.caption)
-            Spacer()
-        }
-        .padding(.vertical, 12)
-        .padding(.horizontal, 16)
-        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
-    }
-
-    private var offlineBanner: some View {
-        HStack {
-            Image(systemName: "wifi.slash")
-                .font(.caption)
-            Text("Offline. Showing saved data.")
-                .font(.caption)
-            Spacer()
-        }
-        .padding(.vertical, 12)
-        .padding(.horizontal, 16)
-        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
-    }
 }
 
-/// The hero block fills the window less 48 points. `containerRelativeFrame` is macOS 14; Ventura uses the measured size.
-private struct FillsViewport: ViewModifier {
-    let height: CGFloat
-    func body(content: Content) -> some View {
-        if #available(macOS 14, *) {
-            content.containerRelativeFrame(.vertical) { length, _ in length - 48 }
-        } else {
-            content.frame(height: max(0, height - 48))
+/// Home, Details: the year so far, work earnings, assets, the tax-time export and the income as rates. Same lines as iPhone.
+@MainActor
+private struct MacIncomeDetails: View {
+    @EnvironmentObject private var appState: MacAppState
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            if let income = appState.income, let year = income.yearTotal, let left = income.yearRemaining, year > 0 {
+                line("This year", "\(appState.moneyText(year)) at today's rate: \(appState.moneyText(year - left)) in, \(appState.moneyText(left)) to come")
+            }
+
+            if let earnings = appState.earnings, let exemption = earnings.exemption, exemption > 0, let earned = earnings.earned, let y = earnings.year {
+                EarningsLimitBar(year: y, earned: earned, exemption: exemption, over: earnings.over ?? 0)
+            }
+
+            if let assets = appState.assets, let counted = assets.counted, let limit = assets.limit, let left = assets.left {
+                line("Assets", "\(appState.moneyText(counted)) of \(appState.moneyText(limit)), \(appState.moneyText(left)) left", over: assets.over ?? false)
+                if let exempt = assets.exempt, exempt > 0 {
+                    Text("RDSP \(appState.moneyText(exempt)) not counted").font(.body).foregroundStyle(.secondary)
+                }
+            }
+
+            if let review = appState.yearReview, !review.items.isEmpty {
+                line("\(String(review.year)) in review\(review.complete ? "" : " so far")", appState.moneyText(review.totals.all))
+                Text("\(appState.moneyText(review.totals.benefits)) benefits, \(appState.moneyText(review.totals.credits)) credits, \(appState.moneyText(review.totals.earnings)) work earnings")
+                    .font(.body).foregroundStyle(.secondary)
+                ShareLink(item: review.csvFile()) {
+                    Label("Export for tax time", systemImage: "square.and.arrow.up")
+                }
+            }
+
+            ForEach(IncomeRates.list(monthly: appState.income?.totalMonthly), id: \.label) { line(LocalizedStringKey($0.label), $0.value) }
+
+            if let comparison = IncomeRates.minimumWageText(monthly: appState.income?.totalMonthly) {
+                Text(comparison).font(.body).foregroundStyle(.secondary).padding(.top, 4)
+            }
         }
+        .macCard(padding: 20)
+    }
+
+    private func line(_ label: LocalizedStringKey, _ value: String, over: Bool = false) -> some View {
+        HStack(alignment: .firstTextBaseline) {
+            Text(label).foregroundStyle(.secondary)
+            Spacer(minLength: 12)
+            Text(value).fontWeight(.semibold).foregroundStyle(over ? .red : .primary).multilineTextAlignment(.trailing).monospacedDigit()
+        }
+        .font(.title3)
+        .accessibilityElement(children: .combine)
     }
 }
