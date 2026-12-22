@@ -1,0 +1,36 @@
+# The iPhone store build on its own, unsigned (artifact "ios-unsigned-..."), asked of several kinds of Mac at once because any one kind
+# can queue for an hour. The first to finish is the one to sign. Push the commit to ship to an ios-store/ branch, then cancel the rest.
+name: ios store
+on:
+  workflow_dispatch:
+  push:
+    branches: ['ios-store/**']
+permissions:
+  contents: read
+concurrency: { group: "ios-store-${{ github.ref }}", cancel-in-progress: true }
+jobs:
+  store:
+    strategy:
+      fail-fast: false
+      matrix: { mac: [macos-15, macos-26-intel] }
+    runs-on: ${{ matrix.mac }}
+    timeout-minutes: 30
+    defaults: { run: { working-directory: ios } }
+    steps:
+      - uses: actions/checkout@v4
+      - name: Newest Xcode 26
+        run: X=$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1); sudo xcode-select -s "$X"; xcodebuild -version
+        working-directory: .
+      - run: |
+          curl -fsSL -o "$RUNNER_TEMP/xg.zip" https://github.com/yonaskolb/XcodeGen/releases/download/2.49.1/xcodegen.zip
+          echo "85a9fc411a8d0c1679093b9cd56f6cc4d6b360758eb8a0819cc730e10730f63b  $RUNNER_TEMP/xg.zip" | shasum -a 256 -c
+          unzip -q "$RUNNER_TEMP/xg.zip" -d "$RUNNER_TEMP"; "$RUNNER_TEMP/xcodegen/bin/xcodegen"
+      # The store build, unsigned; scripts/sign-ios.sh signs it on Joshua's Mac
+      - name: Store build
+        run: |
+          xcodebuild archive -quiet -scheme Talli -configuration Release -destination generic/platform=iOS -archivePath "$RUNNER_TEMP/t.xcarchive" \
+            COMPILER_INDEX_STORE_ENABLE=NO CURRENT_PROJECT_VERSION=$(date -u +%Y%m%d%H%M) CODE_SIGNING_ALLOWED=NO > archive.log 2>&1 \
+            || { grep 'error:' archive.log | sort -u | cut -c1-400 | head -30; tail -30 archive.log | cut -c1-400; exit 1; }
+          cd "$RUNNER_TEMP/t.xcarchive/Products/Applications"; find Talli.app -name Info.plist -maxdepth 3; ditto -c -k --keepParent Talli.app "$RUNNER_TEMP/Talli-unsigned.zip"
+      - uses: actions/upload-artifact@v4
+        with: { name: "ios-unsigned-${{ matrix.mac }}", path: "${{ runner.temp }}/Talli-unsigned.zip", retention-days: 3 }
