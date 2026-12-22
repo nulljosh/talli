@@ -106,7 +106,7 @@ struct SettingsView: View {
                 }
             }
             .buttonStyle(.plain)
-            Text("Tap to regenerate")
+            Text("Change picture")
                 .font(.caption2)
                 .foregroundStyle(.secondary)
         }

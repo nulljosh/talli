@@ -1,6 +1,7 @@
 import Combine
 import Foundation
 import Network
+import UserNotifications
 import WidgetKit
 
 /// ObservableObject (not @Observable) so the Mac app runs on macOS 13 Ventura.
@@ -36,6 +37,7 @@ final class MacAppState: ObservableObject {
     @Published var paidMonths: [String: String] = [:]
     /// Read on any device: the server keeps the list.
     @Published var readMessageIds: Set<String> = []
+    @Published var picture: Data?
     @Published var lastSyncDate: Date? = UserDefaults.standard.object(forKey: Constants.lastSyncKey) as? Date
 
     /// True once a week has gone by without a good read of the account.
@@ -129,6 +131,7 @@ final class MacAppState: ObservableObject {
             reportMonths = UserDefaults.standard.bool(forKey: "demoReport") ? [:] : [currentMonthKey: "filed"]
             assistance = asksAssistance ? nil : UserDefaults.standard.bool(forKey: "demoReport") ? .income : .pwd
             selectedSection = AppSection.allCases[min(MacDemo.tab, AppSection.allCases.count - 1)]
+            Task { picture = try? await URLSession.shared.data(from: URL(string: "https://talli.jaybulb.com/avatars/07-front-counter.png")!).0 }
             return
         }
         startNetworkMonitoring()
@@ -240,12 +243,31 @@ final class MacAppState: ObservableObject {
     func logout() async {
         try? await MacAPIClient.shared.logout()
         isAuthenticated = false
-        username = ""
+        clearPerson()
         MacKeychainHelper.clearCredentials()
         clearCookies()
         OfflineCache.clear()
         let shared = UserDefaults(suiteName: Constants.appGroup)
-        shared?.removeObject(forKey: "api_token")
+        ["api_token", "widget_sync_data", "widget_summary_mac"].forEach { shared?.removeObject(forKey: $0) }
+        WidgetCenter.shared.reloadAllTimelines()
+    }
+
+    /// Signing out: nothing of one person's is left for whoever signs in next.
+    private func clearPerson() {
+        UserDefaults.standard.removeObject(forKey: Constants.dashboardCacheKey)
+        UserDefaults.standard.removeObject(forKey: Constants.lastSyncKey)
+        UNUserNotificationCenter.current().removeAllPendingNotificationRequests()
+        dashboard = nil   // takes the widget's total with it
+        lastSyncDate = nil
+        lastSyncTry = nil
+        username = ""
+        picture = nil
+        paidMonths = [:]
+        readMessageIds = []
+        reportMonths = [:]
+        pwdApproved = false
+        assistance = nil
+        asksAssistance = false
     }
 
     // MARK: - Data
@@ -287,6 +309,12 @@ final class MacAppState: ObservableObject {
         readMessageIds.formUnion(ids)
         guard isAuthenticated, !MacDemo.on else { return }
         try? await MacAPIClient.shared.markMessagesRead(ids)
+    }
+
+    /// `next` swaps it for another one, as a tap on it does on iPhone.
+    func refreshPicture(next: Bool = false) async {
+        guard isAuthenticated, !MacDemo.on, let data = try? await MacAPIClient.shared.picture(next: next) else { return }
+        picture = data
     }
 
     func refreshPaidStatus() async {
@@ -347,12 +375,15 @@ final class MacAppState: ObservableObject {
         defer { isLoading = false }
 
         do {
+            let person = username
             async let dashTask = MacAPIClient.shared.check()
             async let reportTask: Void = refreshReportStatus()
             async let paidTask: Void = refreshPaidStatus()
             async let readTask: Void = refreshReadMessages()
+            async let pictureTask: Void = refreshPicture()
             let fresh = try await dashTask
-            _ = await (reportTask, paidTask, readTask)
+            _ = await (reportTask, paidTask, readTask, pictureTask)
+            guard isAuthenticated, username == person else { return }   // signed out while this was loading
             dashboard = fresh.data
             cacheDashboard(fresh.data)
             syncToWidgets(fresh.data)

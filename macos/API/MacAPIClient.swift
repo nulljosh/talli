@@ -100,6 +100,14 @@ final class MacAPIClient: @unchecked Sendable {
         return (data, scrapeSucceeded)
     }
 
+    /// The picture the server picked for this person. `next` asks it for another one.
+    func picture(next: Bool = false) async throws -> Data? {
+        struct R: Decodable { let avatarUrl: String? }
+        let r = try await next ? send(path: "api/avatar", method: "POST", responseType: R.self) : send(path: "api/profile", responseType: R.self)
+        guard let path = r.avatarUrl, let url = URL(string: path, relativeTo: baseURL) else { return nil }
+        return try await URLSession.shared.data(from: url).0
+    }
+
     func getReportStatus() async throws -> (months: [String: String], pwdApproved: Bool, assistance: AssistanceKind?) {
         struct R: Decodable { let reportMonths: [String: String]?; let pwdApproved: Bool?; let assistance: String? }
         let r = try await send(path: "api/report-status", responseType: R.self)

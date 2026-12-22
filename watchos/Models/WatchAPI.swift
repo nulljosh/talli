@@ -37,7 +37,10 @@ final class WatchAPI: @unchecked Sendable {
 
     var apiToken: String {
         get { defaults.string(forKey: "api_token") ?? "" }
-        set { defaults.set(newValue, forKey: "api_token") }
+        set {
+            defaults.set(newValue, forKey: "api_token")
+            defaults.removeObject(forKey: "cache_summary")   // the last person's amounts
+        }
     }
 
     private func cache(_ data: Data) {

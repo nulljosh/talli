@@ -4,7 +4,7 @@ private let whatsNewVersion = Bundle.main.object(forInfoDictionaryKey: "CFBundle
 private let whatsNewBullets = [
     "Home asks once if you are on PWD or income assistance. Change it any time in Settings",
     "The monthly report opens the real form in My Self Serve, then you tick it off here",
-    "Talli no longer keeps your SIN, phone number or PIN, and deletes any it had",
+    "Talli no longer keeps your SIN, phone number or PIN, and signing out clears the rest",
     "Add cheque days to your calendar from Paydays",
 ]
 

@@ -420,15 +420,15 @@
     "ar": "تسجيل الخروج",
     "fa": "خروج"
   },
-  "Tap to regenerate": {
-    "en": "Tap to regenerate",
-    "fr": "Touchez pour régénérer",
-    "zh": "轻点以重新生成",
-    "pa": "ਦੁਬਾਰਾ ਬਣਾਉਣ ਲਈ ਟੈਪ ਕਰੋ",
-    "es": "Toca para regenerar",
-    "fil": "I-tap para gumawa ulit",
-    "ar": "اضغط لإعادة الإنشاء",
-    "fa": "برای ساخت دوباره ضربه بزنید"
+  "Change picture": {
+    "en": "Change picture",
+    "fr": "Changer l'image",
+    "zh": "更换头像",
+    "pa": "ਤਸਵੀਰ ਬਦਲੋ",
+    "es": "Cambiar imagen",
+    "fil": "Palitan ang larawan",
+    "ar": "تغيير الصورة",
+    "fa": "تغییر تصویر"
   },
   "Used to file your monthly report. Stored only in this device's keychain.": {
     "en": "Used to file your monthly report. Stored only in this device's keychain.",

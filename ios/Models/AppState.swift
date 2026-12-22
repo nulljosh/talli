@@ -3,12 +3,13 @@ import LocalAuthentication
 import Network
 import Observation
 import UIKit
+import UserNotifications
 import WidgetKit
 
 @Observable
 @MainActor
 final class AppState {
-    private enum Constants {
+    enum Constants {
         static let dashboardCacheKey = "cached-dashboard-data"
         static let lastSyncKey = "last-sync-date"
     }
@@ -506,12 +507,14 @@ final class AppState {
 
         try? await APIClient.shared.logout()
         isAuthenticated = false
-        readMessageIds = []
+        clearPerson()
         KeychainHelper.clearCredentials()
         clearCookies()
         OfflineCache.clear()
         let shared = UserDefaults(suiteName: "group.com.heyitsmejosh.tally")
-        shared?.removeObject(forKey: "api_token")
+        ["api_token", "widget_summary"].forEach { shared?.removeObject(forKey: $0) }
+        WatchSync.shared.send(token: "")
+        WidgetCenter.shared.reloadAllTimelines()
     }
 
     func loadLatestData() async throws {
@@ -542,10 +545,12 @@ final class AppState {
         }
 
         do {
+            let person = username
             async let dashTask = APIClient.shared.check()
             async let readTask: Void = loadReadMessages()
             let fresh = try await dashTask
             _ = await readTask
+            guard isAuthenticated, username == person else { return }   // signed out while this was loading
             dashboard = fresh.data
             cacheDashboard(fresh.data)
             // Only stamp a sync when the live scrape actually ran. api/mobile
@@ -611,11 +616,22 @@ final class AppState {
         UserDefaults.standard.set(lastSyncDate, forKey: Constants.lastSyncKey)
     }
 
-    func clearAllCachedData() {
+    /// Signing out: nothing of one person's is left for whoever signs in next.
+    func clearPerson() {
         UserDefaults.standard.removeObject(forKey: Constants.dashboardCacheKey)
         UserDefaults.standard.removeObject(forKey: Constants.lastSyncKey)
-        dashboard = nil
+        try? FileManager.default.removeItem(at: Self.avatarFileURL)
+        UNUserNotificationCenter.current().removeAllPendingNotificationRequests()
+        dashboard = nil   // takes the widget's total with it
         lastSyncDate = nil
+        lastSyncTry = nil
+        avatarImageData = nil
+        paidStatus = nil
+        readMessageIds = []
+        reportMonths = [:]
+        pwdApproved = false
+        assistance = nil
+        asksAssistance = false
     }
 
     private static func cache<T: Encodable>(_ value: T, forKey key: String) {

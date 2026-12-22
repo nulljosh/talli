@@ -1755,55 +1755,55 @@
         }
       }
     },
-    "Tap to regenerate": {
+    "Change picture": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tap to regenerate"
+            "value": "Change picture"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Touchez pour régénérer"
+            "value": "Changer l'image"
           }
         },
         "zh": {
           "stringUnit": {
             "state": "translated",
-            "value": "轻点以重新生成"
+            "value": "更换头像"
           }
         },
         "pa": {
           "stringUnit": {
             "state": "translated",
-            "value": "ਦੁਬਾਰਾ ਬਣਾਉਣ ਲਈ ਟੈਪ ਕਰੋ"
+            "value": "ਤਸਵੀਰ ਬਦਲੋ"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Toca para regenerar"
+            "value": "Cambiar imagen"
           }
         },
         "fil": {
           "stringUnit": {
             "state": "translated",
-            "value": "I-tap para gumawa ulit"
+            "value": "Palitan ang larawan"
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "اضغط لإعادة الإنشاء"
+            "value": "تغيير الصورة"
           }
         },
         "fa": {
           "stringUnit": {
             "state": "translated",
-            "value": "برای ساخت دوباره ضربه بزنید"
+            "value": "تغییر تصویر"
           }
         }
       }

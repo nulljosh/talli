@@ -449,3 +449,34 @@ final class SyncRuleTests: XCTestCase {
         XCTAssertTrue(SyncRule.isOverdue(lastSync: now.addingTimeInterval(-7 * 86_400 - 1), now: now))
     }
 }
+
+// MARK: - Signing out
+
+@MainActor
+final class SignOutTests: XCTestCase {
+    /// On a shared phone, the next person must not see the last one's payments.
+    func testNothingOfThePersonIsLeft() {
+        let state = AppState()
+        let keys = [AppState.Constants.dashboardCacheKey, AppState.Constants.lastSyncKey]
+        keys.forEach { UserDefaults.standard.set("x", forKey: $0) }
+        state.saveAvatarData(Data([1]))
+        state.lastSyncDate = Date()
+        state.reportMonths = ["2026-12": "filed"]
+        state.readMessageIds = ["1"]
+        state.assistance = .pwd
+        state.pwdApproved = true
+
+        state.clearPerson()
+
+        keys.forEach { XCTAssertNil(UserDefaults.standard.object(forKey: $0), $0) }
+        XCTAssertNil(state.dashboard)
+        XCTAssertNil(state.avatarImageData)
+        XCTAssertNil(AppState().avatarImageData, "the picture is still on disk")
+        XCTAssertNil(state.lastSyncDate)
+        XCTAssertNil(state.paidStatus)
+        XCTAssertNil(state.assistance)
+        XCTAssertTrue(state.reportMonths.isEmpty)
+        XCTAssertTrue(state.readMessageIds.isEmpty)
+        XCTAssertFalse(state.pwdApproved)
+    }
+}
