@@ -525,7 +525,10 @@ function MissedPayment({dark, onPaidChange}) {
   );
 }
 
-function HomeTab({dark, amount, yearIncome, yearReview, earnings, assets, daysUntil, paymentDate, paid, onPaidChange, reportMonths, onSubmitReport, onMarkFiled, pwdApproved, assistance, onAssistance}) {
+// The person files it themselves: the server can't open the form, and only they know what they earned.
+const REPORT_URL = 'https://myselfserve.gov.bc.ca/Auth/MonthlyReports';
+
+function HomeTab({dark, amount, yearIncome, yearReview, earnings, assets, daysUntil, paymentDate, paid, onPaidChange, reportMonths, onMarkFiled, pwdApproved, assistance, onAssistance}) {
   const t = tk(dark);
   const [loaded, setLoaded] = useState(false);
   const [bounce, setBounce] = useState(false);
@@ -571,14 +574,13 @@ function HomeTab({dark, amount, yearIncome, yearReview, earnings, assets, daysUn
 
   return (
     <div style={{position:'relative',flex:1,display:'flex',flexDirection:'column',overflowY:'auto',padding:'16px max(20px, calc(50% - 280px)) 112px',animation:'fadeIn 0.3s ease both'}}>
-      {isReportingWindow&&!reportFiled&&<div style={{background:`${t.warning}14`,border:`1px solid ${t.warning}40`,borderRadius:10,padding:'11px 14px',marginBottom:18,display:'flex',alignItems:'center',gap:10,animation:'fadeUp 0.3s ease both'}}>
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke={t.warning} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>
-        <div style={{flex:1}}>
-          <span style={{fontSize:13,fontWeight:600,color:t.warning}}>Report window open</span>
-          <span style={{fontSize:12,color:t.muted,marginLeft:8}}>Closes the 5th</span>
+      {isReportingWindow&&!reportFiled&&<div style={{background:t.bg2,borderRadius:20,padding:20,marginBottom:16,flexShrink:0,animation:'fadeUp 0.3s ease both'}}>
+        <div style={{fontSize:17,lineHeight:'22px',fontWeight:600}}>Your monthly report is due</div>
+        <div style={{fontSize:15,lineHeight:'20px',color:t.muted,margin:'4px 0 12px'}}>File it in My Self Serve by the 5th, or the next cheque can be held.</div>
+        <div style={{display:'flex',flexWrap:'wrap',gap:8}}>
+          <a href={REPORT_URL} target="_blank" rel="noopener noreferrer" style={{minHeight:48,display:'inline-flex',alignItems:'center',padding:'0 20px',borderRadius:100,background:t.accentBg,color:t.accent,fontSize:17,fontWeight:600,textDecoration:'none'}}>Open the report</a>
+          <button onClick={()=>onMarkFiled(homeMonthKey)} style={{minHeight:48,padding:'0 20px',borderRadius:100,background:'none',color:t.muted,border:`1px solid ${t.border2}`,font:'inherit',fontSize:17,fontWeight:600,cursor:'pointer'}}>I filed it</button>
         </div>
-        {onMarkFiled&&<button onClick={()=>onMarkFiled(homeMonthKey)} style={{padding:'4px 10px',borderRadius:100,background:'none',color:t.muted,border:`1px solid ${t.border}`,fontSize:11,fontWeight:600,fontFamily:'inherit',cursor:'pointer',flexShrink:0,WebkitTapHighlightColor:'transparent'}}>Already filed</button>}
-        {onSubmitReport&&<button onClick={onSubmitReport} style={{padding:'4px 12px',borderRadius:100,background:t.warning,color:t.bg,border:'none',fontSize:11,fontWeight:700,fontFamily:'inherit',cursor:'pointer',flexShrink:0,WebkitTapHighlightColor:'transparent'}}>File now</button>}
       </div>}
       {isReportingWindow&&reportFiled&&<div style={{background:t.bg2,borderRadius:20,padding:16,marginBottom:16,display:'flex',alignItems:'center',gap:10,animation:'fadeUp 0.3s ease both'}}>
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="11" fill={t.gold}/><path d="M7 12.5l3.5 3.5L17 9" stroke="#0A2850" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"/></svg>
@@ -1322,132 +1324,6 @@ function SupplementsManage({dark, data, onSave}) {
   );
 }
 
-// ════════════════════════════════════════════════════
-// PIN SHEET
-// ════════════════════════════════════════════════════
-function PinSheet({dark, onClose, onSaved}) {
-  const t = tk(dark);
-  const [pin, setPin] = useState('');
-  const [saving, setSaving] = useState(false);
-  const [err, setErr] = useState('');
-  const save = async () => {
-    if (pin.length < 4) return;
-    setSaving(true); setErr('');
-    try {
-      const r = await fetch('/api/profile/pin',{method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify({pin})});
-      const d = await r.json();
-      if (d.pinSet) { onSaved(); return; }
-      setErr(d.error || 'Failed to save');
-    } catch { setErr('Network error'); }
-    setSaving(false);
-  };
-  const inp = {width:'100%',padding:'12px',fontSize:20,fontFamily:'inherit',background:t.bg2,border:`1px solid ${t.border2}`,borderRadius:8,color:t.text,outline:'none',letterSpacing:'0.3em',boxSizing:'border-box',textAlign:'center'};
-  const overlay = {position:'fixed',inset:0,background:'rgba(0,0,0,0.6)',display:'flex',alignItems:'flex-end',justifyContent:'center',zIndex:1000,backdropFilter:'blur(4px)'};
-  const sheet = {...glass(t,'28px 28px 0 0',true),width:'100%',maxWidth:430,padding:'24px 24px max(24px,env(safe-area-inset-bottom))',animation:'fadeUp 0.25s ease both'};
-  return (
-    <div style={overlay} onClick={e=>{if(e.target===e.currentTarget)onClose()}}>
-      <div style={sheet}>
-        <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:20}}>
-          <span style={{fontSize:16,fontWeight:700,color:t.text}}>Save PIN</span>
-          <button onClick={onClose} style={{background:'none',border:'none',cursor:'pointer',color:t.muted,fontSize:20,lineHeight:1,padding:4}}>x</button>
-        </div>
-        <div style={{fontSize:12,color:t.muted,marginBottom:16}}>Your 4-digit KeyPlayer PIN is encrypted and stored in your account. Never shared.</div>
-        <input type="password" inputMode="numeric" maxLength={6} placeholder="••••" value={pin} onChange={e=>setPin(e.target.value.replace(/\D/g,''))} style={inp} autoFocus/>
-        {err&&<div style={{fontSize:12,color:t.error,marginTop:8}}>{err}</div>}
-        <button onClick={save} disabled={pin.length<4||saving} style={{width:'100%',marginTop:16,padding:'12px',borderRadius:10,background:pin.length>=4&&!saving?t.accent:'transparent',color:pin.length>=4&&!saving?'#fff':t.muted,border:`1px solid ${pin.length>=4&&!saving?'transparent':t.border}`,fontSize:14,fontWeight:600,fontFamily:'inherit',cursor:pin.length>=4&&!saving?'pointer':'default',transition:'all 0.15s'}}>
-          {saving?'Saving...':'Save PIN'}
-        </button>
-      </div>
-    </div>
-  );
-}
-
-// ════════════════════════════════════════════════════
-// SUBMIT REPORT MODAL
-// ════════════════════════════════════════════════════
-function SubmitReportModal({dark, onClose, skn, pinSet, onPinSaved}) {
-  const t = tk(dark);
-  const [pin, setPin] = useState('');
-  const [hasIncome, setHasIncome] = useState(false);
-  const [incomeNote, setIncomeNote] = useState('');
-  const [loading, setLoading] = useState(false);
-  const [result, setResult] = useState(null);
-  const canSubmit = pinSet || pin.length >= 4;
-
-  const submit = async (dryRun) => {
-    if (!canSubmit) return;
-    // Save new PIN to profile silently if user entered one
-    if (pin.length >= 4 && onPinSaved) {
-      fetch('/api/profile/pin',{method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify({pin})}).then(r=>r.json()).then(d=>{if(d.pinSet)onPinSaved();}).catch(()=>{});
-    }
-    setLoading(true); setResult(null);
-    try {
-      const body = { pin, dryRun };
-      if (hasIncome && incomeNote) body.incomeNote = incomeNote;
-      const r = await fetch('/api/submit-report', {method:'POST', credentials:'include', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)});
-      const d = await r.json();
-      setResult(d);
-    } catch { setResult({success:false, error:'Network error'}); }
-    setLoading(false);
-  };
-
-  const inp = {width:'100%',padding:'10px 12px',fontSize:16,fontFamily:'inherit',background:t.bg2,border:`1px solid ${t.border2}`,borderRadius:8,color:t.text,outline:'none',letterSpacing:'0.2em',boxSizing:'border-box'};
-  const overlay = {position:'fixed',inset:0,background:'rgba(0,0,0,0.6)',display:'flex',alignItems:'flex-end',justifyContent:'center',zIndex:1000,backdropFilter:'blur(4px)'};
-  const sheet = {...glass(t,'28px 28px 0 0',true),width:'100%',maxWidth:430,padding:'24px 24px max(24px,env(safe-area-inset-bottom))',animation:'fadeUp 0.25s ease both'};
-
-  return (
-    <div style={overlay} onClick={e=>{if(e.target===e.currentTarget)onClose()}}>
-      <div style={sheet}>
-        <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:20}}>
-          <span style={{fontSize:16,fontWeight:700,color:t.text,letterSpacing:'-0.3px'}}>Submit Monthly Report</span>
-          <button onClick={onClose} style={{background:'none',border:'none',cursor:'pointer',color:t.muted,fontSize:20,lineHeight:1,padding:4}}>×</button>
-        </div>
-
-        {skn&&<div style={{fontSize:12,color:t.muted,marginBottom:16}}>Client #: <span style={{color:t.text,fontWeight:600}}>{skn}</span></div>}
-
-        <div style={{marginBottom:16}}>
-          <label style={{display:'block',fontSize:11,fontWeight:600,letterSpacing:'0.08em',textTransform:'uppercase',color:t.muted,marginBottom:6}}>PIN {pinSet&&<span style={{color:t.accent,fontWeight:400,textTransform:'none',letterSpacing:0}}>Saved</span>}</label>
-          <input type="password" inputMode="numeric" maxLength={6} placeholder={pinSet?'Enter to change':'••••'} value={pin} onChange={e=>setPin(e.target.value.replace(/\D/g,''))} style={inp} autoFocus={!pinSet}/>
-          <div style={{fontSize:11,color:t.muted,marginTop:4}}>{pinSet?'Using saved PIN — enter new PIN to update':'Your KeyPlayer PIN for BC Self-Serve'}</div>
-        </div>
-
-        <div style={{marginBottom:20,display:'flex',alignItems:'center',gap:10,cursor:'pointer'}} onClick={()=>setHasIncome(h=>!h)}>
-          <div style={{width:18,height:18,borderRadius:4,border:`1.5px solid ${hasIncome?t.accent:t.border2}`,background:hasIncome?t.accent:'transparent',flexShrink:0,display:'flex',alignItems:'center',justifyContent:'center'}}>
-            {hasIncome&&<svg width="10" height="10" viewBox="0 0 12 12"><path d="M2 6l3 3 5-5" stroke="#fff" strokeWidth="1.8" fill="none" strokeLinecap="round" strokeLinejoin="round"/></svg>}
-          </div>
-          <span style={{fontSize:13,color:t.text}}>I have income to declare this month</span>
-        </div>
-
-        {hasIncome&&(
-          <div style={{marginBottom:16,padding:'12px',background:t.bg2,borderRadius:8,border:`1px solid ${t.border}`}}>
-            <div style={{fontSize:12,color:t.warning,fontWeight:600,marginBottom:6}}>Important</div>
-            <div style={{fontSize:12,color:t.muted,lineHeight:1.5}}>If you have employment or self-employment income beyond your BC assistance, you must complete Section 2 of the report manually on the BC Self-Serve portal. This tool submits with $0 for all income fields.</div>
-            <input type="text" placeholder="Income note (for your records)" value={incomeNote} onChange={e=>setIncomeNote(e.target.value)} style={{...inp,marginTop:10,fontSize:13,letterSpacing:0}}/>
-          </div>
-        )}
-
-        {result&&(
-          <div style={{marginBottom:16,padding:'12px 14px',borderRadius:8,background:result.success?`${t.success}18`:`${t.error}18`,border:`1px solid ${result.success?t.success:t.error}30`}}>
-            <div style={{fontSize:13,fontWeight:600,color:result.success?t.success:t.error}}>{result.success?'Submitted successfully':'Submission failed'}</div>
-            {result.message&&<div style={{fontSize:12,color:t.muted,marginTop:3}}>{result.message}</div>}
-            {result.error&&<div style={{fontSize:12,color:t.error,marginTop:3}}>{result.error}</div>}
-            {result.dryRun&&<div style={{fontSize:11,color:t.muted,marginTop:3}}>Dry run -- nothing was submitted</div>}
-          </div>
-        )}
-
-        <div style={{display:'flex',gap:8}}>
-          <button onClick={()=>submit(false)} disabled={!canSubmit||loading} style={{flex:1,padding:'12px',borderRadius:10,background:canSubmit&&!loading?t.accent:'transparent',color:canSubmit&&!loading?'#fff':t.muted,border:`1px solid ${canSubmit&&!loading?'transparent':t.border}`,fontSize:14,fontWeight:600,fontFamily:'inherit',cursor:canSubmit&&!loading?'pointer':'default',transition:'all 0.15s'}}>
-            {loading?'Submitting...':'Submit'}
-          </button>
-          <button onClick={()=>submit(true)} disabled={!canSubmit||loading} style={{padding:'12px 14px',borderRadius:10,background:'transparent',color:t.muted,border:`1px solid ${t.border}`,fontSize:13,fontWeight:500,fontFamily:'inherit',cursor:canSubmit&&!loading?'pointer':'default',transition:'all 0.15s',whiteSpace:'nowrap'}}>
-            Dry run
-          </button>
-        </div>
-      </div>
-    </div>
-  );
-}
-
 function addBusinessDays(start, n) {
   const d = new Date(start);
   for (let added = 0; added < n;) {
@@ -1790,7 +1666,7 @@ function BenniesSection({dark, yearIncome, applications, appsSummary, appsOpen})
   return (
     <div style={{animation:'fadeIn 0.2s ease both'}}>
       <div style={{display:'grid',gridTemplateColumns:'1fr 1fr 1fr',gap:1,marginBottom:20,border:`1px solid ${t.border}`,borderRadius:10,overflow:'hidden'}}>
-        {[[yearIncome?.kind==='income'?'Assistance monthly':'PWD monthly',(n=>'$'+n.toLocaleString('en-CA',{minimumFractionDigits:Number.isInteger(n)?0:2,maximumFractionDigits:2}))(pwdMonthly)],['CDB monthly',(n=>'$'+n.toLocaleString('en-CA',{minimumFractionDigits:Number.isInteger(n)?0:2,maximumFractionDigits:2}))(cdbMonthly)],['Total monthly',(n=>'$'+n.toLocaleString('en-CA',{minimumFractionDigits:Number.isInteger(n)?0:2,maximumFractionDigits:2}))(totalMonthly)]].map(([label,val],i)=>(
+        {[[yearIncome?.kind==='income'?'BC monthly':'PWD monthly',(n=>'$'+n.toLocaleString('en-CA',{minimumFractionDigits:Number.isInteger(n)?0:2,maximumFractionDigits:2}))(pwdMonthly)],['CDB monthly',(n=>'$'+n.toLocaleString('en-CA',{minimumFractionDigits:Number.isInteger(n)?0:2,maximumFractionDigits:2}))(cdbMonthly)],['Total monthly',(n=>'$'+n.toLocaleString('en-CA',{minimumFractionDigits:Number.isInteger(n)?0:2,maximumFractionDigits:2}))(totalMonthly)]].map(([label,val],i)=>(
           <div key={i} style={{padding:'14px 12px',background:t.bg2}}>
             <div style={{fontSize:13,fontWeight:500,color:t.muted,marginBottom:6}}>{label}</div>
             <div style={{fontSize:17,fontWeight:700,letterSpacing:'-0.5px',color:t.text}}>{val}</div>
@@ -1886,7 +1762,7 @@ function BenniesSection({dark, yearIncome, applications, appsSummary, appsOpen})
 // ════════════════════════════════════════════════════
 // STATUS TAB
 // ════════════════════════════════════════════════════
-function StatusTab({dark, assistance, yearIncome, pwdApproved, pwdMedicalDone, pwdStatus, pwdDeniedDate, rdspStatus, rdspAccountOpenedDate, rdspAccountNumber, cdbStatus, cdbAppliedDate, cdbApprovalDate, cdbMonthlyAmount, cdbRetroactiveEligible, cgeb, skn, onSubmitReport, onPwdResubmit, reportMonths, username, pinSet, onSetPin}) {
+function StatusTab({dark, assistance, yearIncome, pwdApproved, pwdMedicalDone, pwdStatus, pwdDeniedDate, rdspStatus, rdspAccountOpenedDate, rdspAccountNumber, cdbStatus, cdbAppliedDate, cdbApprovalDate, cdbMonthlyAmount, cdbRetroactiveEligible, cgeb, skn, onPwdResubmit, reportMonths, username}) {
   const t = tk(dark);
   const now = new Date();
   const monthKey = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`;
@@ -2040,7 +1916,7 @@ function StatusTab({dark, assistance, yearIncome, pwdApproved, pwdMedicalDone, p
             <span style={{fontSize:14,color:item.done?t.muted:t.text,letterSpacing:'-0.2px',textDecoration:item.done?'line-through':'none',textDecorationColor:t.border2}}>{item.label}</span>
             <div style={{display:'flex',alignItems:'center',gap:8}}>
               <span style={{fontSize:12,fontWeight:item.warn?600:400,color:item.done?t.muted:item.warn?t.warning:t.muted,background:item.warn&&!item.done?`${t.warning}18`:'transparent',padding:item.warn&&!item.done?'2px 8px':'0',borderRadius:100}}>{item.done?'Filed':item.date}</span>
-              {item.action&&<button onClick={onSubmitReport} style={{padding:'3px 10px',borderRadius:100,background:t.accent,color:'#fff',border:'none',fontSize:11,fontWeight:700,fontFamily:'inherit',cursor:'pointer',WebkitTapHighlightColor:'transparent'}}>{window.I18N.t("Submit")}</button>}
+              {item.action&&<a href={REPORT_URL} target="_blank" rel="noopener noreferrer" style={{padding:'12px 0 12px 8px',color:t.accent,fontSize:15,fontWeight:600,textDecoration:'none'}}>Open</a>}
             </div>
           </div>
         ))}
@@ -2085,7 +1961,7 @@ function StatusTab({dark, assistance, yearIncome, pwdApproved, pwdMedicalDone, p
       </div>
       </Fold>
 
-      <Fold dark={dark} title="Account and PIN" summary={pinSet?'PIN saved':'No PIN yet'}>
+      <Fold dark={dark} title="Account" summary={username||'BCeID'}>
       <div>
         <div style={{fontSize:13,fontWeight:600,color:t.muted,marginBottom:14}}>Account</div>
         <div style={{display:'flex',flexDirection:'column',gap:8}}>
@@ -2100,13 +1976,6 @@ function StatusTab({dark, assistance, yearIncome, pwdApproved, pwdMedicalDone, p
           <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',padding:'8px 0',borderBottom:`1px solid ${t.border}`}}>
             <span style={{fontSize:13,color:t.muted}}>Program</span>
             <span style={{fontSize:13,color:t.text,fontWeight:500}}>BC Income Assistance</span>
-          </div>
-          <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',padding:'8px 0'}}>
-            <span style={{fontSize:13,color:t.muted}}>PIN</span>
-            <button onClick={onSetPin} style={{background:'none',border:'none',cursor:'pointer',padding:0,display:'flex',alignItems:'center',gap:6}}>
-              <span style={{fontSize:13,color:pinSet?t.muted:t.warning,fontWeight:500}}>{pinSet?'Saved':'Not set'}</span>
-              <span style={{fontSize:11,color:t.accent}}>{pinSet?'Change':'Set'}</span>
-            </button>
           </div>
         </div>
       </div>
@@ -2301,10 +2170,9 @@ function SettingsTab({dark, assistance, onAssistance, username, avatarUrl, onAva
 const TAB_ORDER = ['home','status','messages','settings'];
 const urlParam = (k) => new URLSearchParams(window.location.search).get(k);
 
-function Screen({dark, amount, yearIncome, yearReview, earnings, assets, daysUntil, paymentDate, payDateObj, paid, onPaidChange, messages, readIds, onRead, onRefresh, pwdApproved, pwdMedicalDone, pwdStatus, pwdDeniedDate, rdspStatus, rdspAccountOpenedDate, rdspAccountNumber, cdbStatus, cdbAppliedDate, cdbApprovalDate, cdbMonthlyAmount, cdbRetroactiveEligible, cgeb, assistance, onAssistance, username, onLogout, avatarUrl, onAvatarClick, onAvatarBroken, avatarError, setAvatarError, skn, reportMonths, onMarkFiled, onPwdResubmitted, pinSet, setPinSet, showPinSheet, setShowPinSheet}) {
+function Screen({dark, amount, yearIncome, yearReview, earnings, assets, daysUntil, paymentDate, payDateObj, paid, onPaidChange, messages, readIds, onRead, onRefresh, pwdApproved, pwdMedicalDone, pwdStatus, pwdDeniedDate, rdspStatus, rdspAccountOpenedDate, rdspAccountNumber, cdbStatus, cdbAppliedDate, cdbApprovalDate, cdbMonthlyAmount, cdbRetroactiveEligible, cgeb, assistance, onAssistance, username, onLogout, avatarUrl, onAvatarClick, onAvatarBroken, avatarError, setAvatarError, skn, reportMonths, onMarkFiled, onPwdResubmitted}) {
   const t = tk(dark);
   const [tab, setTab] = useState(() => TAB_ORDER.includes(urlParam('tab')) ? urlParam('tab') : 'home');
-  const [showSubmit, setShowSubmit] = useState(false);
   const [showPwdResubmit, setShowPwdResubmit] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const doRefresh = async () => { if (refreshing) return; setRefreshing(true); setAvatarError(null); try { await onAvatarClick(); } catch (e) { setAvatarError('Failed to refresh avatar. Please try again.'); } finally { setRefreshing(false); } };
@@ -2345,15 +2213,13 @@ function Screen({dark, amount, yearIncome, yearReview, earnings, assets, daysUnt
       </div>}
       <div style={{height:'max(env(safe-area-inset-top,0px),16px)',flexShrink:0}}/>
 
-      {tab==='home'     &&<HomeTab     dark={dark} amount={amount} yearIncome={yearIncome} yearReview={yearReview} earnings={earnings} assets={assets} daysUntil={daysUntil} paymentDate={paymentDate} paid={paid} onPaidChange={onPaidChange} reportMonths={reportMonths} onSubmitReport={()=>setShowSubmit(true)} onMarkFiled={onMarkFiled} pwdApproved={pwdApproved} assistance={assistance} onAssistance={onAssistance}/>}
-      {tab==='status'   &&<StatusTab   dark={dark} assistance={assistance} yearIncome={yearIncome} pwdApproved={pwdApproved} pwdMedicalDone={pwdMedicalDone} pwdStatus={pwdStatus} pwdDeniedDate={pwdDeniedDate} rdspStatus={rdspStatus} rdspAccountOpenedDate={rdspAccountOpenedDate} rdspAccountNumber={rdspAccountNumber} cdbStatus={cdbStatus} cdbAppliedDate={cdbAppliedDate} cdbApprovalDate={cdbApprovalDate} cdbMonthlyAmount={cdbMonthlyAmount} cdbRetroactiveEligible={cdbRetroactiveEligible} cgeb={cgeb} skn={skn} onSubmitReport={()=>setShowSubmit(true)} onPwdResubmit={()=>setShowPwdResubmit(true)} reportMonths={reportMonths} username={username} pinSet={pinSet} onSetPin={()=>setShowPinSheet(true)}/>}
+      {tab==='home'     &&<HomeTab     dark={dark} amount={amount} yearIncome={yearIncome} yearReview={yearReview} earnings={earnings} assets={assets} daysUntil={daysUntil} paymentDate={paymentDate} paid={paid} onPaidChange={onPaidChange} reportMonths={reportMonths} onMarkFiled={onMarkFiled} pwdApproved={pwdApproved} assistance={assistance} onAssistance={onAssistance}/>}
+      {tab==='status'   &&<StatusTab   dark={dark} assistance={assistance} yearIncome={yearIncome} pwdApproved={pwdApproved} pwdMedicalDone={pwdMedicalDone} pwdStatus={pwdStatus} pwdDeniedDate={pwdDeniedDate} rdspStatus={rdspStatus} rdspAccountOpenedDate={rdspAccountOpenedDate} rdspAccountNumber={rdspAccountNumber} cdbStatus={cdbStatus} cdbAppliedDate={cdbAppliedDate} cdbApprovalDate={cdbApprovalDate} cdbMonthlyAmount={cdbMonthlyAmount} cdbRetroactiveEligible={cdbRetroactiveEligible} cgeb={cgeb} skn={skn} onPwdResubmit={()=>setShowPwdResubmit(true)} reportMonths={reportMonths} username={username}/>}
       {tab==='messages' &&<MessagesTab dark={dark} messages={messages} readIds={readIds} onRead={onRead} onRefresh={onRefresh}/>}
       {tab==='settings' &&<SettingsTab dark={dark} assistance={assistance} onAssistance={onAssistance} username={username} avatarUrl={avatarUrl} onAvatarBroken={onAvatarBroken} onAvatarRefresh={doRefresh} refreshing={refreshing} avatarError={avatarError} setAvatarError={setAvatarError} onLogout={onLogout}/>}
 
       <TabBar tab={tab} setTab={setTab} dark={dark} msgBadge={unread} holds={{messages:markAllRead, home:onRefresh}}/>
-      {showSubmit&&<SubmitReportModal dark={dark} skn={skn} pinSet={pinSet} onPinSaved={()=>setPinSet(true)} onClose={()=>setShowSubmit(false)}/>}
       {showPwdResubmit&&<PwdResubmitModal dark={dark} pwdDeniedDate={pwdDeniedDate} onClose={()=>setShowPwdResubmit(false)} onResubmitted={onPwdResubmitted}/>}
-      {showPinSheet&&<PinSheet dark={dark} onClose={()=>setShowPinSheet(false)} onSaved={()=>{setPinSet(true);setShowPinSheet(false);}}/>}
     </div>
   );
 }
@@ -2392,8 +2258,6 @@ function App() {
   const [avatarError, setAvatarError] = useState(null);
   const [skn,         setSkn]         = useState(null);
   const [reportMonths, setReportMonths] = useState({});
-  const [pinSet, setPinSet] = useState(false);
-  const [showPinSheet, setShowPinSheet] = useState(false);
   const [readIds, setReadIds] = useState({});
 
   const mergeReadIds = useCallback((ids) => {
@@ -2517,7 +2381,6 @@ function App() {
           const persistAvatar = (url) => { setAvatarUrl(url); localStorage.setItem('talliAvatarUrl', url); };
           if(p.avatarUrl) persistAvatar(p.avatarUrl); // the server draws a Roman bust per user
           if(p.skn) setSkn(p.skn);
-          setPinSet(p.pinSet || false);
         }).catch(()=>{});
       } catch(e) { console.error('[talli] dashboard bootstrap failed', e); _talliScriptError(); }
     })();
@@ -2589,7 +2452,7 @@ function App() {
 
   return (
     <>
-    <Screen dark={dark} amount={amount} yearIncome={yearIncome} yearReview={yearReview} earnings={earnings} assets={assets} daysUntil={daysUntil} paymentDate={paymentDate} payDateObj={payDateObj} paid={paid} onPaidChange={handlePaidChange} messages={messages} readIds={readIds} onRead={mergeReadIds} onRefresh={loadData} pwdApproved={pwdApproved} pwdMedicalDone={pwdMedicalDone} pwdStatus={pwdStatus} pwdDeniedDate={pwdDeniedDate} rdspStatus={rdspStatus} rdspAccountOpenedDate={rdspAccountOpenedDate} rdspAccountNumber={rdspAccountNumber} cdbStatus={cdbStatus} cdbAppliedDate={cdbAppliedDate} cdbApprovalDate={cdbApprovalDate} cdbMonthlyAmount={cdbMonthlyAmount} cdbRetroactiveEligible={cdbRetroactiveEligible} cgeb={cgeb} assistance={assistance} onAssistance={handleAssistance} username={username} onLogout={handleLogout} avatarUrl={avatarUrl} onAvatarClick={handleAvatarClick} onAvatarBroken={handleAvatarBroken} setAvatarError={setAvatarError} skn={skn} reportMonths={reportMonths} onMarkFiled={handleMarkFiled} onPwdResubmitted={handlePwdResubmitted} pinSet={pinSet} setPinSet={setPinSet} showPinSheet={showPinSheet} setShowPinSheet={setShowPinSheet}/>
+    <Screen dark={dark} amount={amount} yearIncome={yearIncome} yearReview={yearReview} earnings={earnings} assets={assets} daysUntil={daysUntil} paymentDate={paymentDate} payDateObj={payDateObj} paid={paid} onPaidChange={handlePaidChange} messages={messages} readIds={readIds} onRead={mergeReadIds} onRefresh={loadData} pwdApproved={pwdApproved} pwdMedicalDone={pwdMedicalDone} pwdStatus={pwdStatus} pwdDeniedDate={pwdDeniedDate} rdspStatus={rdspStatus} rdspAccountOpenedDate={rdspAccountOpenedDate} rdspAccountNumber={rdspAccountNumber} cdbStatus={cdbStatus} cdbAppliedDate={cdbAppliedDate} cdbApprovalDate={cdbApprovalDate} cdbMonthlyAmount={cdbMonthlyAmount} cdbRetroactiveEligible={cdbRetroactiveEligible} cgeb={cgeb} assistance={assistance} onAssistance={handleAssistance} username={username} onLogout={handleLogout} avatarUrl={avatarUrl} onAvatarClick={handleAvatarClick} onAvatarBroken={handleAvatarBroken} setAvatarError={setAvatarError} skn={skn} reportMonths={reportMonths} onMarkFiled={handleMarkFiled} onPwdResubmitted={handlePwdResubmitted}/>
     </>
   );
 }
