@@ -282,7 +282,9 @@ final class AppState {
     }
 
     func setAssistance(_ kind: AssistanceKind) async {
-        guard Self.isSnapshot || (try? await APIClient.shared.setAssistance(kind)) != nil else { return }
+        if !Self.isSnapshot {
+            guard (try? await APIClient.shared.setAssistance(kind)) != nil else { return }
+        }
         assistance = kind
         asksAssistance = false
         pwdApproved = kind == .pwd

@@ -256,7 +256,9 @@ final class MacAppState: ObservableObject {
     }
 
     func setAssistance(_ kind: AssistanceKind) async {
-        guard MacDemo.on || (try? await MacAPIClient.shared.setAssistance(kind)) != nil else { return }
+        if !MacDemo.on {
+            guard (try? await MacAPIClient.shared.setAssistance(kind)) != nil else { return }
+        }
         assistance = kind
         asksAssistance = false
         pwdApproved = kind == .pwd
