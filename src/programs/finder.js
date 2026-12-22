@@ -185,7 +185,7 @@ const PROGRAMS = [
     id: 'cwb', group: 'money', name: 'Canada Workers Benefit',
     when: { work: ['now'], age: ADULT },
     yearly: 1633, value: 'Up to $1,633 a year, plus $843 with the Disability Tax Credit',
-    why: 'You work and your income is low. It comes with your tax refund.',
+    why: 'You work and your income is low. It comes with your tax refund. Full-time students enrolled more than 13 weeks in the year can\'t get it unless they have a dependant.',
     how: [
       'File your tax return and fill out Schedule 6. Most tax software does it for you.',
       'With the Disability Tax Credit you also get the disability supplement.',
@@ -321,9 +321,9 @@ const PROGRAMS = [
   },
   {
     id: 'cdcp', group: 'savings', name: 'Canadian Dental Care Plan',
-    when: { status: ['ia', 'none'] },
+    when: { status: ['pwd', 'ia', 'none'] },
     yearly: null, value: 'Free or low cost dental',
-    why: 'You have no ministry dental plan. It covers people with household income under $90,000 and no private insurance.',
+    why: 'For household income under $90,000 with no private insurance. A provincial plan like the one with PWD does not rule you out.',
     how: ['File your taxes, then apply online or by phone. Coverage starts on the date in your welcome letter.'],
     phone: '1-833-537-4342',
     link: 'https://www.canada.ca/en/services/benefits/dental/dental-care-plan.html',

@@ -1,20 +1,22 @@
-/* Talli landing, built on the apple.com page system (the /apple skill, references/apple-com.md, measured 2026-11-21):
-   semibold display type that tightens as it grows, sentence-case labels, 48 tall pill buttons, 980/692 content widths,
-   28 radius cards, white and #f5f5f7 sections, spacing instead of rules. Talli keeps its own blue bands and halftone art.
-   Colours come from tokens.css (canonical plus Talli's blue). Only the band colours below are landing-only. System font. */
+/* Talli landing. apple.com's page system (semibold display type, 48 tall pills, 980/692 widths, 28 radius cards, spacing
+   instead of rules) set in the icon's own country: the hero is the sky over the North Shore, the band below is the ground
+   the tally stands in, and gold only ever marks what has been counted. Colours come from tokens.css. System font. */
 :root {
-  --band: #2F6FB0;                       /* full-bleed sections, white text on it is 5.2:1 */
-  --band-sub: #dbe8f6;
+  --band: var(--ground, #0A2850);         /* full-bleed sections; it is the hills' lowest colour, so the hero runs into it */
+  --band-sub: #c3d6ee;
   --band-art: #a9cdef;
-  --band-card: color-mix(in srgb, #fff 10%, var(--band));
+  --band-card: color-mix(in srgb, #fff 8%, var(--band));
   --frame: #5B9BD5;
   --btn: #2F6FB0;
-  --ring: color-mix(in srgb, #5B9BD5 30%, transparent);
+  --ring: color-mix(in srgb, #5B9BD5 45%, transparent);
+  --range: url(art/range-dawn.svg);
+  --hills: url(art/hills-dawn.svg);
+  --sky: linear-gradient(var(--sky-top) 0, var(--sky-mid) 46%, var(--sky-low) 68%, var(--sky-warm) 82%, var(--sky-sun) 92%);
   --l-bg: var(--color-bg, #fff);
   --l-surface: var(--color-bg2, #f5f5f7);
   --l-line: var(--color-hairline, #e5e5ea);
   --l-text: var(--color-text, #1d1d1f);
-  --l-sub: var(--color-secondary, rgba(60, 60, 67, .68));
+  --l-sub: color-mix(in srgb, var(--l-text) 70%, var(--l-bg));   /* 4.5:1 on white and on the grey surface */
   --l-link: var(--bulb-deep, #2F6FB0);
   --display: "SF Pro Display", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Helvetica, Arial, sans-serif;
   /* the space scale, plus 64 and 96 for section rhythm only */
@@ -25,28 +27,17 @@
   --r-pill: 980px;
   --r-icon: 22.5%;
   --motion: .24s cubic-bezier(.4, 0, .6, 1);
-  --scan: repeating-linear-gradient(to bottom, #000 0 1.5px, transparent 1.5px 3px);
-  /* film grain: white fractal noise over every blue surface */
-  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 .28 0 0 0 -.06'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 @media (prefers-color-scheme: dark) {
-  :root { --band: #1f5390; --band-art: #7fb0e3; --frame: #2F6FB0; --btn: #2F6FB0; }
+  :root { --range: url(art/range-night.svg); --hills: url(art/hills-night.svg); --band-sub: #b4c4dc; }
 }
 
-/* Glyph art: each glyph (art/*.svg) is a mask, cut into scanlines and tinted with --band-art */
-.art { position: relative; overflow: hidden; background: var(--grain), var(--band); }
-.art::before {
-  content: ""; position: absolute; inset: 0; background: var(--band-art);
-  -webkit-mask: var(--img) center / var(--fit, 46%) no-repeat, var(--scan); -webkit-mask-composite: source-in;
-  mask: var(--img) center / var(--fit, 46%) no-repeat, var(--scan); mask-composite: intersect;
-}
-/* Halftone paintings (art/*.png): the dot mask fills the box, no scanlines */
-/* App screenshots in the art boxes: a phone peeking up from the bottom */
-.shot::before { display: none; }
-.shot img { position: absolute; left: 50%; top: 12%; width: 50%; height: auto; translate: -50% 0; border-radius: 34px; border: 7px solid #0b0b0d;
-  box-shadow: 0 0 0 1.5px rgb(255 255 255 / .18), 0 28px 70px rgb(0 0 0 / .45); }   /* a dark bezel so the light screens read as phones */
-.frow:nth-child(2) .shot img { top: 30%; }   /* Messages: the list is short, show its top and let the tile cut the empty rest */
-.pic::before { -webkit-mask: var(--img) center / cover no-repeat; mask: var(--img) center / cover no-repeat; }
+/* Art: a phone standing in its own piece of sky */
+.art { position: relative; overflow: hidden; background: var(--range) left 40% bottom 40px / auto 190px no-repeat, var(--sky); }
+.art::after { content: ""; position: absolute; inset: auto 0 -1px; height: 92px; background: var(--hills) center bottom / auto 100% no-repeat; }   /* the hills go over the phone's foot */
+.frow:nth-child(2) .art { background-position: left 72% bottom 40px, 0 0; } .frow:nth-child(3) .art { background-position: left 6% bottom 40px, 0 0; }
+.shot img { position: absolute; left: 50%; top: 11%; width: 50%; height: auto; translate: -50% 0; border-radius: 34px; border: 7px solid #0b0b0d;
+  box-shadow: 0 0 0 1.5px rgb(255 255 255 / .18), 0 28px 70px rgb(0 0 0 / .4); }   /* a dark bezel so the light screens read as phones */
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html { scroll-behavior: smooth; }
 body { font-family: var(--font); font-size: 17px; line-height: 24px; letter-spacing: -.022em; color: var(--l-text); background: var(--l-bg); -webkit-font-smoothing: antialiased; }
@@ -58,7 +49,6 @@ code { font-size: .9em; padding: 2px 6px; border-radius: 6px; background: var(--
 /* Type: apple.com's scale. Display face from 20 up, semibold, tracking tightens as size grows. */
 h1, h2, h3, .eyebrow, .label, .nav-brand { font-family: var(--display); }
 h1, h2, h3 { text-wrap: balance; font-weight: 600; }
-.mark-i { display: block; width: 56px; height: 56px; margin: 0 auto var(--sp-4); background: var(--frame); -webkit-mask: url(mark.svg) center / contain no-repeat; mask: url(mark.svg) center / contain no-repeat; }
 .hero-h1 { font-size: 80px; line-height: 84px; letter-spacing: -.015em; max-width: 920px; margin: 0 auto; }
 h2 { font-size: 80px; line-height: 84px; letter-spacing: -.015em; }
 h3 { font-size: 28px; line-height: 32px; letter-spacing: .007em; }
@@ -77,71 +67,75 @@ a:focus-visible, button:focus-visible { outline: 4px solid var(--ring); outline-
 
 /* Nav: apple.com's local nav. Name on the left, links and one small pill on the right, frosted. */
 .nav { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: var(--sp-5); height: 56px; padding: 0 max(20px, calc((100% - var(--wrap)) / 2)); background: color-mix(in srgb, var(--l-bg) 80%, transparent); backdrop-filter: saturate(180%) blur(20px); -webkit-backdrop-filter: saturate(180%) blur(20px); border-bottom: 1px solid var(--l-line); }
-.nav-brand { order: -1; margin-right: auto; display: flex; align-items: center; gap: var(--sp-2); font-size: 21px; line-height: 24px; font-weight: 600; letter-spacing: .011em; text-decoration: none; }
+.nav-brand { order: -1; min-height: 44px; margin-right: auto; display: flex; align-items: center; gap: var(--sp-2); font-size: 21px; line-height: 24px; font-weight: 600; letter-spacing: .011em; text-decoration: none; }
 .nav-brand img { width: 28px; height: 28px; border-radius: var(--r-icon); }
 .nav-links { display: flex; gap: var(--sp-5); }
-.nav-links a, .nav-get { font-size: 14px; line-height: 20px; letter-spacing: -.016em; text-decoration: none; color: var(--l-sub); transition: color var(--motion); }
-.nav-links a:hover, .nav-get:hover { color: var(--l-text); }
+.nav-links a { padding: 12px 0; font-size: 14px; line-height: 20px; letter-spacing: -.016em; text-decoration: none; color: var(--l-sub); transition: color var(--motion); }
+.nav-links a:hover { color: var(--l-text); }
 .nav-end { display: flex; align-items: center; gap: var(--sp-5); }
-.nav .btn { height: 32px; padding: 0 var(--sp-3); font-size: 14px; letter-spacing: -.016em; }
+.nav .btn { position: relative; height: 32px; padding: 0 var(--sp-4); font-size: 14px; letter-spacing: -.016em; }
+.nav .btn::after { content: ""; position: absolute; inset: -7px 0; }   /* 44 to tap, 32 to look at */
 
-.hero { padding: var(--sp-9) 0 var(--sp-8); }
-/* The app behind the hero (Joshua 2026-11-01): three live panels, faded into the page, parallax in landing.js. */
-.hero { position: relative; isolation: isolate; overflow: hidden; min-height: calc(100svh - 56px); display: grid; align-items: center; --money: #2d9e5f; }
+/* The hero is the icon, wide: sky, range, three panels standing in the hills the way the strokes do. Parallax in landing.js. */
+.hero { position: relative; isolation: isolate; overflow: hidden; min-height: calc(100svh - 56px); display: grid; grid-template-rows: auto 1fr; padding-top: clamp(48px, 9vh, 96px); color: #fff; background: var(--sky) #2c6cbf; }
+.hero::before { content: ""; position: absolute; z-index: -2; left: 50%; bottom: 40px; width: 1400px; height: 420px; translate: -50% 0; background: radial-gradient(closest-side, color-mix(in srgb, var(--sky-warm) 90%, #fff), transparent); opacity: .8; }
+.hero-range, .hero-hills { position: absolute; left: 0; right: 0; pointer-events: none; }
+.hero-range { z-index: -1; bottom: 80px; height: clamp(190px, 24vw, 420px); background: var(--range) center bottom / auto 100% no-repeat; will-change: transform; }
+.hero-hills { z-index: 3; bottom: -1px; height: clamp(110px, 13vw, 230px); background: var(--hills) center bottom / max(100%, 900px) 100% no-repeat; }
 .hero-copy { position: relative; z-index: 2; will-change: transform, opacity; }
-.hero::before { content: ""; position: absolute; z-index: 1; inset: 0; pointer-events: none; background: radial-gradient(ellipse 40% 48% at 50% 50%, var(--hero-bg) 25%, transparent 100%); }
-/* the hero warms into the blue band below instead of ending on a hard black edge */
-.hero { --hero-bg: color-mix(in srgb, var(--band) 16%, var(--l-bg)); background: linear-gradient(var(--hero-bg), color-mix(in srgb, var(--band) 40%, var(--l-bg)) 75%, var(--band)); }
-.hero::after { content: ""; position: absolute; z-index: 1; left: 0; right: 0; bottom: 0; height: 18%; pointer-events: none; background: linear-gradient(transparent, color-mix(in srgb, var(--band) 40%, transparent) 55%, var(--band)); }
-.hero-demo { position: absolute; z-index: 0; inset: 0; display: grid; grid-template-columns: 300px 300px; justify-content: space-between; align-items: end; padding: 0 24px; pointer-events: none; opacity: .85;
-    transform: translate3d(0, var(--py, 0), 0); will-change: transform; }
-.hero-demo .app { border-radius: 28px; background: var(--l-bg); border: 1px solid var(--l-line); box-shadow: 0 24px 60px rgba(0,0,0,.08); overflow: hidden; }
-.hero-demo .app:nth-child(2) { display: none; }  /* Status lives in the band below; Home left, Messages right frame the copy */
-.hero-demo .app:nth-child(1) { transform: translateY(16%) rotate(-3deg); } .hero-demo .app:nth-child(3) { transform: translateY(26%) rotate(3deg); }
-.app-tabs { display: flex; gap: 2px; margin: var(--sp-4); padding: 2px; border-radius: 999px; background: var(--l-surface); }
-.app-tabs span { flex: 1; height: 30px; display: grid; place-items: center; border-radius: 999px; font: 500 13px var(--font); color: var(--l-sub); }
-.app-tabs .on { background: var(--l-bg); color: var(--l-text); }
-.app-pane { padding: var(--sp-2) var(--sp-5) var(--sp-5); min-height: 320px; display: grid; gap: var(--sp-3); align-content: start; text-align: left; }
-.app-pane small { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--l-sub); }
-.app-pane .big { display: flex; align-items: flex-start; gap: 4px; font: 700 60px/1 var(--font); letter-spacing: -.035em; font-variant-numeric: tabular-nums; color: var(--l-text); }
-.app-pane .cur { font-size: .5em; color: var(--money); }
-.app-pane .one { color: var(--l-sub); font-size: 15px; margin: 0; }
-.app-pane .act { height: 44px; display: grid; place-items: center; border-radius: 999px; background: var(--btn); color: #fff; font: 600 16px var(--font); transition: background .3s, color .3s; }
-.app-pane .act.on { background: var(--l-surface); color: var(--l-text); }
-.app-pane .fold { border-top: 1px solid var(--l-line); padding-top: var(--sp-3); display: flex; justify-content: space-between; font-size: 14px; color: var(--l-text); }
-.app-pane .fold span:last-child { color: var(--l-sub); }
-.app-pane .meter { height: 8px; border-radius: 999px; background: var(--l-surface); overflow: hidden; }
-.app-pane .meter b { display: block; height: 100%; width: 0; background: var(--frame); transition: width 1.6s cubic-bezier(.22,1,.36,1); }
-.app-pane .msg { border-top: 1px solid var(--l-line); padding-top: var(--sp-3); display: grid; gap: 4px; opacity: 0; transform: translateY(10px); transition: opacity .5s, transform .5s; }
-.app-pane .msg.in { opacity: 1; transform: none; }
-.app-pane .msg b { font-size: 14px; font-weight: 600; color: var(--l-text); } .app-pane .msg span { font-size: 12px; color: var(--l-sub); }
-@media (prefers-color-scheme: dark) { .hero { --money: #4ade80; } }
-@media (max-width: 1399px) { .hero-demo { grid-template-columns: minmax(0, 340px); justify-content: center; opacity: 1; } .hero::before { background: none; } .hero-demo .app:not(:first-child) { display: none; } .hero-demo .app:first-child { transform: translateY(22%); } .hero-copy { align-self: start; padding-top: 3vh; } }
-.hero-copy .eyebrow { margin-bottom: var(--sp-4); }
+.hero .lead { color: #fff; }
+.hero .fine { color: #fff; }
+.hero .btn-solid { background: #fff; color: #123A72; }
+.hero .btn-solid:hover { background: #dcebfb; }
+.hero .btn-ghost { color: #fff; border-color: #fff; }
+.hero .btn-ghost:hover { background: #fff; color: #123A72; }
+.hero-demo { position: relative; z-index: 1; align-self: end; display: grid; grid-template-columns: repeat(3, 296px); justify-content: center; align-items: end; gap: var(--sp-5); margin-top: var(--sp-7); padding: 0 20px;
+  transform: translate3d(0, var(--py, 0), 0); will-change: transform; }
+.panel { border-radius: 28px 28px 0 0; background: var(--l-bg); color: var(--l-text); padding: var(--sp-5) var(--sp-5) clamp(96px, 13vw, 230px); display: grid; gap: var(--sp-3); align-content: start; text-align: left; box-shadow: 0 -8px 60px rgb(6 36 74 / .28); animation: rise 1s cubic-bezier(.2, .8, .2, 1) backwards; }
+.panel:nth-child(2) { padding-bottom: clamp(120px, 13vw, 220px); animation-delay: .1s; }
+.panel:nth-child(3) { animation-delay: .2s; }
+@keyframes rise { from { transform: translateY(70%); } }
+.panel small { font-size: 13px; line-height: 18px; color: var(--l-sub); }
+.panel .big { display: flex; align-items: flex-start; gap: 2px; font: 700 48px/52px ui-rounded, "SF Pro Rounded", var(--font); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.panel .cur { font-size: .5em; line-height: 1.5; color: var(--l-sub); }
+.panel .one { color: var(--l-sub); font-size: 15px; line-height: 20px; }
+.panel .fold { border-top: 1px solid var(--l-line); padding-top: var(--sp-3); display: flex; justify-content: space-between; align-items: center; font-size: 14px; line-height: 20px; }
+.panel .fold span:last-child { color: var(--l-sub); }
+/* the cheque that landed gets the gold mark, the fifth stroke */
+.panel .tick { display: flex; align-items: center; gap: var(--sp-2); }
+.panel .tick i { width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--l-line); display: grid; place-items: center; transition: background .3s, border-color .3s; }
+.panel .tick i::after { content: ""; width: 10px; height: 5px; border: solid transparent; border-width: 0 0 2px 2px; transform: translateY(-1px) rotate(-45deg); }
+.panel .tick.on i { background: var(--gold); border-color: var(--gold); }
+.panel .tick.on i::after { border-color: #3a2500; }
+.panel .meter { height: 8px; border-radius: 999px; background: var(--l-surface); overflow: hidden; }
+.panel .meter b { display: block; height: 100%; width: 0; border-radius: 999px; background: linear-gradient(90deg, var(--gold-deep), var(--gold)); transition: width 1.6s cubic-bezier(.22, 1, .36, 1); }
+.panel .msg { border-top: 1px solid var(--l-line); padding-top: var(--sp-3); display: grid; gap: 4px; opacity: 0; transform: translateY(10px); transition: opacity .5s, transform .5s; }
+.panel .msg.in { opacity: 1; transform: none; }
+.panel .msg b { font-size: 14px; line-height: 20px; font-weight: 600; } .panel .msg span { font-size: 13px; line-height: 18px; color: var(--l-sub); }
+@media (max-width: 980px) { .hero-demo { grid-template-columns: minmax(0, 350px); } .panel:not(:nth-child(2)) { display: none; } }
+@media (prefers-color-scheme: dark) { .panel { background: var(--l-surface); } .panel .meter { background: var(--l-line); } }
+/* iPhone and iPad Safari already put their own App Store banner over the page, so the button would be the second one */
+@supports (-webkit-touch-callout: none) { .has-banner { display: none; } }
 /* intro copy: 21 px, the most a paragraph gets */
 .lead, .body { text-wrap: pretty; max-width: 692px; font-size: 21px; line-height: 28px; letter-spacing: .011em; color: var(--l-sub); }
-.lead { margin: var(--sp-5) auto 0; }
+.lead { margin: var(--sp-4) auto 0; }
 .cta { display: flex; flex-wrap: wrap; gap: var(--sp-4); margin-top: var(--sp-6); }
 .center .cta { justify-content: center; }
 .fine { margin-top: var(--sp-4); font-size: 14px; line-height: 20px; letter-spacing: -.016em; color: var(--l-sub); }
 
-/* The blue stage behind the open data terminal */
-.stage { position: relative; overflow: hidden; border-radius: var(--r-card); background: var(--grain), var(--band); padding: clamp(24px, 6vw, 96px) var(--sp-4); }
-.stage-art { position: absolute; inset: 0; background: none; --fit: 110%; }
+/* The sky behind the open data terminal */
+.stage { position: relative; overflow: hidden; border-radius: var(--r-card); background: var(--hills) center bottom -30px / max(100%, 900px) 130px no-repeat, var(--range) center bottom 40px / auto 220px no-repeat, var(--sky); padding: clamp(24px, 6vw, 72px) var(--sp-4) clamp(88px, 10vw, 128px); }
 
-/* The blue band: full bleed. The tally over the section head, three feature rows, then a grid of cards. */
-.band { background: var(--grain), var(--band); color: #fff; overflow: hidden; padding-bottom: var(--sp-9); }
-.band .label { color: var(--band-sub); }
+/* The band: the ground under the hero, full bleed. Three feature rows, then a grid of cards. */
+.band { background: var(--band); color: #fff; overflow: hidden; padding-bottom: var(--sp-9); }
+.band .label { color: var(--gold); }
 .band-head { text-align: center; }
-.band-art { aspect-ratio: 19 / 10; max-height: 86vh; width: 100%; background: none; }
-/* fade the art into the band so the heading over its foot stays readable */
-.band-art::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to bottom, transparent 40%, var(--band) 88%); }
-.band-copy { position: relative; padding: var(--sp-9) 20px; }   /* no negative margin: the band clips, so it cut the heading in half */
+.band-copy { padding: var(--sp-8) 20px var(--sp-9); }
 .band-copy h2 { font-size: 96px; line-height: 100px; }
 .band-copy p:last-child { margin: var(--sp-5) auto 0; max-width: 692px; font-size: 21px; line-height: 28px; letter-spacing: .011em; color: var(--band-sub); }
 .frows, .cells { max-width: calc(var(--wrap) + 40px); margin: 0 auto; padding: 0 20px; display: grid; gap: var(--sp-3); }
 .frow { display: grid; grid-template-columns: 1fr 1fr; align-items: center; border-radius: var(--r-card); overflow: hidden; background: var(--band-card); }
-.frow .art { aspect-ratio: 1; background: var(--grain), color-mix(in srgb, #fff 4%, var(--band)); }
+.frow .art { aspect-ratio: 1; }
 .frow:nth-child(even) .art { order: 2; }
 .frow > div:not(.art) { padding: var(--sp-7); }
 .frow h3 { font-size: 40px; line-height: 44px; letter-spacing: 0; }
@@ -155,44 +149,42 @@ a:focus-visible, button:focus-visible { outline: 4px solid var(--ring); outline-
 .body { margin-top: var(--sp-5); }
 .center .body { margin-left: auto; margin-right: auto; }
 .term-stage { margin-top: var(--sp-7); }
-.term-stage .stage-art { --fit: 58%; }
 .term { position: relative; max-width: 680px; margin: 0 auto; text-align: left; border-radius: var(--r-inner); background: var(--l-bg); padding: var(--sp-5); }
 .term pre { font: 13px/20px ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: 0; overflow-x: auto; }
 .term .dim { color: var(--l-sub); }
 .term figcaption { margin-top: var(--sp-3); font-size: 14px; line-height: 20px; color: var(--l-sub); }
-/* three cards, each with its own glyph */
-.prods { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--sp-5); margin-top: var(--sp-7); text-align: left; }
-.prod { display: grid; align-content: start; gap: var(--sp-2); }
-.prod-art { margin: 0 0 var(--sp-4); aspect-ratio: 3 / 2; border-radius: var(--r-card); }
-.prod .label { margin-bottom: 0; }
-.prod p:not(.label) { color: var(--l-sub); }
-.prod a { color: var(--l-link); text-decoration: none; }
-.prod a:hover { text-decoration: underline; }
 .plats { background: var(--l-surface); }
-.plat-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--sp-5); margin-top: var(--sp-7); }
+.plat-row { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-5); margin-top: var(--sp-7); }
 .plat-row > div { padding: var(--sp-7) var(--sp-6); border-radius: var(--r-card); background: var(--l-bg); display: flex; flex-direction: column; align-items: center; gap: var(--sp-2); }
 .plat-row .btn { margin-top: auto; }
 .plat-row small { font-size: 14px; line-height: 20px; letter-spacing: -.016em; color: var(--l-sub); }
-.plat-row b { font-family: var(--display); font-weight: 600; font-size: 40px; line-height: 44px; }
+.plat-row b { font-family: var(--display); font-weight: 600; font-size: 32px; line-height: 36px; }
 .plat-row p { color: var(--l-sub); margin-bottom: var(--sp-5); }
 
-/* Footer: apple.com's grey directory, small type, then the engraved band of Talli's things and one fine line */
-.foot { text-align: center; padding: var(--sp-8) 20px var(--sp-5); background: var(--l-surface); overflow: hidden; }
-.foot-top { max-width: var(--wrap); margin: 0 auto; display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--sp-7); text-align: left; }
-.foot-brand { display: grid; gap: var(--sp-2); align-content: start; }
-.foot-brand img { border-radius: var(--r-icon); }
-.foot-brand b { font-family: var(--display); font-weight: 600; font-size: 21px; line-height: 24px; letter-spacing: .011em; }
-.foot-brand p { color: var(--l-sub); font-size: 14px; line-height: 20px; }
-.foot-cols { display: flex; flex-wrap: wrap; gap: var(--sp-8); }
-.foot-cols div { display: grid; gap: var(--sp-2); align-content: start; }
-.foot-cols .label { font-size: 12px; line-height: 16px; letter-spacing: -.01em; color: var(--l-text); margin-bottom: 0; }
-.foot-cols a { color: var(--l-sub); text-decoration: none; font-size: 12px; line-height: 16px; letter-spacing: -.01em; }
-.foot-cols a:hover { color: var(--l-text); text-decoration: underline; }
-.word-band { color: var(--frame); position: relative; width: 100vw; margin: var(--sp-6) 0 0 calc(50% - 50vw); height: clamp(120px, 16vw, 220px); }
-.word-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: none; }
-.word-band.live .word-canvas { display: block; }
-.legal { margin-top: var(--sp-2); font-size: 12px; line-height: 16px; letter-spacing: -.01em; color: var(--l-sub); text-wrap: balance; }
-.legal a { color: inherit; }
+.more { margin-top: var(--sp-6); color: var(--l-sub); }
+.more a { display: inline-block; padding: 10px 0; color: var(--l-link); text-underline-offset: 3px; }
+
+/* Footer, after Joshua Tree's: the icon and one line about it, three lists, one fine line, then the tally counting itself in dots */
+.foot { padding-top: var(--sp-9); background-color: var(--l-bg); overflow: hidden; }
+.foot-in { max-width: calc(var(--wrap) + 40px); margin: 0 auto; padding: 0 20px; }
+.foot-story { display: grid; grid-template-columns: 72px 1fr; align-items: center; gap: var(--sp-6); }
+.foot-story img { width: 72px; height: 72px; }
+.foot-story h2 { font-size: 48px; line-height: 52px; letter-spacing: -.02em; }
+.foot-story p { margin-top: var(--sp-3); max-width: 640px; font-size: 19px; line-height: 28px; letter-spacing: 0; color: var(--l-sub); text-wrap: pretty; }
+.foot-dir { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--sp-6) var(--sp-5); margin-top: var(--sp-8); }
+.foot-dir h3 { font-size: 13px; line-height: 20px; letter-spacing: .01em; margin-bottom: var(--sp-1); }
+.foot-dir ul { list-style: none; }
+.foot-dir a { display: inline-block; min-width: 44px; padding: 12px 0; font-size: 15px; line-height: 20px; letter-spacing: -.01em; color: var(--l-sub); text-decoration: none; }
+.foot-dir a:hover { color: var(--l-text); text-decoration: underline; text-underline-offset: 3px; }
+.foot-bar { margin-top: var(--sp-7); padding-top: var(--sp-6); border-top: 1px solid var(--l-line); text-align: center; font-size: 13px; line-height: 20px; letter-spacing: 0; color: var(--l-sub); }
+.foot-bar .nb { white-space: nowrap; }
+.foot-scene { position: relative; overflow: hidden; height: clamp(320px, 34vw, 500px); margin-top: var(--sp-5); pointer-events: none; color: var(--accent-strong); outline: 0 solid var(--gold-deep);   /* outline colour is the gold ink, read by tally-scene.js */
+  background: var(--hills) center bottom / max(100%, 900px) 40% no-repeat, var(--range) center bottom 20% / auto 60% no-repeat; }
+.foot-scene canvas { display: none; position: absolute; left: 0; top: 0; image-rendering: pixelated; }
+.foot-scene.live { background: none; }
+.foot-scene.live canvas { display: block; }
+.foot-scene.live::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to right, transparent 2.5px, var(--l-bg) 2.5px) 0 0 / 3px 3px, linear-gradient(transparent 2.5px, var(--l-bg) 2.5px) 0 0 / 3px 3px; }
+@media (prefers-color-scheme: dark) { .foot-scene { color: var(--frame); outline-color: var(--gold); } }
 
 .js .reveal { opacity: 0; transform: translateY(24px); transition: opacity .6s cubic-bezier(0, 0, .2, 1), transform .6s cubic-bezier(0, 0, .2, 1); }
 .js .reveal.in { opacity: 1; transform: none; }
@@ -209,19 +201,14 @@ a:focus-visible, button:focus-visible { outline: 4px solid var(--ring); outline-
   .frow > div:not(.art) { padding: var(--sp-6); }
   .frow h3 { font-size: 32px; line-height: 36px; }
   .cells { grid-template-columns: 1fr 1fr; }
-  .prods, .plat-row { grid-template-columns: 1fr; }
-  .plat-row { max-width: 480px; margin-left: auto; margin-right: auto; }
+  .plat-row { grid-template-columns: 1fr; }
 }
 /* apple.com's small step: the phone */
 @media (max-width: 734px) {
-  .nav-links, .nav-get { display: none; }
+  .nav-links { display: none; }
   .term { padding: var(--sp-4); }
-  .prod-art { aspect-ratio: 5 / 2; --fit: 30%; border-radius: var(--r-inner); }   /* glyph tiles: a banner on a phone, not a square block */
   .term pre { font-size: 11.5px; line-height: 18px; white-space: pre-wrap; overflow-wrap: anywhere; }  /* no sideways scroll on a phone */
-  .hero { padding-top: var(--sp-8); }
-  /* on a phone the panel sits below the copy, never under it */
-  .hero-copy { padding-top: var(--sp-6); }
-  .hero-demo { opacity: 1; padding: 0 20px; } .hero-demo .app:first-child { transform: translateY(34%); }   /* the Home card shows its number, not just its tabs */
+  .hero { padding-top: var(--sp-7); }
   .hero-h1, h2 { font-size: 40px; line-height: 44px; letter-spacing: 0; }
   .band-copy h2 { font-size: 48px; line-height: 52px; letter-spacing: -.003em; }
   .band-copy { padding-block: var(--sp-7); }
@@ -231,20 +218,17 @@ a:focus-visible, button:focus-visible { outline: 4px solid var(--ring); outline-
   h3, .frow h3 { font-size: 24px; line-height: 28px; letter-spacing: .009em; }
   .cells { grid-template-columns: 1fr; }
   .cell, .frow > div:not(.art) { padding: var(--sp-5); }
-  .band-art { aspect-ratio: 4 / 3; }
   .sec { padding: var(--sp-8) 0; }
-  .plat-row b { font-size: 32px; line-height: 36px; }
-  .word-band { height: 140px; }
-  .foot-cols { gap: var(--sp-6); }
+  .plat-row b { font-size: 24px; line-height: 28px; }
+  .foot { padding-top: var(--sp-8); }
+  .foot-story { grid-template-columns: 1fr; gap: var(--sp-5); }
+  .foot-story h2 { font-size: 40px; line-height: 44px; letter-spacing: 0; }
+  .foot-dir { grid-template-columns: 1fr 1fr; margin-top: var(--sp-7); }
+  .foot-bar .nb { display: block; white-space: normal; } .foot-bar .sep { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .js .reveal { opacity: 1; transform: none; transition: none; }
-  .btn, .nav-links a, .nav-get { transition: none; }
+  .btn, .nav-links a { transition: none; }
+  .panel { animation: none; }
 }
-
-/* Real screens over the platform row. Their own class: .shot belongs to the art boxes above and is absolutely positioned,
-   which pulled these out of the page and laid them over the hero. */
-.shots { display: flex; justify-content: center; align-items: flex-end; gap: var(--sp-5); margin: var(--sp-8) auto var(--sp-7); }
-.screen { display: block; width: 220px; height: auto; border: 1px solid var(--l-line); border-radius: 28px; box-shadow: 0 24px 60px rgba(0,0,0,.1); }
-@media (max-width: 760px) { .shots { gap: var(--sp-3); } .screen { width: calc(50% - var(--sp-3) / 2); } .screen:nth-child(2) { display: none; } }
