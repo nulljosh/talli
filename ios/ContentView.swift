@@ -127,14 +127,12 @@ private struct LoginScreen: View {
                         Button {
                             Task { await appState.login(username: username, password: password) }
                         } label: {
-                            HStack {
-                                if appState.isLoading { ProgressView() }
-                                Text("Sign In").fontWeight(.semibold)
+                            HStack(spacing: 8) {
+                                if appState.isLoading { ProgressView().tint(.white) }
+                                Text("Sign In")
                             }
-                            .frame(maxWidth: .infinity, minHeight: 48)
                         }
-                        .capsuleAction()
-                        .tint(Color.talliBlueDeep)
+                        .buttonStyle(SolidCapsuleStyle())
                         .disabled(username.isEmpty || password.isEmpty || appState.isLoading)
 
                         if let error = appState.errorMessage {
@@ -145,20 +143,22 @@ private struct LoginScreen: View {
                                 .fixedSize(horizontal: false, vertical: true)
                         }
 
-                        Button { showFederal = true } label: {
-                            Text("Federal benefits, no account needed")
-                                .font(.footnote)
-                                .frame(minHeight: 44)
-                                .contentShape(Rectangle())
+                        VStack(spacing: 0) {
+                            Button { showFederal = true } label: {
+                                Text("Federal benefits, no account needed")
+                                    .font(.footnote)
+                                    .frame(minHeight: 44)
+                                    .contentShape(Rectangle())
+                            }
+                            .tint(Color.talliLink)
+                            Button { showProvince = true } label: {
+                                Text("Alberta or Ontario? See your rules")
+                                    .font(.footnote)
+                                    .frame(minHeight: 44)
+                                    .contentShape(Rectangle())
+                            }
+                            .tint(Color.talliLink)
                         }
-                        .tint(Color.talliLink)
-                        Button { showProvince = true } label: {
-                            Text("Alberta or Ontario? See your rules")
-                                .font(.footnote)
-                                .frame(minHeight: 44)
-                                .contentShape(Rectangle())
-                        }
-                        .tint(Color.talliLink)
                     }
                     .padding(20)
                     .frame(maxWidth: 440)
@@ -446,7 +446,7 @@ private struct DashboardScreen: View {
 
                 if let review = appState.yearReview, !review.items.isEmpty {
                     HStack {
-                        Text("\(String(review.year)) in review\(review.complete ? "" : " so far")").foregroundStyle(.secondary)
+                        Text("\(String(review.year)) in review\(review.complete ? "" : " so far"), estimated").foregroundStyle(.secondary)
                         Spacer()
                         Text(appState.moneyText(review.totals.all)).fontWeight(.semibold)
                     }
@@ -457,6 +457,8 @@ private struct DashboardScreen: View {
                         Label("Export for tax time", systemImage: "square.and.arrow.up")
                     }
                     .font(.footnote)
+                    Text("Benefits are counted at today's rate. Use your tax slips for the real totals.")
+                        .font(.caption).foregroundStyle(.secondary)
                 }
 
                 ForEach(appState.incomeRates, id: \.label) { rate in
@@ -494,12 +496,17 @@ private struct DashboardScreen: View {
                     .foregroundStyle(appState.isPaid ? Color.talliGround : Color.talliBlue, SkyScene.gold)
                     .frame(width: iconWidth)
                     .contentTransition(.symbolEffect(.replace))
-                Text("\(now.formatted(.dateTime.month(.wide))) payment")
-                Spacer(minLength: 12)
-                if appState.isPaid {
-                    Text(appState.paidDateText ?? String(localized: "Paid")).foregroundStyle(.secondary)
-                } else {
-                    Text("Paid yet?").fontWeight(.semibold).foregroundStyle(Color.talliLink)
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 0) {
+                        receivedLabel
+                        Spacer(minLength: 12)
+                        receivedStatus
+                    }
+                    VStack(alignment: .leading, spacing: 4) {
+                        receivedLabel
+                        receivedStatus
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 }
             }
             .padding(.horizontal, 16)
@@ -510,6 +517,19 @@ private struct DashboardScreen: View {
         .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(appState.isPaid ? .isSelected : [])
+    }
+
+    private var receivedLabel: some View {
+        Text("\(now.formatted(.dateTime.month(.wide))) payment")
+    }
+
+    @ViewBuilder
+    private var receivedStatus: some View {
+        if appState.isPaid {
+            Text(appState.paidDateText ?? String(localized: "Paid")).foregroundStyle(.secondary)
+        } else {
+            Text("Paid yet?").fontWeight(.semibold).foregroundStyle(Color.talliLink)
+        }
     }
 
     private var dateCard: some View {
@@ -523,4 +543,19 @@ private struct DashboardScreen: View {
             .fill(Color(.secondarySystemGroupedBackground)))
     }
 
+}
+
+/// The one solid button, 48 points tall like the landing's. Glass adds its own padding and looks grey on a white card.
+struct SolidCapsuleStyle: ButtonStyle {
+    @Environment(\.isEnabled) private var isEnabled
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .fontWeight(.semibold)
+            .foregroundStyle(.white)
+            .frame(maxWidth: .infinity, minHeight: 48)
+            .background(Color.talliBlueDeep, in: Capsule())
+            .contentShape(Capsule())
+            .opacity(isEnabled ? (configuration.isPressed ? 0.8 : 1) : 0.4)
+    }
 }

@@ -37,12 +37,16 @@ struct MacPage<Content: View>: View {
     var hills = false
     @ViewBuilder let content: Content
 
+    /// Ventura doesn't pass the tab bar's inset through the navigation stack, so the last row would stay under the bar.
+    private var underBar: CGFloat { if #available(macOS 14, *) { 0 } else { 72 } }
+
     var body: some View {
         ScrollView {
             content
                 .frame(maxWidth: 600)
                 .padding(.horizontal, 20)
                 .padding(.vertical, 24)
+                .padding(.bottom, underBar)
                 .frame(maxWidth: .infinity)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)

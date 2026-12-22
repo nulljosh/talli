@@ -73,7 +73,8 @@ private struct AuthenticatedShell: View {
             }
         }
         .padding(4)
-        .liquidGlass(in: Capsule())
+        .liquidGlass(in: Capsule(), fallback: .thickMaterial)
+        .overlay { Capsule().strokeBorder(Color.primary.opacity(0.12)) } // over a card of the same grey it had no edge
         .shadow(color: .black.opacity(0.12), radius: 16, y: 6)
         .padding(.bottom, 16)
     }

@@ -74,10 +74,10 @@ private struct LateCheque: ViewModifier {
 
     #if canImport(UIKit)
     private static let base = Color(.secondarySystemGroupedBackground)
-    private static let heading = Color.orange, action = Color.orange
+    private static let action = Color.talliBlueDeep
     #else
     private static let base = Color.macCard
-    private static let heading = Color.primary, action = Color.bcDeep
+    private static let action = Color.bcDeep
     #endif
 
     func body(content: Content) -> some View {
@@ -98,7 +98,7 @@ private struct LateCheque: ViewModifier {
     private func card(_ m: MissedPayment.Missed) -> some View {
         let due = isoDay.date(from: m.due)?.formatted(.dateTime.month(.wide).day()) ?? m.due
         return VStack(alignment: .leading, spacing: 10) {
-            Text("Has your cheque arrived?").font(.subheadline.weight(.bold)).foregroundStyle(Self.heading)
+            Text("Has your cheque arrived?").font(.headline)
             Text("It was due \(due)\(m.daysLate > 1 ? ", \(m.daysLate) days ago" : ""). You have not marked it received.").font(.footnote)
             HStack {
                 Button("It arrived") {
@@ -118,7 +118,7 @@ private struct LateCheque: ViewModifier {
                         Text(cause).font(.footnote)
                             .padding(10)
                             .frame(maxWidth: .infinity, alignment: .leading)
-                            .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(Color.orange.opacity(0.12)))
+                            .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(Color.secondary.opacity(0.12)))
                     }
                     ForEach(Array(m.steps.enumerated()), id: \.offset) { i, s in
                         Text("\(i + 1). \(s)").font(.footnote).foregroundStyle(.secondary)
@@ -139,10 +139,8 @@ private struct LateCheque: ViewModifier {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(16)
-        .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(Color.orange.opacity(0.08)))
-        .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(Self.base)) // solid: Home has the hills behind it
-        .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(Color.orange.opacity(0.35)))
+        .padding(20)
+        .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(Self.base))
     }
 }
 

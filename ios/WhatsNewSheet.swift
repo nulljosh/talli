@@ -12,49 +12,41 @@ private let whatsNewBullets = [
 struct WhatsNewSheet: View {
     @AppStorage("whats_new_seen_version") private var seenVersion = ""
     @State private var isPresented = false
-    @State private var contentHeight: CGFloat = 220
 
     var body: some View {
         Color.clear
             .onAppear { isPresented = seenVersion != whatsNewVersion }
-            .sheet(isPresented: $isPresented) {
-                VStack(alignment: .leading, spacing: 20) {
-                    Text("What's New in v\(whatsNewVersion)")
-                        .font(.title2.bold())
-
-                    VStack(alignment: .leading, spacing: 12) {
+            // Swiping it away counts as seen too
+            .sheet(isPresented: $isPresented, onDismiss: { seenVersion = whatsNewVersion }) {
+                // Half height and scrolling, so the title and the button are always in view, at any text size.
+                // It used to measure itself, and iOS 26 kept the first guess and cut the title off.
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 16) {
+                        Text("What's New in \(whatsNewVersion)")
+                            .font(.title2.bold())
+                            .accessibilityAddTraits(.isHeader)
                         ForEach(whatsNewBullets, id: \.self) { bullet in
-                            HStack(alignment: .top, spacing: 8) {
-                                Text("•")
+                            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                                Text("•").accessibilityHidden(true)
                                 Text(bullet)
                             }
+                            .foregroundStyle(.secondary)
                         }
                     }
-                    .font(.body)
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-
-                    Button {
-                        seenVersion = whatsNewVersion
-                        isPresented = false
-                    } label: {
-                        Text("Got it")
-                            .frame(maxWidth: .infinity)
-                    }
-                    .buttonStyle(.borderedProminent)
-                    .tint(.talliBlue)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, 24)
+                    .padding(.top, 32)
+                    .padding(.bottom, 16)
                 }
-                .padding(24)
-                .background(GeometryReader { geo in
-                    Color.clear.preference(key: SheetHeightKey.self, value: geo.size.height)
-                })
-                .onPreferenceChange(SheetHeightKey.self) { contentHeight = $0 }
-                .presentationDetents([.height(contentHeight + 34)]) // ponytail: +34 covers home-indicator safe area GeometryReader doesn't include
+                .scrollBounceBehavior(.basedOnSize)
+                .safeAreaInset(edge: .bottom, spacing: 0) {
+                    Button("Got it") { isPresented = false }
+                        .buttonStyle(SolidCapsuleStyle())
+                        .padding(.horizontal, 24)
+                        .padding(.vertical, 16)
+                }
+                .presentationDetents([.medium, .large])
+                .presentationBackground(Color(.systemBackground))
             }
     }
-}
-
-private struct SheetHeightKey: PreferenceKey {
-    static let defaultValue: CGFloat = 220
-    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) { value = nextValue() }
 }
