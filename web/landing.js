@@ -18,16 +18,16 @@ document.addEventListener('DOMContentLoaded', function () {
       });
       var m = demo.querySelector('[data-meter]'); m.style.width = '0'; setTimeout(function () { m.style.width = '18%'; }, 60);
       var paid = demo.querySelector('[data-paid]'), when = demo.querySelector('[data-when]');
-      paid.classList.remove('on'); paid.textContent = 'It landed'; when.textContent = 'Wednesday, in 2 days';
-      setTimeout(function () { paid.classList.add('on'); paid.textContent = 'Landed. Undo'; when.textContent = 'Paid. Next one in 30 days'; }, still ? 0 : 3200);
-      demo.querySelectorAll('.msg').forEach(function (el, i) { el.classList.remove('in'); setTimeout(function () { el.classList.add('in'); }, still ? 0 : 500 + i * 700); });
+      var word = paid.querySelector('em'); paid.classList.remove('on'); word.textContent = 'Paid yet?'; when.textContent = 'Wednesday, in 2 days';
+      setTimeout(function () { paid.classList.add('on'); word.textContent = 'Paid'; }, still ? 0 : 3200);
+      demo.querySelectorAll('.msg').forEach(function (el, i) { el.classList.remove('in'); setTimeout(function () { el.classList.add('in'); }, still ? 0 : 300 + i * 400); });
     };
     cycle(); if (!still) setInterval(function () { if (!document.hidden) cycle(); }, 9000);
-    // Parallax: the app drifts at 0.45, the copy lifts at 0.2 and fades.
-    var copy = document.querySelector('.hero-copy'), tk = 0;
+    // Parallax: the panels sink behind the hills, the range lags behind them, the copy fades.
+    var copy = document.querySelector('.hero-copy'), hillsBack = document.querySelector('.hero-range'), tk = 0;
     if (!still) addEventListener('scroll', function () { if (tk) return; tk = requestAnimationFrame(function () { tk = 0;
       var y = scrollY, h = innerHeight; if (y > h * 1.2) return;
-      demo.style.setProperty('--py', (y * .45) + 'px'); copy.style.transform = 'translate3d(0,' + (y * .2) + 'px,0)'; copy.style.opacity = Math.max(0, 1 - y / (h * .7));
+      demo.style.setProperty('--py', (y * .3) + 'px'); hillsBack.style.transform = 'translate3d(0,' + (y * .16) + 'px,0)'; copy.style.transform = 'translate3d(0,' + (y * .2) + 'px,0)'; copy.style.opacity = Math.max(0, 1 - y / (h * .7));
     }); }, { passive: true });
   }
 
