@@ -1,4 +1,4 @@
-const STATIC_CACHE = 'talli-static-v6';
+const STATIC_CACHE = 'talli-static-v7';
 const API_CACHE = 'talli-api-v2';
 
 const STATIC_ASSETS = [
