@@ -264,6 +264,7 @@ final class MacAppState: ObservableObject {
     private func clearPerson() {
         UserDefaults.standard.removeObject(forKey: Constants.dashboardCacheKey)
         UserDefaults.standard.removeObject(forKey: Constants.lastSyncKey)
+        ProvinceView.keys.forEach { UserDefaults.standard.removeObject(forKey: $0) }
         UNUserNotificationCenter.current().removeAllPendingNotificationRequests()
         dashboard = nil   // takes the widget's total with it
         lastSyncDate = nil
