@@ -47,6 +47,8 @@ targets:
         group: Shared
       - path: ../ios/Views/ChangesView.swift
         group: Shared
+      - path: ../ios/Views/TaxesView.swift
+        group: Shared
       - path: ../ios/Views/ServiceRequestsView.swift
         group: Shared
       - path: ../ios/Views/HouseholdView.swift
