@@ -1,7 +1,9 @@
 // Tax time: slips, claims and unfiled years (src/programs/taxes.js).
 const assert = require('assert');
 const fs = require('fs');
+const os = require('os');
 const path = require('path');
+const { spawnSync } = require('child_process');
 const { deriveTaxes } = require('../src/programs/taxes');
 
 let passed = 0, failed = 0;
@@ -63,5 +65,39 @@ test('the Swift model reads only fields /api/taxes sends', () => {
   }
 });
 
-console.log(`\ntaxes: ${passed} passed, ${failed} failed`);
+// The pages need a Mac to build (the ios shots and mac shots workflows). Where there is a Swift compiler, check what it can without one.
+const run = (cmd, args, input) => {
+  const r = spawnSync(cmd, args, { input, encoding: 'utf8' });
+  assert.strictEqual(r.status, 0, r.stderr || String(r.error || r.signal));
+  return r.stdout.trim();
+};
+if (spawnSync('swiftc', ['--version']).status !== 0) {
+  console.log('  [SKIP] no Swift compiler here, so the Swift code was not compiled');
+} else {
+  test('the Swift files with the Taxes page have no syntax errors', () => {
+    const files = ['ios/API/APIClient.swift', 'ios/Tests/TallyTests.swift', 'ios/Views/BenefitsView.swift', 'ios/Views/TaxesView.swift', 'macos/API/MacAPIClient.swift', 'macos/Views/MacBenefitsView.swift'];
+    run('swiftc', ['-parse', ...files.map((f) => path.join(__dirname, '..', f))]);
+  });
+
+  test('the compiled Swift model reads what /api/taxes sends, and a tap keeps the other years', () => {
+    const swift = fs.readFileSync(path.join(__dirname, '..', 'ios/Views/TaxesView.swift'), 'utf8');
+    const [model, view] = swift.split('@MainActor\nstruct TaxesView');
+    assert.ok(view, 'the model comes before the view');
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'talli-taxes-'));
+    try {
+      const main = path.join(dir, 'main.swift'), bin = path.join(dir, 'taxes');
+      fs.writeFileSync(main, `${model.replace('import SwiftUI', 'import Foundation')}
+let d = try JSONDecoder().decode(TaxTime.self, from: FileHandle.standardInput.readDataToEndOfFile())
+for y in d.years.prefix(3) { print(d.toggling(y).joined(separator: ",")) }
+`);
+      run('swiftc', [main, '-o', bin]);
+      const out = run(bin, [], JSON.stringify(deriveTaxes({ filedYears: ['2010', '2024'], now })));
+      assert.deepStrictEqual(out.split('\n'), ['2010,2024,2026', '2010,2024,2025', '2010']);
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  });
+}
+
+console.log(`\ntaxes:${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);
