@@ -32,6 +32,7 @@ const { deriveMissedPayment } = require('./programs/missed');
 const { deriveSupplements, cleanSupplements } = require('./programs/supplements');
 const { deriveChanges } = require('./programs/changes');
 const { deriveReport } = require('./programs/report');
+const { deriveTaxes } = require('./programs/taxes');
 const { deriveRdsp, cleanRdsp } = require('./programs/rdsp');
 const { findBenefits, prefill: prefillFinder } = require('./programs/finder');
 const { assistanceKind, hasPwd, moneyText, PROFILE_PROGRAMS, DEFAULT_MONTHLY_RATES, deriveIncome, deriveEarnings, deriveAssets, deriveYearReview, cleanEntries } = require('./programs/profiles');
@@ -2431,6 +2432,23 @@ app.get('/api/report', requireAuth, async (req, res) => {
   } catch (err) {
     log('[REPORT] derive error:', err.message);
     res.status(500).json({ error: 'Failed to load the report' });
+  }
+});
+
+// Tax time (src/programs/taxes.js). Read only: the years filed are saved through /api/cra/filing-status.
+app.get('/api/taxes', requireAuth, async (req, res) => {
+  try {
+    const userId = req.session?.userId;
+    const [dtc, earnings, household, filing] = await Promise.all([
+      loadUserBlob(userId, 'dtc-profile', {}), loadUserBlob(userId, 'earnings-profile', null),
+      loadUserBlob(userId, 'household-profile', {}),
+      req.session.filingStatus || loadUserBlob(userId, 'filing-status', { filedYears: [] }),
+    ]);
+    const { rent, children } = cleanHousehold(household);
+    res.json(deriveTaxes({ dtc: dtc?.status === 'approved', entries: earnings?.entries, rent, children, filedYears: filing?.filedYears || [] }));
+  } catch (err) {
+    log('[TAXES] derive error:', err.message);
+    res.status(500).json({ error: 'Failed to load taxes' });
   }
 });
 

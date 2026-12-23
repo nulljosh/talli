@@ -1320,6 +1320,46 @@ function ReportTool({dark}) {
   );
 }
 
+// Tax time: slips, claims, years filed and where to file. Rules: src/programs/taxes.js. Talli does not file a return.
+function TaxesTool({dark}) {
+  const t = tk(dark);
+  const T = window.I18N.t;
+  const [d, setD] = useState(null);
+  const [saving, setSaving] = useState(false);
+  const load = () => fetch('/api/taxes', {credentials:'include'}).then(r=>r.ok?r.json():null).then(x=>x&&setD(x)).catch(()=>{});
+  useEffect(() => { load(); }, []);
+  if (!d) return <Skel w="100%" h={90} r={20} dark={dark}/>;
+  // The POST replaces the whole list, so send every year already ticked.
+  const toggle = async (y) => {
+    setSaving(true);
+    const filedYears = y.filed ? d.filedYears.filter(x=>x!==y.year) : [...d.filedYears, y.year];
+    try { await fetch('/api/cra/filing-status', {method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify({filedYears})}); await load(); } catch (e) {}
+    setSaving(false);
+  };
+  const head = {fontSize:13,fontWeight:600,color:t.text,marginTop:16};
+  const note = {fontSize:13,color:t.mutedMid,marginTop:4,lineHeight:1.4};
+  const link = {fontSize:15,fontWeight:500,color:t.accent,textDecoration:'none'};
+  return (
+    <div style={{padding:16,background:t.bg2,borderRadius:20}}>
+      <div style={{fontSize:17,lineHeight:'22px',fontWeight:600,color:t.text}}>{T('Your tax return for')} {d.year}</div>
+      <div style={note}>{d.filed?T('You marked it filed.'):d.late?T('It was due April 30. File it anyway: you can still get the credits you missed.'):T('Due April 30. File even with no income, because most benefits are worked out from it.')}</div>
+      <div style={head}>{T('Slips to have')}</div>
+      {d.slips.map(s=><div key={s.id} style={{marginTop:8}}><div style={{fontSize:15,color:t.text}}>{s.name}</div><div style={note}>{T(s.why)}</div></div>)}
+      <div style={head}>{T('What to claim')}</div>
+      {d.claims.map(c=><div key={c.id} style={{marginTop:8}}><a href={c.link} target="_blank" rel="noopener noreferrer" style={link}>{T(c.name)}</a><div style={note}>{T(c.why)}</div></div>)}
+      <div style={head}>{T('Years you have filed')}</div>
+      <div style={note}>{T('Tick each one. You can file up to 10 years back and collect credits you missed.')}</div>
+      <div style={{display:'flex',flexWrap:'wrap',gap:8,marginTop:8}}>
+        {d.years.map(y=><button key={y.year} onClick={()=>toggle(y)} disabled={saving} aria-pressed={y.filed} style={{minHeight:48,padding:'0 16px',borderRadius:100,background:y.filed?t.accentBg:'none',color:y.filed?t.accent:t.muted,border:`1px solid ${y.filed?t.accent:t.border2}`,fontSize:15,fontWeight:600,fontFamily:'inherit',cursor:'pointer'}}>{y.year}</button>)}
+      </div>
+      <div style={head}>{T('Where to file')}</div>
+      <div style={note}>{T('Talli does not file your return. These do.')}</div>
+      {d.fileWith.map(f=><div key={f.name} style={{marginTop:8}}><a href={f.link} target="_blank" rel="noopener noreferrer" style={link}>{T(f.name)}</a><div style={note}>{T(f.note)}</div></div>)}
+      <div style={{...note,marginTop:16}}>{T(d.us.note)} <a href={d.us.link} target="_blank" rel="noopener noreferrer" style={{color:t.accent}}>{T('Official page')}</a></div>
+    </div>
+  );
+}
+
 function ChangesTool({dark}) {
   const t = tk(dark);
   const T = window.I18N.t;
@@ -1740,6 +1780,9 @@ function BenniesSection({dark, yearIncome, applications, appsSummary, appsOpen})
         </FoldTool>
         <FoldTool dark={dark} title="Monthly report" url="/api/report" summarize={d=>d.needed&&!d.filed?'Ready for '+d.coversName:'What to send, and when'}>
           <ReportTool dark={dark}/>
+        </FoldTool>
+        <FoldTool dark={dark} title="Taxes" url="/api/taxes" summarize={d=>d.year?(d.filed?d.year+' marked filed':'Slips, what to claim and where to file '+d.year):''}>
+          <TaxesTool dark={dark}/>
         </FoldTool>
         <FoldTool dark={dark} title="Budget against paydays" url="/api/budget" summarize={d=>d.short.length?'A bill lands before the money does':d.bills.length?d.bills.length+(d.bills.length===1?' bill':' bills')+', '+'$'+Math.round(d.monthlyBills).toLocaleString()+' a month':'Line your bills up with your cheques'}>
           <BudgetTool dark={dark}/>

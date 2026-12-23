@@ -61,6 +61,7 @@ CDNs are blocked.
 | `/api/cra/connect` | POST | auth | Link a CRA account |
 | `/api/cra/disconnect` | POST | auth | Unlink |
 | `/api/cra/filing-status` | GET, POST | auth | POST `{filedYears: ["2024"]}` — **replaces the whole list** |
+| `/api/taxes` | GET | auth | Last year's return: slips to have, what to claim, years filed, where to file. Files nothing |
 | `/api/cra/dtc/prepare` | POST | auth | Prepare a Disability Tax Credit application |
 | `/api/dtc/screen` | POST | — | DTC eligibility screener. Advisory, files nothing, needs no sign-in |
 
