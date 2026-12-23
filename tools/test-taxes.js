@@ -1,5 +1,7 @@
 // Tax time: slips, claims and unfiled years (src/programs/taxes.js).
 const assert = require('assert');
+const fs = require('fs');
+const path = require('path');
 const { deriveTaxes } = require('../src/programs/taxes');
 
 let passed = 0, failed = 0;
@@ -38,6 +40,27 @@ test('only what the person told Talli is stated as a fact', () => {
 test('every link is https', () => {
   const d = deriveTaxes({ now });
   for (const x of [...d.claims, ...d.fileWith, d.us]) assert.ok(/^https:\/\//.test(x.link), x.name);
+});
+
+// No check builds the Swift app, so read the fields its Codable model decodes and compare them with what the server sends.
+test('the Swift model reads only fields /api/taxes sends', () => {
+  const swift = fs.readFileSync(path.join(__dirname, '..', 'ios/Views/TaxesView.swift'), 'utf8');
+  const fieldsOf = (name, indent, close) => {
+    const m = swift.match(new RegExp(`struct ${name}: Codable, Sendable[^{]*\\{([\\s\\S]*?)\\n${close}\\}`));
+    assert.ok(m, `struct ${name} in TaxesView.swift`);
+    return [...m[1].matchAll(new RegExp(`^ {${indent}}let (\\w+):`, 'gm'))].map((x) => x[1]);
+  };
+  const sent = deriveTaxes({ now });
+  const top = fieldsOf('TaxTime', 4, '');
+  assert.ok(top.length > 0, 'TaxTime has fields');
+  for (const k of top) assert.ok(k in sent, `TaxTime.${k} is not sent by /api/taxes`);
+  const nested = { years: 'Year', slips: 'Slip', claims: 'Claim', fileWith: 'Place', us: 'Abroad' };
+  for (const [key, name] of Object.entries(nested)) {
+    const want = fieldsOf(name, 8, '    ');
+    assert.ok(want.length > 0, `${name} has fields`);
+    const sample = Array.isArray(sent[key]) ? sent[key][0] : sent[key];
+    for (const k of want) assert.ok(k in sample, `${name}.${k} is not sent in ${key}`);
+  }
 });
 
 console.log(`\ntaxes: ${passed} passed, ${failed} failed`);
