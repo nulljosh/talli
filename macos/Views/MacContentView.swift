@@ -20,6 +20,16 @@ private struct AuthenticatedShell: View {
     @EnvironmentObject private var appState: MacAppState
     /// Goes up on every tab click, so a tab always opens at its first page.
     @State private var visit = 0
+    /// "Open messages" (Siri, Spotlight, Shortcuts) leaves the tab for us here.
+    @AppStorage("pending-tab") private var pendingTab = 0
+
+    private func openPendingTab() {
+        let sections = MacAppState.AppSection.allCases
+        guard pendingTab > 0, pendingTab < sections.count else { return }
+        appState.selectedSection = sections[pendingTab]
+        visit += 1
+        pendingTab = 0
+    }
 
     var body: some View {
         // A floating glass nav bar, the same four tabs as the web and iPhone. Cmd-1 to 4 switch.
@@ -30,6 +40,8 @@ private struct AuthenticatedShell: View {
         }
         .id(visit)
         .safeAreaInset(edge: .bottom, spacing: 0) { navBar }
+        .onAppear { openPendingTab() }
+        .onChange(of: pendingTab) { _ in openPendingTab() }
         .toolbar {
             ToolbarItem(placement: .automatic) {
                 Button {

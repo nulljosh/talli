@@ -27,6 +27,10 @@ targets:
         group: Shared
       - path: ../ios/Models/ReadMessages.swift
         group: Shared
+      - path: ../ios/Models/CRADates.swift
+        group: Shared
+      - path: ../ios/Helpers/TalliShortcuts.swift
+        group: Shared
       - path: ../ios/Helpers/IncomeRates.swift
         group: Shared
       - path: ../ios/Helpers/SyncRule.swift

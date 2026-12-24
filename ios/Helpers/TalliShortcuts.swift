@@ -2,7 +2,11 @@ import AppIntents
 import Foundation
 
 // Siri, Spotlight, the Action button and the long-press menu on the app icon all read these.
-// Phrases need the app name, so Siri hears "next cheque in Talli".
+// Phrases need the app name, so Siri hears "next cheque in Talli". The Mac app shares this file.
+
+#if os(macOS)
+private typealias DashboardData = MacDashboardData
+#endif
 
 struct NextChequeIntent: AppIntent {
     static let title: LocalizedStringResource = "Next cheque"
@@ -27,7 +31,11 @@ struct MarkPaidIntent: AppIntent {
         let c = Calendar.current, now = Date()
         let month = String(format: "%04d-%02d", c.component(.year, from: now), c.component(.month, from: now))
         do {
+            #if os(macOS)
+            _ = try await MacAPIClient.shared.setPaid(true, month: month)
+            #else
             _ = try await APIClient.shared.setPaidStatus(paid: true, month: month)
+            #endif
             return .result(dialog: "Marked this month's cheque as paid.")
         } catch {
             return .result(dialog: "Open Talli and sign in first.")
@@ -46,6 +54,8 @@ struct OpenMessagesIntent: AppIntent {
     }
 }
 
+// The Mac app runs on macOS 13, where the ready-made phrases are missing; the actions still show in Shortcuts.
+@available(macOS 14.0, *)
 struct TalliShortcuts: AppShortcutsProvider {
     static var appShortcuts: [AppShortcut] {
         AppShortcut(intent: NextChequeIntent(),
