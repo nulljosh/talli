@@ -20,7 +20,7 @@ final class MacScreenshot: XCTestCase {
 
     /// Home: ticking off the cheque sticks and undoes, each row opens its page, and a tab click comes back.
     func testHomeRows() throws {
-        let app = launch(["-demoDays", "29"])
+        let app = try launch(["-demoDays", "29"])
         let received = app.descendants(matching: .any)["received"].firstMatch
         XCTAssertTrue(received.waitForExistence(timeout: 10), "No row to tick off the cheque")
         XCTAssertTrue(app.staticTexts["in 29 days"].firstMatch.exists)
@@ -43,7 +43,7 @@ final class MacScreenshot: XCTestCase {
 
     /// Status: every row opens, and clicking the tab again comes back.
     func testStatusRows() throws {
-        let app = launch(["-demoTab", "1"], dark: true)
+        let app = try launch(["-demoTab", "1"], dark: true)
         for row in ["Money tools", "Help and papers"] {
             let button = app.buttons[row].firstMatch
             XCTAssertTrue(button.waitForExistence(timeout: 5), "No row called \(row)")
@@ -61,7 +61,7 @@ final class MacScreenshot: XCTestCase {
 
     /// The late-cheque card and the tick-off row ask the same question, so only the card shows.
     func testLateChequeReplacesTheRow() throws {
-        let app = launch(["-demoLate", "YES"])
+        let app = try launch(["-demoLate", "YES"])
         XCTAssertTrue(app.staticTexts["Has your cheque arrived?"].firstMatch.waitForExistence(timeout: 10))
         XCTAssertFalse(app.descendants(matching: .any)["received"].firstMatch.exists)
         app.buttons["Still missing"].firstMatch.click()
@@ -69,7 +69,7 @@ final class MacScreenshot: XCTestCase {
         save("home-late-open")
     }
 
-    private func launch(_ arguments: [String] = [], dark: Bool = false) -> XCUIApplication {
+    private func launch(_ arguments: [String] = [], dark: Bool = false) throws -> XCUIApplication {
         let app = XCUIApplication()
         // See MacDemo for the flags.
         app.launchEnvironment["UITEST_SNAPSHOT"] = "1"
@@ -77,13 +77,23 @@ final class MacScreenshot: XCTestCase {
         app.launchArguments = ["-AppleLocale", "en_CA"] + arguments
         app.launch()
         app.activate()
-        XCTAssertTrue(app.windows.firstMatch.waitForExistence(timeout: 20), "App window never appeared")
-        frame = (app.windows.allElementsBoundByIndex.first { $0.frame.width > 200 && $0.frame.height > 200 } ?? app.windows.firstMatch).frame
+        // GitHub's Intel Macs can take minutes over a first start, and a question asked meanwhile times out and fails the test.
+        // Waiting for a button does not fail that way, and macOS itself knows where the window is.
+        XCTAssertTrue(app.buttons["Settings"].firstMatch.waitForExistence(timeout: 180), "The app never answered")
+        frame = try XCTUnwrap(Self.window(), "App window never appeared")
         return app
     }
 
+    /// The app's window as macOS lists it, without asking the app.
+    private static func window() -> CGRect? {
+        let all = CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID) as? [[String: Any]] ?? []
+        return all.filter { $0[kCGWindowOwnerName as String] as? String == "Talli" && $0[kCGWindowLayer as String] as? Int == 0 }
+            .compactMap { $0[kCGWindowBounds as String].flatMap { CGRect(dictionaryRepresentation: $0 as! CFDictionary) } }
+            .first { $0.width > 200 && $0.height > 200 }
+    }
+
     private func capture(dark: Bool) throws {
-        let app = launch(dark: dark)
+        let app = try launch(dark: dark)
         sleep(2)
         let suffix = dark ? "-dark" : ""
         save("1-main" + suffix)
