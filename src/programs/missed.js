@@ -18,12 +18,13 @@ const dayText = (isoDate) => at(isoDate).toLocaleString('en-CA', { month: 'long'
 // means the money arrived, whatever month key the client used. filesReports: only people on
 // regular income assistance have a monthly report, so only they are told about a missed one.
 function deriveMissedPayment({ paidMonths = {}, reportMonths = {}, onAssistance = false, filesReports = false, now = new Date() } = {}) {
-  const today = iso(now);
+  const today = now.toLocaleDateString('en-CA', { timeZone: 'America/Vancouver' });
   const known = onAssistance || Object.keys(paidMonths || {}).length > 0;
   if (!known) return { missed: null, watch: [] };
 
   const due = CHEQUE_ISSUE_DATES.filter((d) => d <= today).pop();
-  const watch = CHEQUE_ISSUE_DATES.filter((d) => d > today).slice(0, 2)
+  // Today's cheque stays in: the apps replace their reminders with this list, and its reminder is for tomorrow.
+  const watch = CHEQUE_ISSUE_DATES.filter((d) => d >= today && !paidMonths?.[d.slice(0, 7)]).slice(0, 2)
     .map((date) => ({ date, month: date.slice(0, 7), fireOn: addDays(date, 1) }));
   const paid = (due && Object.values(paidMonths || {}).some((ts) => String(ts).slice(0, 10) >= due)) || !!(due && paidMonths?.[due.slice(0, 7)]);
   if (!due || due >= today || daysBetween(due, today) > CHASE_DAYS || paid) return { missed: null, watch };
