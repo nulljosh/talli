@@ -471,6 +471,25 @@ final class ProvinceHomeTests: XCTestCase {
     }
 }
 
+// MARK: - Taxes
+
+final class TaxTimeTests: XCTestCase {
+    /// Saving replaces the whole list, so a year too old to show must stay in it.
+    func testTappingAYearKeepsTheOthers() throws {
+        let json = """
+        {"year":2025,"due":"2026-04-30","late":true,"filed":false,"filedYears":["2010","2024"],
+         "years":[{"year":"2025","filed":false},{"year":"2024","filed":true}],
+         "slips":[{"id":"t4","name":"T4","why":"w"}],
+         "claims":[{"id":"dtc","name":"n","link":"https://www.canada.ca","why":"w"}],
+         "fileWith":[{"name":"n","note":"n","link":"https://www.canada.ca"}],
+         "us":{"note":"n","link":"https://www.irs.gov"}}
+        """
+        let d = try JSONDecoder().decode(TaxTime.self, from: Data(json.utf8))
+        XCTAssertEqual(d.toggling(d.years[0]), ["2010", "2024", "2025"])
+        XCTAssertEqual(d.toggling(d.years[1]), ["2010"])
+    }
+}
+
 // MARK: - Signing out
 
 @MainActor

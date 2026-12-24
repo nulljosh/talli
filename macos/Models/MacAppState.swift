@@ -342,6 +342,7 @@ final class MacAppState: ObservableObject {
         if MacDemo.on { return }
         do {
             paidMonths = try await MacAPIClient.shared.setPaid(paid, month: key)
+            if paid { MissedPaymentReminders.cancel(month: key) }
         } catch {
             paidMonths = previous
         }

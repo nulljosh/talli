@@ -361,6 +361,7 @@ final class AppState {
         paidStatus = PaidStatus(paidMonths: months)
         do {
             paidStatus = try await APIClient.shared.setPaidStatus(paid: newValue, month: key)
+            if newValue { MissedPaymentReminders.cancel(month: key) }
         } catch {
             paidStatus = previous
         }
