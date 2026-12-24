@@ -39,6 +39,8 @@ struct TaxTime: Codable, Sendable {
     let claims: [Claim]
     let fileWith: [Place]
     let us: Abroad
+    /// Missing from a copy saved before estimates existed.
+    let canEstimate: Bool?
 
     /// The list to save after this year is tapped.
     func toggling(_ y: Year) -> [String] {
@@ -53,17 +55,39 @@ struct TaxTime: Codable, Sendable {
         claims: [.init(id: "metc", name: "Medical costs", link: "https://www.canada.ca",
                        why: "Medical costs you paid yourself. Keep the receipts and claim them on line 33099.")],
         fileWith: [.init(name: "Free tax clinic", note: "A volunteer files it for you if your income is modest.", link: "https://www.canada.ca")],
-        us: .init(note: "US citizen or green card holder? You may have to file with the IRS too, even while living in Canada.", link: "https://www.irs.gov"))
+        us: .init(note: "US citizen or green card holder? You may have to file with the IRS too, even while living in Canada.", link: "https://www.irs.gov"),
+        canEstimate: true)
+}
+
+/// What the person types, as typed. The server reads the numbers and saves nothing.
+struct TaxEstimateRequest: Codable, Sendable {
+    let pay: String
+    let other: String
+}
+
+struct TaxEstimate: Codable, Sendable {
+    struct Line: Codable, Sendable, Identifiable {
+        let label: String
+        let amount: Int
+        var id: String { label }
+    }
+    let lines: [Line]
+    let note: String
 }
 
 @MainActor
 struct TaxesView: View {
     /// Saves the filed years when given a list, then returns the page either way.
     let fetch: (_ filedYears: [String]?) async throws -> TaxTime
+    let estimate: (_ request: TaxEstimateRequest) async throws -> TaxEstimate
 
     @State private var data: TaxTime?
     @State private var failed = false
     @State private var saving = false
+    @State private var pay = ""
+    @State private var other = ""
+    @State private var result: TaxEstimate?
+    @State private var estimateFailed = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 24) {
@@ -109,6 +133,7 @@ struct TaxesView: View {
         section("What to claim") {
             ForEach(d.claims) { row($0.name, $0.why, link: $0.link) }
         }
+        if d.canEstimate == true { estimator }
         section("Years you have filed") {
             note("Tick each one. You can file up to 10 years back and collect credits you missed.")
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 88), spacing: 8)], spacing: 8) {
@@ -125,6 +150,47 @@ struct TaxesView: View {
             if let url = URL(string: d.us.link) { Link("Official page", destination: url).font(.subheadline.weight(.medium)) }
         }
         .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private var estimator: some View {
+        section("Estimate your federal tax") {
+            note("Use the totals on your slips. Leave out your assistance: it is not taxed. Talli doesn't save these.")
+            amountField("Pay before deductions (T4, box 14)", $pay)
+            amountField("Other taxed income, like CPP or EI", $other)
+            Button("Estimate") { Task { await runEstimate() } }
+                .disabled(pay.isEmpty && other.isEmpty)
+            if let result {
+                ForEach(result.lines) { line in
+                    HStack {
+                        Text(LocalizedStringKey(line.label))
+                        Spacer(minLength: 12)
+                        Text(verbatim: "$" + line.amount.formatted()).fontWeight(.semibold).monospacedDigit()
+                    }
+                    .font(.subheadline)
+                }
+                note(LocalizedStringKey(result.note))
+            } else if estimateFailed {
+                note("Couldn't work it out. Check the numbers and your connection.")
+            }
+        }
+    }
+
+    private func amountField(_ title: LocalizedStringKey, _ text: Binding<String>) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            note(title)
+            TextField("$", text: text)
+                #if os(iOS)
+                .keyboardType(.decimalPad)
+                #endif
+                .textFieldStyle(.roundedBorder)
+                .accessibilityLabel(Text(title))
+        }
+    }
+
+    private func runEstimate() async {
+        result = nil
+        estimateFailed = false
+        do { result = try await estimate(TaxEstimateRequest(pay: pay, other: other)) } catch { estimateFailed = true }
     }
 
     private func section<C: View>(_ title: LocalizedStringKey, @ViewBuilder _ content: () -> C) -> some View {

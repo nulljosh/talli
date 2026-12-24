@@ -4,7 +4,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { spawnSync } = require('child_process');
-const { deriveTaxes } = require('../src/programs/taxes');
+const { deriveTaxes, estimateTax } = require('../src/programs/taxes');
 
 let passed = 0, failed = 0;
 const test = (name, fn) => { try { fn(); console.log(`  [OK] ${name}`); passed++; } catch (e) { console.log(`  [FAIL] ${name}: ${e.message}`); failed++; } };
@@ -42,6 +42,28 @@ test('only what the person told Talli is stated as a fact', () => {
 test('every link is https', () => {
   const d = deriveTaxes({ now });
   for (const x of [...d.claims, ...d.fileWith, d.us]) assert.ok(/^https:\/\//.test(x.link), x.name);
+});
+
+test('the federal estimate uses the brackets and credits for that year', () => {
+  const amounts = (body, at = now) => estimateTax(body, at).lines.map((l) => l.amount);
+  // 2026: 14% of 30,000 less 16,452 and 1,501, then less 10,341 for the disability credit.
+  assert.deepStrictEqual(amounts({ pay: '$30,000', other: '' }), [1687, 239]);
+  assert.deepStrictEqual(amounts({ pay: '30000,00' }), [1687, 239], 'a comma for cents');
+  // No work credit on income that isn't pay.
+  assert.deepStrictEqual(amounts({ pay: '', other: '30000' }), [1897, 449]);
+  // Past the first bracket: 58,523 at 14% and 11,477 at 20.5%.
+  assert.deepStrictEqual(amounts({ pay: 70000 }), [8033, 6585]);
+  assert.deepStrictEqual(amounts({ pay: 30000 }, new Date('2026-03-01T20:00:00Z')), [1798, 328]);
+  assert.deepStrictEqual(amounts({ pay: 9000 }), [0, 0], 'never below zero');
+});
+
+test('no estimate where Talli has no figures or no usable income', () => {
+  for (const body of [undefined, {}, { pay: 'abc' }, { pay: -5, other: 100 }, { pay: 'Infinity' }]) assert.strictEqual(estimateTax(body, now), null);
+  assert.deepStrictEqual(estimateTax({ pay: 200000 }, now).lines, []);
+  const later = new Date('2090-03-01T20:00:00Z');
+  assert.strictEqual(estimateTax({ pay: 30000 }, later), null);
+  assert.strictEqual(deriveTaxes({ now: later }).canEstimate, false);
+  assert.strictEqual(deriveTaxes({ now }).canEstimate, true);
 });
 
 // No check builds the Swift app, so read the fields its Codable model decodes and compare them with what the server sends.

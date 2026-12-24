@@ -32,7 +32,7 @@ const { deriveMissedPayment } = require('./programs/missed');
 const { deriveSupplements, cleanSupplements } = require('./programs/supplements');
 const { deriveChanges } = require('./programs/changes');
 const { deriveReport } = require('./programs/report');
-const { deriveTaxes } = require('./programs/taxes');
+const { deriveTaxes, estimateTax } = require('./programs/taxes');
 const { deriveRdsp, cleanRdsp } = require('./programs/rdsp');
 const { findBenefits, prefill: prefillFinder } = require('./programs/finder');
 const { assistanceKind, hasPwd, moneyText, PROFILE_PROGRAMS, DEFAULT_MONTHLY_RATES, deriveIncome, deriveEarnings, deriveAssets, deriveYearReview, cleanEntries } = require('./programs/profiles');
@@ -2450,6 +2450,13 @@ app.get('/api/taxes', requireAuth, async (req, res) => {
     log('[TAXES] derive error:', err.message);
     res.status(500).json({ error: 'Failed to load taxes' });
   }
+});
+
+// A rough federal tax estimate from what the person types. Nothing is saved or logged.
+app.post('/api/taxes/estimate', requireAuth, (req, res) => {
+  const estimate = estimateTax(req.body || {});
+  if (!estimate) return res.status(400).json({ error: 'Enter your income for the year' });
+  res.json(estimate);
 });
 
 // Supplements on the calendar (src/programs/supplements.js).
