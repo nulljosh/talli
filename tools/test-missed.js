@@ -59,5 +59,22 @@ test('watch lists the next two cheques with the reminder day after each', () => 
   ]);
 });
 
+test('opening the app on cheque day keeps the reminder for the day after', () => {
+  const { watch } = deriveMissedPayment({ ...base, now: day('2026-10-21') });
+  assert.deepStrictEqual(watch.map((w) => w.fireOn), ['2026-10-22', '2026-11-19']);
+});
+
+test('a cheque already marked received gets no reminder', () => {
+  const paid = { '2026-10': '2026-10-21T18:00:00.000Z' };
+  const { watch } = deriveMissedPayment({ ...base, paidMonths: paid, now: day('2026-10-21') });
+  assert.deepStrictEqual(watch.map((w) => w.date), ['2026-11-18', '2026-12-16']);
+});
+
+test('the day turns over at midnight in BC, not on the server\'s clock', () => {
+  const r = deriveMissedPayment({ ...base, now: new Date('2026-10-22T03:00:00Z') });   // 8pm on cheque day
+  assert.strictEqual(r.missed, null);
+  assert.strictEqual(r.watch[0].fireOn, '2026-10-22');
+});
+
 console.log(`\nResults: ${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);
