@@ -48,10 +48,10 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: mac-shots, path: macos/out }
-  # Intel, because the Apple chip machines can queue for hours. With no graphics chip they answer slowly, so a test that
-  # fails gets two more tries; one that is really broken fails all three.
+  # An Apple chip machine, though it can queue for hours: the Intel ones have no graphics chip, and even with three tries
+  # and a slow start allowed for, four of the five tests ran out of time there (2026-12-24).
   clicks:
-    runs-on: macos-26-intel
+    runs-on: macos-26
     timeout-minutes: 60
     defaults: { run: { working-directory: macos } }
     steps:
