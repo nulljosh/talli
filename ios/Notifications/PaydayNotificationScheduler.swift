@@ -165,9 +165,13 @@ enum PaydayNotificationScheduler {
             content.categoryIdentifier = category
         }
 
-        let components = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute], from: fireDate)
-        let trigger = UNCalendarNotificationTrigger(dateMatching: components, repeats: false)
-        let request = UNNotificationRequest(identifier: id, content: content, trigger: trigger)
+        let request = UNNotificationRequest(identifier: id, content: content, trigger: trigger(for: fireDate))
         center.add(request)
+    }
+
+    /// Goes off once, at that minute on that day.
+    static func trigger(for fireDate: Date) -> UNCalendarNotificationTrigger {
+        let components = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute], from: fireDate)
+        return UNCalendarNotificationTrigger(dateMatching: components, repeats: false)
     }
 }

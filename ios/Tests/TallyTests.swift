@@ -1,3 +1,4 @@
+import UserNotifications
 import XCTest
 @testable import Talli
 
@@ -487,6 +488,72 @@ final class TaxTimeTests: XCTestCase {
         let d = try JSONDecoder().decode(TaxTime.self, from: Data(json.utf8))
         XCTAssertEqual(d.toggling(d.years[0]), ["2010", "2024", "2025"])
         XCTAssertEqual(d.toggling(d.years[1]), ["2010"])
+    }
+}
+
+// MARK: - Reminders
+
+final class ReminderDayTests: XCTestCase {
+    private let calendar = Calendar.current
+
+    /// The 20th of next month, so every reminder is still ahead whatever day the test runs.
+    private func the20th() throws -> Date {
+        let nextMonth = try XCTUnwrap(calendar.date(byAdding: .month, value: 1, to: Date()))
+        var parts = calendar.dateComponents([.year, .month], from: nextMonth)
+        parts.day = 20
+        return try XCTUnwrap(calendar.date(from: parts))
+    }
+
+    /// Asks iOS itself when the reminder will go off.
+    private func assertGoesOff(_ fireDate: Date?, day: Int, monthsAfter: Int, _ now: Date, line: UInt = #line) throws {
+        let next = try XCTUnwrap(PaydayNotificationScheduler.trigger(for: XCTUnwrap(fireDate, line: line)).nextTriggerDate(), line: line)
+        let month = try XCTUnwrap(calendar.date(byAdding: .month, value: monthsAfter, to: now))
+        XCTAssertTrue(calendar.isDate(next, equalTo: month, toGranularity: .month), "\(next)", line: line)
+        let parts = calendar.dateComponents([.day, .hour, .minute], from: next)
+        XCTAssertEqual([parts.day, parts.hour, parts.minute], [day, 9, 0], line: line)
+    }
+
+    func testPaydayReminderGoesOffTheDayBefore() throws {
+        let now = try the20th()
+        let payday = try XCTUnwrap(calendar.date(byAdding: .day, value: 5, to: now))
+        try assertGoesOff(PaydayNotificationScheduler.paydayReminderFireDate(paymentDate: payday, from: now), day: 24, monthsAfter: 0, now)
+    }
+
+    func testReportRemindersGoOffOnTheFirstAndFourth() throws {
+        let now = try the20th()
+        try assertGoesOff(PaydayNotificationScheduler.nextReportingWindowFireDate(from: now), day: 1, monthsAfter: 1, now)
+        try assertGoesOff(PaydayNotificationScheduler.reportNudgeFireDate(from: now, currentMonthFiled: false), day: 4, monthsAfter: 1, now)
+    }
+}
+
+// MARK: - Locked papers
+
+final class VaultCryptoTests: XCTestCase {
+    private let salt = Data(0..<16)
+    private let text = Data("Talli vault test".utf8)
+
+    /// The same bytes as tools/vault-vector.json, locked by the web code.
+    func testOpensAPaperLockedOnTheWeb() throws {
+        let hex = Array("016465666768696a6b6c6d6e6fde81e3eed52b8e04f4b569c50776cfacffb8b4ba83628885fb4ed3f59565e09b")
+        let sealed = Data(try stride(from: 0, to: hex.count, by: 2).map { try XCTUnwrap(UInt8(String(hex[$0...$0 + 1]), radix: 16)) })
+        let key = try VaultCrypto.deriveKey(passphrase: "correct horse battery staple", salt: salt)
+        XCTAssertEqual(try VaultCrypto.open(sealed, key: key), text)
+    }
+
+    func testOnlyTheRightPassphraseOpensIt() throws {
+        let key = try VaultCrypto.deriveKey(passphrase: "caf\u{e9}", salt: salt)
+        let sealed = try VaultCrypto.seal(text, key: key)
+        XCTAssertNil(sealed.range(of: text), "the paper can be read without the passphrase")
+        // The same word with its accent typed the other way
+        XCTAssertEqual(try VaultCrypto.open(sealed, key: VaultCrypto.deriveKey(passphrase: "cafe\u{301}", salt: salt)), text)
+        XCTAssertThrowsError(try VaultCrypto.open(sealed, key: VaultCrypto.deriveKey(passphrase: "cafe", salt: salt)))
+    }
+
+    func testAChangedPaperDoesNotOpen() throws {
+        let key = try VaultCrypto.deriveKey(passphrase: "correct horse battery staple", salt: salt)
+        var sealed = try VaultCrypto.seal(text, key: key)
+        sealed[sealed.count - 1] ^= 1
+        XCTAssertThrowsError(try VaultCrypto.open(sealed, key: key))
     }
 }
 
