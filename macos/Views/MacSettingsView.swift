@@ -7,6 +7,7 @@ struct MacSettingsView: View {
     @AppStorage("notifications_payday_enabled") private var paydayEnabled = true
     @AppStorage("notifications_reporting_window_enabled") private var reportingWindowEnabled = true
     @AppStorage("notifications_earnings_enabled") private var earningsEnabled = true
+    @AppStorage("require_biometrics") private var requireBiometrics = false
     @EnvironmentObject private var appState: MacAppState
 
     var body: some View {
@@ -36,6 +37,18 @@ struct MacSettingsView: View {
                     }
                     line
                     toggle("Earnings Limit Warning", $earningsEnabled, [PaydayNotificationScheduler.earningsId])
+                }
+
+                // Still shown while it is on, so it can be turned off with the lid closed.
+                if MacAppState.hasTouchID || requireBiometrics {
+                    section("Security") {
+                        row(Text("Require Touch ID to sign in"), detail: "Off: Talli signs you back in on its own. On: it asks first.") {
+                            Toggle("Require Touch ID to sign in", isOn: $requireBiometrics)
+                                .labelsHidden()
+                                .toggleStyle(.switch)
+                                .tint(Color.bcDeep)
+                        }
+                    }
                 }
 
                 section("Appearance") {

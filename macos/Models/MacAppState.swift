@@ -1,5 +1,6 @@
 import Combine
 import Foundation
+import LocalAuthentication
 import Network
 import UserNotifications
 import WidgetKit
@@ -206,6 +207,10 @@ final class MacAppState: ObservableObject {
 
     // MARK: - Auth
 
+    static var hasTouchID: Bool {
+        LAContext().canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: nil)
+    }
+
     func bootstrap() async {
         if MacDemo.on { return }
         if let credentials = MacKeychainHelper.loadCredentials() {
@@ -219,6 +224,17 @@ final class MacAppState: ObservableObject {
                 return
             }
             // Slow path: full login against BC Self-Serve
+            if UserDefaults.standard.bool(forKey: "require_biometrics") {
+                do {
+                    // Touch ID, or the Mac's password when the lid is closed.
+                    try await LAContext().evaluatePolicy(.deviceOwnerAuthentication, localizedReason: "sign in to your account")
+                } catch let error as LAError where error.code == .userCancel || error.code == .systemCancel || error.code == .appCancel {
+                    return
+                } catch {
+                    errorMessage = error.localizedDescription
+                    return
+                }
+            }
             await login(username: credentials.username, password: credentials.password, store: false)
         }
         // No saved login: the sign-in screen already says what to do, so no red error before a first try.

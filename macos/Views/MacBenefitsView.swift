@@ -16,24 +16,25 @@ struct MacBenefitsView: View {
     // MARK: - Pieces
 
     /// What this person gets, from the server's numbers (deriveIncome), so it matches the web and iPhone.
-    @ViewBuilder
     private var activeBenefits: some View {
-        if let income = appState.income {
-            VStack(alignment: .leading, spacing: 0) {
-                Text("Active benefits")
-                    .font(.title3.weight(.medium))
-                    .foregroundStyle(.secondary)
-                    .padding(.horizontal, 20)
-                    .padding(.top, 20)
-                    .padding(.bottom, 4)
+        VStack(alignment: .leading, spacing: 0) {
+            Text("Active benefits")
+                .font(.title3.weight(.medium))
+                .foregroundStyle(.secondary)
+                .padding(.horizontal, 20)
+                .padding(.top, 20)
+                .padding(.bottom, 4)
+            if let income = appState.income {
                 benefitRow(AssistanceKind.label(income.kind), "Monthly", appState.exactMoneyText(income.pwdMonthly))
+                Divider().padding(.leading, 20)
                 if income.cdbMonthly > 0 {
-                    Divider().padding(.leading, 20)
                     benefitRow("Canada Disability Benefit", "Monthly", appState.exactMoneyText(income.cdbMonthly))
+                    Divider().padding(.leading, 20)
                 }
             }
-            .macCard(padding: 0)
+            benefitRow("Groceries and Essentials Benefit", "Next date. It was the GST credit", CRADates.nextGSTPaymentText)
         }
+        .macCard(padding: 0)
     }
 
     private func benefitRow(_ title: LocalizedStringKey, _ when: LocalizedStringKey, _ amount: String) -> some View {
