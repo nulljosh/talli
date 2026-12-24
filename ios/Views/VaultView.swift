@@ -219,10 +219,11 @@ struct VaultView: View {
     }
 
     /// Decrypts into a temporary file so the system share sheet can attach it anywhere.
+    /// One folder per file: two papers can share a name, and one must never replace the other.
     private func openFile(_ f: VaultFile) async throws {
         guard let key else { return }
         let plain = try VaultCrypto.open(await api.getDoc(f.id), key: key)
-        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("talli-vault", isDirectory: true)
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("talli-vault/\(f.id)", isDirectory: true)
         try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         let url = dir.appendingPathComponent(f.name)
         try plain.write(to: url, options: .completeFileProtection)

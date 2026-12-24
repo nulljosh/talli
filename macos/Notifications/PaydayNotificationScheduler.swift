@@ -64,10 +64,11 @@ enum PaydayNotificationScheduler {
         return lastIssued > seen
     }
 
-    /// 9am the day before `paymentDate`, or 9am today if that has already passed.
+    /// 9am the day before `paymentDate`, or nil from payday on: the reminder says "tomorrow".
     static func paydayReminderFireDate(paymentDate: Date, from now: Date, calendar: Calendar = .current) -> Date? {
-        guard let dayBefore = calendar.date(byAdding: .day, value: -1, to: paymentDate) else { return nil }
-        var components = calendar.dateComponents([.year, .month, .day], from: max(dayBefore, now))
+        guard now < calendar.startOfDay(for: paymentDate),
+              let dayBefore = calendar.date(byAdding: .day, value: -1, to: paymentDate) else { return nil }
+        var components = calendar.dateComponents([.year, .month, .day], from: dayBefore)
         components.hour = 9
         components.minute = 0
         return calendar.date(from: components)

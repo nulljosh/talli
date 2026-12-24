@@ -47,8 +47,9 @@ enum Scheduler {
     }
 
     static func paydayReminderFireDate(paymentDate: Date, from now: Date, calendar: Calendar = .current) -> Date? {
-        guard let dayBefore = calendar.date(byAdding: .day, value: -1, to: paymentDate) else { return nil }
-        var components = calendar.dateComponents([.year, .month, .day], from: max(dayBefore, now))
+        guard now < calendar.startOfDay(for: paymentDate),
+              let dayBefore = calendar.date(byAdding: .day, value: -1, to: paymentDate) else { return nil }
+        var components = calendar.dateComponents([.year, .month, .day], from: dayBefore)
         components.hour = 9
         components.minute = 0
         return calendar.date(from: components)
@@ -86,6 +87,11 @@ assertDay(Scheduler.paydayReminderFireDate(paymentDate: date(2026, 9, 23), from:
 
 // Payday is tomorrow -> "day before" is today, still fires today at 9am (not in the past if run before 9am).
 assertDay(Scheduler.paydayReminderFireDate(paymentDate: date(2026, 9, 19), from: date(2026, 9, 18, 14), calendar: cal), 2026, 9, 18, 9, "payday reminder clamps to today")
+
+// Opened early on payday, or after it -> nothing, never "tomorrow" on the day itself.
+precondition(Scheduler.paydayReminderFireDate(paymentDate: date(2026, 9, 23), from: date(2026, 9, 23, 7), calendar: cal) == nil, "FAIL reminder on payday")
+precondition(Scheduler.paydayReminderFireDate(paymentDate: date(2026, 9, 23), from: date(2026, 9, 24, 7), calendar: cal) == nil, "FAIL reminder after payday")
+print("ok  no payday reminder from payday on")
 
 // Day 2, not filed -> nudge on the 4th of this month.
 assertDay(Scheduler.reportNudgeFireDate(from: date(2026, 9, 2), currentMonthFiled: false, calendar: cal), 2026, 9, 4, 9, "nudge this month when not filed")
