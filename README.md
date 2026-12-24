@@ -4,7 +4,7 @@
 
 <p align="center">When your next cheque lands, and how much it is.<br>For people on disability and income assistance in BC. Free, always.</p>
 
-<p align="center"><a href="https://talli.jaybulb.com">Web</a> · <a href="https://apps.apple.com/app/talli/id6782366555">iPhone, Mac and Apple Watch</a> · <a href="https://github.com/nulljosh/talli/releases/latest">Mac download</a></p>
+<p align="center"><a href="https://talli.jaybulb.com">Web</a> · <a href="https://apps.apple.com/app/talli/id6782366555">iPhone, Mac and Apple Watch</a> · <a href="https://github.com/nulljosh/talli/releases/latest/download/Talli.apk">Android</a> · <a href="https://github.com/nulljosh/talli/releases/latest/download/Talli-linux.deb">Linux</a> · <a href="https://github.com/nulljosh/talli/releases/latest">Mac download</a></p>
 
 <p align="center">
   <img src="docs/ios.gif" height="420" alt="The iPhone app: the next payment, benefits, messages and paydays, in light and dark">

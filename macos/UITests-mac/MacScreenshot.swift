@@ -2,6 +2,8 @@ import XCTest
 
 @MainActor
 final class MacScreenshot: XCTestCase {
+    /// Where the window sits, read once: on GitHub's Intel Macs every extra look at the windows can time out.
+    private var frame = CGRect.zero
 
     override func setUpWithError() throws {
         continueAfterFailure = false
@@ -25,18 +27,18 @@ final class MacScreenshot: XCTestCase {
         XCTAssertTrue(received.label.contains("Paid yet?"), received.label)
         received.click()
         XCTAssertFalse(received.label.contains("Paid yet?"), received.label)
-        save(app, "home-ticked")
+        save("home-ticked")
         received.click()
         XCTAssertTrue(received.label.contains("Paid yet?"), received.label)
 
         app.buttons["Paydays"].firstMatch.click()
         XCTAssertTrue(app.staticTexts["Diet supplement"].firstMatch.waitForExistence(timeout: 5), "Paydays did not open")
-        save(app, "paydays")
+        save("paydays")
         app.buttons["Home"].firstMatch.click()
         XCTAssertTrue(received.waitForExistence(timeout: 5), "Home did not come back from Paydays")
         app.buttons["Details"].firstMatch.click()
         XCTAssertFalse(received.waitForExistence(timeout: 2), "Details did not open")
-        save(app, "details")
+        save("details")
     }
 
     /// Status: every row opens, and clicking the tab again comes back.
@@ -47,11 +49,11 @@ final class MacScreenshot: XCTestCase {
             XCTAssertTrue(button.waitForExistence(timeout: 5), "No row called \(row)")
             button.click()
             XCTAssertFalse(app.buttons["Help and papers"].firstMatch.waitForExistence(timeout: 2), "\(row) did not open")
-            save(app, "status-" + row.lowercased().replacingOccurrences(of: " ", with: "-"))
+            save("status-" + row.lowercased().replacingOccurrences(of: " ", with: "-"))
             if row == "Money tools" {
                 app.buttons["What changed"].firstMatch.click()
                 XCTAssertTrue(app.staticTexts["A new $1,000 for dental"].firstMatch.waitForExistence(timeout: 5), "What changed did not open")
-                save(app, "status-what-changed")
+                save("status-what-changed")
             }
             app.buttons["Status"].firstMatch.click()
         }
@@ -64,7 +66,7 @@ final class MacScreenshot: XCTestCase {
         XCTAssertFalse(app.descendants(matching: .any)["received"].firstMatch.exists)
         app.buttons["Still missing"].firstMatch.click()
         sleep(1)
-        save(app, "home-late-open")
+        save("home-late-open")
     }
 
     private func launch(_ arguments: [String] = [], dark: Bool = false) -> XCUIApplication {
@@ -76,6 +78,7 @@ final class MacScreenshot: XCTestCase {
         app.launch()
         app.activate()
         XCTAssertTrue(app.windows.firstMatch.waitForExistence(timeout: 20), "App window never appeared")
+        frame = (app.windows.allElementsBoundByIndex.first { $0.frame.width > 200 && $0.frame.height > 200 } ?? app.windows.firstMatch).frame
         return app
     }
 
@@ -83,27 +86,30 @@ final class MacScreenshot: XCTestCase {
         let app = launch(dark: dark)
         sleep(2)
         let suffix = dark ? "-dark" : ""
-        save(app, "1-main" + suffix)
+        save("1-main" + suffix)
         for (i, page) in ["Status", "Messages", "Settings"].enumerated() {
             let item = app.buttons[page].firstMatch
             guard item.waitForExistence(timeout: 5) else { continue }
             item.click()
             sleep(2)
-            save(app, "\(i + 2)-\(page.lowercased())" + suffix)
+            save("\(i + 2)-\(page.lowercased())" + suffix)
         }
     }
 
-    private func save(_ app: XCUIApplication, _ name: String) {
-        let window = app.windows.allElementsBoundByIndex.first { $0.frame.width > 200 && $0.frame.height > 200 } ?? app.windows.firstMatch
-        let screenshot = window.screenshot()
-        let shot = XCTAttachment(screenshot: screenshot)
+    private func save(_ name: String) {
+        let screen = XCUIScreen.main.screenshot().image
+        let scale = CGFloat(screen.representations.first?.pixelsWide ?? 0) / max(screen.size.width, 1)
+        let box = CGRect(x: frame.minX * scale, y: frame.minY * scale, width: frame.width * scale, height: frame.height * scale)
+        guard let picture = screen.cgImage(forProposedRect: nil, context: nil, hints: nil)?.cropping(to: box),
+              let png = NSBitmapImageRep(cgImage: picture).representation(using: .png, properties: [:]) else { return XCTFail("No picture of \(name)") }
+        let shot = XCTAttachment(data: png, uniformTypeIdentifier: "public.png")
         shot.name = name
         shot.lifetime = .keepAlways
         add(shot)
         let dir = NSTemporaryDirectory() + "talli-mac-screenshots"
         do {
             try FileManager.default.createDirectory(atPath: dir, withIntermediateDirectories: true)
-            try screenshot.pngRepresentation.write(to: URL(fileURLWithPath: "\(dir)/\(name).png"))
+            try png.write(to: URL(fileURLWithPath: "\(dir)/\(name).png"))
         } catch {
             XCTFail("Screenshot write failed: \(error)")
         }

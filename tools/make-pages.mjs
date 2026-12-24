@@ -1,10 +1,13 @@
-// Writes web/pay-dates.html and web/sitemap.xml from src/pay-dates.js, so the page search engines read can't drift from
-// the dates the apps use. Run it after the yearly update: node tools/make-pay-dates.mjs
+// Writes the public pages search engines read (web/pay-dates.html, web/changes.html) and web/sitemap.xml from the same data
+// the apps use, so they can't drift. Run it after a change to src/pay-dates.js, src/programs/changes.js or the landing
+// footer: node tools/make-pages.mjs
 import { createRequire } from 'node:module';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-const { CHEQUE_ISSUE_DATES } = createRequire(import.meta.url)('../src/pay-dates.js');
+const require = createRequire(import.meta.url);
+const { CHEQUE_ISSUE_DATES } = require('../src/pay-dates.js');
+const { CHANGES, forEveryone } = require('../src/programs/changes.js');
 const web = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'web');
 
 const at = (d) => new Date(`${d}T12:00:00Z`);
@@ -35,7 +38,7 @@ export const page = `<!DOCTYPE html>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>BC income assistance and PWD payment dates ${span} | Talli</title>
-<meta name="description" content="Every BC income assistance and disability (PWD) cheque day for ${span}, from the province's schedule, with the next one marked.">
+<meta name="description" content="Every BC income assistance and disability (PWD) cheque day for ${span}, from the province's schedule, with the next one marked. Add them to your calendar, free.">
 <link rel="canonical" href="https://talli.jaybulb.com/pay-dates">
 <link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
@@ -48,13 +51,14 @@ export const page = `<!DOCTYPE html>
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">${JSON.stringify(ld)}</script>
 <link rel="stylesheet" href="/tokens.css?v=2">
-<link rel="stylesheet" href="/landing.css?v=17">
+<link rel="stylesheet" href="/landing.css?v=18">
 <style>
   .head { position: relative; isolation: isolate; overflow: hidden; padding: var(--sp-8) 20px 220px; text-align: center; color: #fff; background: var(--sky) #2c6cbf; }
   .head .hero-range { bottom: 60px; height: clamp(150px, 18vw, 300px); }
   .head .hero-hills { height: clamp(90px, 9vw, 150px); }
   .head h1 { font-size: 64px; line-height: 68px; letter-spacing: -.015em; text-wrap: balance; }
   .head p { max-width: 600px; margin: var(--sp-4) auto 0; font-size: 21px; line-height: 28px; text-wrap: balance; }
+  .head .btn-solid { position: relative; margin-top: var(--sp-5); background: #fff; color: #123A72; } .head .btn-solid:hover { background: #dcebfb; }
   .days { max-width: 720px; margin: 0 auto; padding: var(--sp-9) 20px; display: grid; gap: var(--sp-8); }
   .days h2 { font-size: 40px; line-height: 44px; letter-spacing: -.01em; margin-bottom: var(--sp-5); }
   table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
@@ -77,6 +81,7 @@ export const page = `<!DOCTYPE html>
     <div class="hero-range" aria-hidden="true"></div>
     <h1>BC cheque days, ${span}.</h1>
     <p id="next">Income assistance and disability assistance (PWD) are paid on the same days.</p>
+    <a class="btn btn-solid" href="webcal://talli.jaybulb.com/api/open/pay-dates.ics">Add to your calendar</a>
     <div class="hero-hills" aria-hidden="true"></div>
   </section>
   <div class="days">
@@ -84,6 +89,7 @@ ${years.map(table).join('\n')}
     <section>
       <h2>Good to know</h2>
 ${faq.map(([q, a]) => `      <h3>${q}</h3><p>${a}</p>`).join('\n')}
+      <h3>Can I get these days in my calendar?</h3><p>Yes, without an account. <a href="webcal://talli.jaybulb.com/api/open/pay-dates.ics">Add to your calendar</a> works on iPhone, iPad and Mac. For Google Calendar, <a href="https://calendar.google.com/calendar/render?cid=webcal%3A%2F%2Ftalli.jaybulb.com%2Fapi%2Fopen%2Fpay-dates.ics">add it here</a>. New dates show up by themselves when the province posts them.</p>
       <p class="fine">Dates are from <a href="${source}">the province&rsquo;s published schedule</a>. Talli is not affiliated with the Government of British Columbia. The same list is free as <a href="/api/open/pay-dates">open data</a>.</p>
     </section>
   </div>
@@ -102,9 +108,47 @@ ${footer}
 </body>
 </html>
 `;
+
+// What changed: the same entries the app shows, worded for everyone.
+const official = (l) => (l.includes('canada.ca') ? 'Canada.ca' : 'gov.bc.ca');
+const newest = [...CHANGES].sort((a, b) => b.date.localeCompare(a.date));
+const changeYears = [...new Set(newest.map((c) => c.date.slice(0, 4)))].sort();
+const changeSpan = changeYears.length > 1 ? `${changeYears[0]} and ${changeYears.at(-1)}` : changeYears[0];
+const full = (d) => say(d, { month: 'long', day: 'numeric', year: 'numeric' });
+const item = (c) => `      <article id="${c.id}">
+        <p class="when"><time datetime="${c.date}">${full(c.date)}</time>${c.kinds.includes('income') ? '' : ' &middot; On PWD'}</p>
+        <h2>${c.title}</h2>
+        <p>${c.what}</p>
+        <p class="you">${forEveryone(c)}</p>
+        <p><a href="${c.link}">Official page on ${official(c.link)}</a></p>
+      </article>`;
+const list = { '@context': 'https://schema.org', '@type': 'ItemList', name: `BC benefit changes, ${changeSpan}`, itemListElement: newest.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.title, url: `https://talli.jaybulb.com/changes#${c.id}` })) };
+export const changesPage = page
+  .replace(/<title>.*<\/title>/, `<title>What changed in BC disability and income assistance, ${changeSpan} | Talli</title>`)
+  .replace(/<meta name="description" content=".*">/, `<meta name="description" content="PWD, income assistance, the Canada Disability Benefit, crisis and moving help: every rate and rule that moved in ${changeSpan}, what it means for you, and the official page.">`)
+  .replace(/<meta property="og:title" content=".*">/, `<meta property="og:title" content="What changed in BC benefits, ${changeSpan}">`)
+  .replace(/<meta property="og:description" content=".*">/, '<meta property="og:description" content="Every rate and rule that moved, what it means for you, and the official page.">')
+  .replaceAll('https://talli.jaybulb.com/pay-dates"', 'https://talli.jaybulb.com/changes"')
+  .replace(/<script type="application\/ld\+json">.*<\/script>/, () => `<script type="application/ld+json">${JSON.stringify(list)}</script>`)
+  .replace('</style>', '  .days { gap: 0; } .days article { padding: var(--sp-6) 0; border-top: 1px solid var(--l-line); } .days article:first-child { border-top: 0; padding-top: 0; }\n  .days article h2 { font-size: 28px; line-height: 32px; margin: var(--sp-1) 0 0; } .days .when { font-size: 15px; line-height: 20px; margin: 0; } .days .you { color: var(--l-text); } .days .fine { border-top: 1px solid var(--l-line); padding-top: var(--sp-5); margin: 0; }\n</style>')
+  .replace(/<main>[\s\S]*<\/main>/, () => `<main>
+  <section class="head">
+    <div class="hero-range" aria-hidden="true"></div>
+    <h1>What changed.</h1>
+    <p>Rates and rules that moved for people on disability and income assistance in BC, and what each one means for you.</p>
+    <div class="hero-hills" aria-hidden="true"></div>
+  </section>
+  <div class="days">
+${newest.map(item).join('\n')}
+    <p class="fine">Each entry is checked against its official page. Talli is not affiliated with the Government of British Columbia.</p>
+  </div>
+</main>`)
+  .replace(/<\/footer>\n<script>[\s\S]*?<\/script>/, '</footer>');
+
 export const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${['', 'pay-dates', 'federal', 'lawyers', 'brand', 'privacy'].map((p) => `  <url><loc>https://talli.jaybulb.com/${p}</loc></url>`).join('\n')}
+${['', 'pay-dates', 'changes', 'federal', 'lawyers', 'brand', 'privacy'].map((p) => `  <url><loc>https://talli.jaybulb.com/${p}</loc></url>`).join('\n')}
 </urlset>
 `;
-if (process.argv[1] === fileURLToPath(import.meta.url)) { fs.writeFileSync(path.join(web, 'pay-dates.html'), page); fs.writeFileSync(path.join(web, 'sitemap.xml'), sitemap); console.log('web/pay-dates.html, web/sitemap.xml'); }
+export const files = { 'pay-dates.html': page, 'changes.html': changesPage, 'sitemap.xml': sitemap };
+if (process.argv[1] === fileURLToPath(import.meta.url)) for (const [f, body] of Object.entries(files)) { fs.writeFileSync(path.join(web, f), body); console.log(`web/${f}`); }
