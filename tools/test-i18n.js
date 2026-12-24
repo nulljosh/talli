@@ -19,8 +19,9 @@ const keys = Object.keys(src).filter((k) => k !== '_meta');
 // Keys ARE the literal English UI text (see i18n/strings.json _meta) — SwiftUI
 // resolves LocalizedStringKey by matching the literal string. Derive the sample
 // keys instead of hardcoding them so renaming a string doesn't break the suite.
-// reviewKey: human-review-flagged, fr authored, zh empty -> exercises en fallback.
-const reviewKey = keys.find((k) => src[k].review === true && src[k].fr && !src[k].zh);
+// reviewKey: human-review-flagged, fr authored, es empty -> exercises en fallback.
+// (zh and pa are complete for every key, so es is the locale that can fall back.)
+const reviewKey = keys.find((k) => src[k].review === true && src[k].fr && !src[k].es);
 // liveKey: fully translated -> exercises real per-locale lookup.
 const liveKey = keys.find((k) => src[k].fr && src[k].zh);
 
@@ -74,8 +75,8 @@ async function main() {
   await test('strings.json: review-flagged keys exist (human-review contract)', () => {
     const flagged = keys.filter((k) => src[k].review === true);
     assert.ok(flagged.length > 0, 'expected at least one review:true key');
-    // a flagged benefit string may legitimately have empty zh/pa -> en fallback
-    assert.ok(reviewKey, 'expected a review:true key with fr authored and zh empty');
+    // a flagged benefit string may legitimately have an empty es -> en fallback
+    assert.ok(reviewKey, 'expected a review:true key with fr authored and es empty');
   });
 
   // --- Group B: generated output / drift ---
@@ -97,9 +98,9 @@ async function main() {
     for (const l of ['es', 'fil', 'ar', 'fa']) assert.deepStrictEqual(readJSON(`web/locales/${l}.json`), expectedWeb(l));
   });
 
-  await test('zh.json omits review-empty flagged key (en-fallback path)', () => {
-    const zh = readJSON('web/locales/zh.json');
-    assert.ok(!(reviewKey in zh), `${reviewKey} should be absent in zh`);
+  await test('es.json omits review-empty flagged key (en-fallback path)', () => {
+    const es = readJSON('web/locales/es.json');
+    assert.ok(!(reviewKey in es), `${reviewKey} should be absent in es`);
   });
 
   await test('every zh key has an en fallback target', () => {
@@ -117,17 +118,16 @@ async function main() {
       assert.strictEqual(cat.strings[k].localizations.en.stringUnit.value, src[k].en, `${k} en drift`);
     }
     assert.strictEqual(cat.strings[reviewKey].localizations.fr.stringUnit.value, src[reviewKey].fr);
-    assert.ok(!cat.strings[reviewKey].localizations.zh, 'zh should be omitted for review-empty key');
+    assert.ok(!cat.strings[reviewKey].localizations.es, 'es should be omitted for review-empty key');
   });
 
-  await test('Localizable.xcstrings: fr complete, zh/pa complete except strings waiting on review', () => {
+  await test('Localizable.xcstrings: fr, zh and pa complete for every key', () => {
     const { strings } = readJSON('ios/Talli/Localizable.xcstrings');
     for (const k of keys) {
       for (const lng of ['fr', 'zh', 'pa']) {
         const unit = strings[k].localizations[lng]?.stringUnit;
         assert.strictEqual(unit?.value, src[k][lng] || undefined, `${k} ${lng} drift`);
-        const waiting = lng !== 'fr' && src[k].review === true;
-        assert.ok(unit || waiting, `${k} missing ${lng}: translate it, or mark it review:true if it is benefit text`);
+        assert.ok(unit, `${k} missing ${lng}: translate it (review:true keys are machine-translated and flagged for human review)`);
       }
     }
   });
@@ -176,8 +176,10 @@ async function main() {
 
     await I18N.setLang('zh');
     assert.strictEqual(I18N.t(liveKey), src[liveKey].zh, 'zh present');
-    assert.strictEqual(I18N.t(reviewKey), src[reviewKey].en, 'zh missing -> en fallback');
     assert.strictEqual(sandbox.document.documentElement.dir, 'ltr', 'zh is ltr');
+
+    await I18N.setLang('es');
+    assert.strictEqual(I18N.t(reviewKey), src[reviewKey].en, 'es missing -> en fallback');
 
     await I18N.setLang('ar');
     assert.strictEqual(I18N.t('Home'), src.Home.ar, 'ar t()');
