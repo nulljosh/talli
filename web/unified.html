@@ -1326,6 +1326,8 @@ function TaxesTool({dark}) {
   const T = window.I18N.t;
   const [d, setD] = useState(null);
   const [saving, setSaving] = useState(false);
+  const [f, setF] = useState({pay:'', other:''});
+  const [est, setEst] = useState(null);
   const load = () => fetch('/api/taxes', {credentials:'include'}).then(r=>r.ok?r.json():null).then(x=>x&&setD(x)).catch(()=>{});
   useEffect(() => { load(); }, []);
   if (!d) return <Skel w="100%" h={90} r={20} dark={dark}/>;
@@ -1336,6 +1338,16 @@ function TaxesTool({dark}) {
     try { await fetch('/api/cra/filing-status', {method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify({filedYears})}); await load(); } catch (e) {}
     setSaving(false);
   };
+  const estimate = async () => {
+    const failed = (note) => setEst({lines:[], note});
+    try {
+      const r = await fetch('/api/taxes/estimate', {method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify(f)});
+      if (r.ok) setEst(await r.json()); else failed(r.status===400?'Enter your income for the year in numbers.':"Couldn't work it out. Try again.");
+    } catch (e) { failed("Couldn't work it out. Try again."); }
+  };
+  const field = (key, name) => <label style={{display:'block',fontSize:13,color:t.mutedMid,marginTop:8}}>{T(name)}
+    <input inputMode="decimal" placeholder="$" value={f[key]} onChange={e=>{setF({...f,[key]:e.target.value});setEst(null);}} style={{display:'block',width:'100%',boxSizing:'border-box',minHeight:48,marginTop:4,padding:'0 12px',borderRadius:12,border:`1px solid ${t.border2}`,background:'transparent',color:t.text,fontSize:17,fontFamily:'inherit'}}/>
+  </label>;
   const head = {fontSize:13,fontWeight:600,color:t.text,marginTop:16};
   const note = {fontSize:13,color:t.mutedMid,marginTop:4,lineHeight:1.4};
   const link = {fontSize:15,fontWeight:500,color:t.accent,textDecoration:'none'};
@@ -1347,6 +1359,17 @@ function TaxesTool({dark}) {
       {d.slips.map(s=><div key={s.id} style={{marginTop:8}}><div style={{fontSize:15,color:t.text}}>{s.name}</div><div style={note}>{T(s.why)}</div></div>)}
       <div style={head}>{T('What to claim')}</div>
       {d.claims.map(c=><div key={c.id} style={{marginTop:8}}><a href={c.link} target="_blank" rel="noopener noreferrer" style={link}>{T(c.name)}</a><div style={note}>{T(c.why)}</div></div>)}
+      {d.canEstimate && <div>
+        <div style={head}>{T('Estimate your federal tax')}</div>
+        <div style={note}>{T("Use the totals on your slips. Leave out your assistance: it is not taxed. Talli doesn't save these.")}</div>
+        {field('pay', 'Pay before deductions (T4, box 14)')}
+        {field('other', 'Other taxed income, like CPP or EI')}
+        <button onClick={estimate} disabled={!f.pay.trim()&&!f.other.trim()} style={{marginTop:12,minHeight:48,padding:'0 20px',borderRadius:100,border:'none',background:t.accentBg,color:t.accent,fontSize:17,fontWeight:600,fontFamily:'inherit',cursor:'pointer',opacity:f.pay.trim()||f.other.trim()?1:0.5}}>{T('Estimate')}</button>
+        <div role="status">{est && <div>
+          {est.lines.map(l=><div key={l.label} style={{display:'flex',justifyContent:'space-between',gap:16,marginTop:12,fontSize:15,color:t.text}}><span>{T(l.label)}</span><b style={{fontVariantNumeric:'tabular-nums'}}>${l.amount.toLocaleString('en-CA')}</b></div>)}
+          <div style={{...note,marginTop:8}}>{T(est.note)}</div>
+        </div>}</div>
+      </div>}
       <div style={head}>{T('Years you have filed')}</div>
       <div style={note}>{T('Tick each one. You can file up to 10 years back and collect credits you missed.')}</div>
       <div style={{display:'flex',flexWrap:'wrap',gap:8,marginTop:8}}>

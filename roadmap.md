@@ -39,6 +39,7 @@ Done when a BC advocate has used it on ten real cases and found nothing wrong.
 
 ## 21 to 30: taxes
 - [ ] The slips you should have, what to claim (disability tax credit, medical costs), and a check that nobody loses a credit by not filing (#142). In the web, iPhone and Mac code (`src/programs/taxes.js`, `ios/Views/TaxesView.swift`), with links to filing software and the IRS rules for US citizens; Android next.
+- [ ] A tax estimate, never a filing (#142). Federal tax is in the web, iPhone and Mac code. Next: BC tax, CPP and EI credits, and tax already taken off, so it can say refund or owing. Run `npm run check-figures` before it goes live.
 - [ ] Hand the numbers to free filing software. Talli does not file for you: that needs CRA certification.
 
 ## 31 to 50: all of Canada

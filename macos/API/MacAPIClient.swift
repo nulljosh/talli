@@ -222,6 +222,10 @@ final class MacAPIClient: @unchecked Sendable {
         return try await send(path: "api/taxes", responseType: TaxTime.self)
     }
 
+    func taxEstimate(_ request: TaxEstimateRequest) async throws -> TaxEstimate {
+        try await send(path: "api/taxes/estimate", method: "POST", body: request, responseType: TaxEstimate.self)
+    }
+
     func serviceRequests() async throws -> ServiceRequests {
         try await send(path: "api/requests", responseType: ServiceRequests.self)
     }
