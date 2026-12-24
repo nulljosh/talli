@@ -259,6 +259,14 @@ final class APIClient: @unchecked Sendable {
         try await send(path: "api/changes", responseType: RuleChanges.self)
     }
 
+    func taxes(filedYears: [String]?) async throws -> TaxTime {
+        if let filedYears {
+            struct Body: Codable { let filedYears: [String] }
+            _ = try await send(path: "api/cra/filing-status", method: "POST", body: Body(filedYears: filedYears), responseType: Body.self)
+        }
+        return try await send(path: "api/taxes", responseType: TaxTime.self)
+    }
+
     func serviceRequests() async throws -> ServiceRequests {
         try await send(path: "api/requests", responseType: ServiceRequests.self)
     }

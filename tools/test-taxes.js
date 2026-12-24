@@ -1,5 +1,9 @@
 // Tax time: slips, claims and unfiled years (src/programs/taxes.js).
 const assert = require('assert');
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const { spawnSync } = require('child_process');
 const { deriveTaxes } = require('../src/programs/taxes');
 
 let passed = 0, failed = 0;
@@ -40,5 +44,60 @@ test('every link is https', () => {
   for (const x of [...d.claims, ...d.fileWith, d.us]) assert.ok(/^https:\/\//.test(x.link), x.name);
 });
 
-console.log(`\ntaxes: ${passed} passed, ${failed} failed`);
+// No check builds the Swift app, so read the fields its Codable model decodes and compare them with what the server sends.
+test('the Swift model reads only fields /api/taxes sends', () => {
+  const swift = fs.readFileSync(path.join(__dirname, '..', 'ios/Views/TaxesView.swift'), 'utf8');
+  const fieldsOf = (name, indent, close) => {
+    const m = swift.match(new RegExp(`struct ${name}: Codable, Sendable[^{]*\\{([\\s\\S]*?)\\n${close}\\}`));
+    assert.ok(m, `struct ${name} in TaxesView.swift`);
+    return [...m[1].matchAll(new RegExp(`^ {${indent}}let (\\w+):`, 'gm'))].map((x) => x[1]);
+  };
+  const sent = deriveTaxes({ now });
+  const top = fieldsOf('TaxTime', 4, '');
+  assert.ok(top.length > 0, 'TaxTime has fields');
+  for (const k of top) assert.ok(k in sent, `TaxTime.${k} is not sent by /api/taxes`);
+  const nested = { years: 'Year', slips: 'Slip', claims: 'Claim', fileWith: 'Place', us: 'Abroad' };
+  for (const [key, name] of Object.entries(nested)) {
+    const want = fieldsOf(name, 8, '    ');
+    assert.ok(want.length > 0, `${name} has fields`);
+    const sample = Array.isArray(sent[key]) ? sent[key][0] : sent[key];
+    for (const k of want) assert.ok(k in sample, `${name}.${k} is not sent in ${key}`);
+  }
+});
+
+// The pages need a Mac to build (the ios shots and mac shots workflows). Where there is a Swift compiler, check what it can without one.
+const run = (cmd, args, input) => {
+  const r = spawnSync(cmd, args, { input, encoding: 'utf8' });
+  assert.strictEqual(r.status, 0, r.stderr || String(r.error || r.signal));
+  return r.stdout.trim();
+};
+if (spawnSync('swiftc', ['--version']).status !== 0) {
+  console.log('  [SKIP] no Swift compiler here, so the Swift code was not compiled');
+} else {
+  test('the Swift files with the Taxes page have no syntax errors', () => {
+    const files = ['ios/API/APIClient.swift', 'ios/Tests/TallyTests.swift', 'ios/Views/BenefitsView.swift', 'ios/Views/TaxesView.swift', 'macos/API/MacAPIClient.swift', 'macos/Views/MacBenefitsView.swift'];
+    run('swiftc', ['-parse', ...files.map((f) => path.join(__dirname, '..', f))]);
+  });
+
+  test('the compiled Swift model reads what /api/taxes sends, and a tap keeps the other years', () => {
+    const swift = fs.readFileSync(path.join(__dirname, '..', 'ios/Views/TaxesView.swift'), 'utf8');
+    const [model, view] = swift.split('@MainActor\nstruct TaxesView');
+    assert.ok(view, 'the model comes before the view');
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'talli-taxes-'));
+    try {
+      const main = path.join(dir, 'main.swift'), bin = path.join(dir, 'taxes');
+      fs.writeFileSync(main, `${model.replace('import SwiftUI', 'import Foundation')}
+let d = try JSONDecoder().decode(TaxTime.self, from: FileHandle.standardInput.readDataToEndOfFile())
+for y in d.years.prefix(3) { print(d.toggling(y).joined(separator: ",")) }
+`);
+      run('swiftc', [main, '-o', bin]);
+      const out = run(bin, [], JSON.stringify(deriveTaxes({ filedYears: ['2010', '2024'], now })));
+      assert.deepStrictEqual(out.split('\n'), ['2010,2024,2026', '2010,2024,2025', '2010']);
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  });
+}
+
+console.log(`\ntaxes:${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);
