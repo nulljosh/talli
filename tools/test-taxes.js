@@ -57,6 +57,13 @@ test('the federal estimate uses the brackets and credits for that year', () => {
   assert.deepStrictEqual(amounts({ pay: 9000 }), [0, 0], 'never below zero');
 });
 
+test('CPP and EI taken off pay lower the estimate', () => {
+  // Of 1,190 CPP, 990 is a credit and 200 comes off income: 14% of 29,800 less 16,452, 1,501, 990 and 500 of EI.
+  const d = estimateTax({ pay: 30000, cpp: '1,190', ei: '500' }, now);
+  assert.deepStrictEqual(d.lines.map((l) => l.amount), [1450, 2]);
+  for (const body of [{ pay: 30000, cpp: 'abc' }, { pay: 30000, ei: -1 }, { pay: 30000, cpp: 30000 }, { other: 30000, ei: 500 }]) assert.strictEqual(estimateTax(body, now), null);
+});
+
 test('no estimate where Talli has no figures or no usable income', () => {
   for (const body of [undefined, {}, { pay: 'abc' }, { pay: -5, other: 100 }, { pay: 'Infinity' }]) assert.strictEqual(estimateTax(body, now), null);
   assert.deepStrictEqual(estimateTax({ pay: 200000 }, now).lines, []);

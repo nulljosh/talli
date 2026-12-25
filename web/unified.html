@@ -1326,7 +1326,7 @@ function TaxesTool({dark}) {
   const T = window.I18N.t;
   const [d, setD] = useState(null);
   const [saving, setSaving] = useState(false);
-  const [f, setF] = useState({pay:'', other:''});
+  const [f, setF] = useState({pay:'', other:'', cpp:'', ei:''});
   const [est, setEst] = useState(null);
   const load = () => fetch('/api/taxes', {credentials:'include'}).then(r=>r.ok?r.json():null).then(x=>x&&setD(x)).catch(()=>{});
   useEffect(() => { load(); }, []);
@@ -1342,7 +1342,7 @@ function TaxesTool({dark}) {
     const failed = (note) => setEst({lines:[], note});
     try {
       const r = await fetch('/api/taxes/estimate', {method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify(f)});
-      if (r.ok) setEst(await r.json()); else failed(r.status===400?'Enter your income for the year in numbers.':"Couldn't work it out. Try again.");
+      if (r.ok) setEst(await r.json()); else failed(r.status===400?'Enter your income for the year in numbers. CPP and EI are only a small part of your pay.':"Couldn't work it out. Try again.");
     } catch (e) { failed("Couldn't work it out. Try again."); }
   };
   const field = (key, name) => <label style={{display:'block',fontSize:13,color:t.mutedMid,marginTop:8}}>{T(name)}
@@ -1363,7 +1363,9 @@ function TaxesTool({dark}) {
         <div style={head}>{T('Estimate your federal tax')}</div>
         <div style={note}>{T("Use the totals on your slips. Leave out your assistance: it is not taxed. Talli doesn't save these.")}</div>
         {field('pay', 'Pay before deductions (T4, box 14)')}
-        {field('other', 'Other taxed income, like CPP or EI')}
+        {field('cpp', 'CPP taken off your pay (T4, box 16)')}
+        {field('ei', 'EI taken off your pay (T4, box 18)')}
+        {field('other', 'Other taxed income, like CPP or EI payments to you')}
         <button onClick={estimate} disabled={!f.pay.trim()&&!f.other.trim()} style={{marginTop:12,minHeight:48,padding:'0 20px',borderRadius:100,border:'none',background:t.accentBg,color:t.accent,fontSize:17,fontWeight:600,fontFamily:'inherit',cursor:'pointer',opacity:f.pay.trim()||f.other.trim()?1:0.5}}>{T('Estimate')}</button>
         <div role="status">{est && <div>
           {est.lines.map(l=><div key={l.label} style={{display:'flex',justifyContent:'space-between',gap:16,marginTop:12,fontSize:15,color:t.text}}><span>{T(l.label)}</span><b style={{fontVariantNumeric:'tabular-nums'}}>${l.amount.toLocaleString('en-CA')}</b></div>)}
