@@ -63,13 +63,22 @@ async function main() {
     if (gone.length) { stale++; console.log(`[LOOK] change ${c.id}: ${gone.join(' and ')} not on ${c.link}${page.ok ? '' : ` (${page.status})`}`); }
   }
   // The federal tax estimate. The CRA's page lists this year's amounts beside last year's, so older years are left alone.
-  const { FEDERAL } = createRequire(import.meta.url)('../src/programs/taxes.js');
+  const { FEDERAL, BC } = createRequire(import.meta.url)('../src/programs/taxes.js');
   const year = Math.max(...Object.keys(FEDERAL));
   const { first, limit, basic, work, disability } = FEDERAL[year];
   const amounts = known.metc['$2,890'].page;
   const { text } = await load(amounts);
   const gone = [first, limit, basic, work, disability].map((n) => '$' + n.toLocaleString('en-CA')).filter((x) => !says(text, x));
   if (gone.length) { stale++; console.log(`[LOOK] federal tax ${year}: ${gone.join(' and ')} not on ${amounts}`); }
+  // The BC half. BC writes some rates with two decimals, so 5.6% may be there as 5.60%.
+  const { brackets, basic: bcBasic, disability: bcDisability, reduction } = BC[year];
+  const bcPages = ['tax-rates', 'credits/basic'].map((p) => `https://www2.gov.bc.ca/gov/content/taxes/income-taxes/personal/${p}`);
+  const bcText = (await Promise.all(bcPages.map(load))).map((p) => p.text).join(' ');
+  const bcGone = [
+    ...[...brackets.slice(1).map(([from]) => from), bcBasic, bcDisability, reduction.max, reduction.from].map((n) => '$' + n.toLocaleString('en-CA')).filter((x) => !says(bcText, x)),
+    ...[...brackets.map(([, rate]) => rate), reduction.rate].map((r) => [1, 2].map((d) => (r * 100).toFixed(d) + '%')).filter((forms) => !forms.some((x) => says(bcText, x))).map((forms) => forms[1]),
+  ];
+  if (bcGone.length) { stale++; console.log(`[LOOK] BC tax ${year}: ${bcGone.join(' and ')} not on ${bcPages.join(' or ')}`); }
   console.log(`${CHANGES.length - stale} of ${CHANGES.length} changes match their official page.`);
   console.log(`${PROGRAMS.length - bad} of ${PROGRAMS.length} programs match their official page.`);
   if (process.argv.includes('--save')) writeFileSync(at('data/checked.json'), JSON.stringify(checked, null, 2) + '\n');

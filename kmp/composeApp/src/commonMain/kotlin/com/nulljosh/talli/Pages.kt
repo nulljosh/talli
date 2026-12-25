@@ -221,7 +221,7 @@ fun DetailsPage(model: AppModel) = Page {
     }
 }
 
-/** A rough federal estimate from the slips. The server does the maths; nothing is saved, and Talli files nothing. */
+/** A rough federal and BC estimate from the slips. The server does the maths; nothing is saved, and Talli files nothing. */
 @Composable
 fun TaxPage(model: AppModel) = Box(Modifier.imePadding()) {
     var pay by remember { mutableStateOf("") }
@@ -290,7 +290,7 @@ fun StatusPage(model: AppModel, open: (Inside) -> Unit) = Page {
     }
     if (model.canEstimateTax) {
         Heading("Taxes")
-        Card { RowButton(Icons.Filled.Info, "Estimate your federal tax") { open(Inside.Tax) } }
+        Card { RowButton(Icons.Filled.Info, "Estimate your tax") { open(Inside.Tax) } }
     }
     Heading("On the website for now")
     Card {

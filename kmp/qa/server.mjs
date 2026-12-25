@@ -47,7 +47,7 @@ createServer(async (req, res) => {
     case 'POST /api/read-messages': state.readIds = body.readIds; // falls through
     case 'GET /api/read-messages': return send(200, { readIds: state.readIds });
     case 'GET /api/taxes': return send(200, { canEstimate: true });
-    case 'POST /api/taxes/estimate': return send(200, { lines: [{ label: 'Federal tax, about', amount: 1687 }], note: 'It leaves out BC tax, which is extra.' });
+    case 'POST /api/taxes/estimate': return send(200, { lines: [{ label: 'Federal tax, about', amount: 1687 }, { label: 'BC tax, about', amount: 408 }], note: 'This is before any tax already taken off your pay.' });
     default: return send(404, { error: 'No such page' });
   }
 }).listen(8787, () => console.log('pretend Talli on 8787'));

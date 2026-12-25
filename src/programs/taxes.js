@@ -1,6 +1,6 @@
 // Taxes: the slips to have, what to claim, which years are not marked filed, and where to file for free.
-// Also a rough federal tax estimate. Talli does not file a return: that needs CRA certification.
-// The only dollar figures here are the federal ones below; the rest live in finder.js.
+// Also a rough federal and BC tax estimate. Talli does not file a return: that needs CRA certification.
+// The only dollar figures here are the tax ones below; the rest live in finder.js.
 const { cleanEntries, moneyText } = require('./profiles');
 const { PROGRAMS } = require('./finder');
 
@@ -26,6 +26,14 @@ const FEDERAL = {
   2026: { rate: 0.14, first: 58523, nextRate: 0.205, limit: 117045, basic: 16452, work: 1501, disability: 10341 },
 };
 
+// The same for BC: [where each bracket starts, its rate], up to the federal limit above, and the credits taken off at the
+// lowest rate. `reduction` is the BC tax reduction: `max` off the tax, less `rate` of income over `from`.
+// Add each year here and in FEDERAL together. tools/check-figures.mjs looks for the newest year on BC's pages.
+const BC = {
+  2025: { brackets: [[0, 0.0506], [49279, 0.077], [98560, 0.105], [113158, 0.1229]], basic: 12932, disability: 9699, reduction: { max: 562, from: 25020, rate: 0.0356 } },
+  2026: { brackets: [[0, 0.056], [50363, 0.077], [100728, 0.105], [115648, 0.1229]], basic: 13216, disability: 9913, reduction: { max: 690, from: 25570, rate: 0.0356 } },
+};
+
 const today = (now) => now.toLocaleDateString('en-CA', { timeZone: 'America/Vancouver' });
 const returnYear = (now) => Number(today(now).slice(0, 4)) - 1; // the return people file now is for last year
 // "$1,200" is 1200, "1200,50" (a French keyboard) is 1200.5, and blank is 0.
@@ -34,7 +42,15 @@ const typed = (x) => Number(String(x ?? '').trim().replace(/,(\d{1,2})$/, '.$1')
 // Of the 5.95% CPP taken off pay, 4.95 is a credit and the other 1 comes off income.
 const CPP_CREDIT_SHARE = 4.95 / 5.95;
 
-// Federal tax on what the person types: pay before deductions, other taxed income, and the CPP and EI
+// BC tax on taxable income, after credits and the BC tax reduction.
+function bcTax(b, taxable, credits) {
+  const lowest = b.brackets[0][1];
+  const before = b.brackets.reduce((sum, [from, rate], i) => sum + Math.max(0, taxable - from) * (rate - (i ? b.brackets[i - 1][1] : 0)), 0);
+  const reduction = Math.max(0, b.reduction.max - Math.max(0, taxable - b.reduction.from) * b.reduction.rate);
+  return Math.round(Math.max(0, before - credits * lowest - reduction));
+}
+
+// Federal and BC tax on what the person types: pay before deductions, other taxed income, and the CPP and EI
 // taken off that pay. Nothing is saved.
 // null means the numbers can't be used, or the year's figures are not in yet.
 function estimateTax({ pay, other, cpp, ei } = {}, now = new Date()) {
@@ -52,13 +68,18 @@ function estimateTax({ pay, other, cpp, ei } = {}, now = new Date()) {
   const before = Math.min(taxable, f.first) * f.rate + Math.max(0, taxable - f.first) * f.nextRate;
   const after = (credits) => Math.round(Math.max(0, before - credits * f.rate));
   const credits = f.basic + Math.min(wages, f.work) + pensionCredit + insurance;
+  const b = BC[year];
+  const bcCredits = b.basic + pensionCredit + insurance;
+  const [federal, bc] = [after(credits), bcTax(b, taxable, bcCredits)];
   return {
     year,
     lines: [
-      { label: 'Federal tax, about', amount: after(credits) },
-      { label: 'With the disability tax credit, about', amount: after(credits + f.disability) },
+      { label: 'Federal tax, about', amount: federal },
+      { label: 'BC tax, about', amount: bc },
+      { label: 'Both together, about', amount: federal + bc },
+      { label: 'Both with the disability tax credit, about', amount: after(credits + f.disability) + bcTax(b, taxable, bcCredits + b.disability) },
     ],
-    note: 'This is before any tax already taken off your pay. It leaves out BC tax, which is extra. It counts CPP and EI only if you typed them, and leaves out other costs that could lower it. Tax software gives you the real number.',
+    note: 'This is before any tax already taken off your pay. It is for people who lived in BC at the end of the year. It counts CPP and EI only if you typed them, and leaves out other costs that could lower it. Tax software gives you the real number.',
   };
 }
 
@@ -91,4 +112,4 @@ function deriveTaxes({ dtc = false, entries = [], rent = null, children = 0, fil
   };
 }
 
-module.exports = { deriveTaxes, estimateTax, FEDERAL };
+module.exports = { deriveTaxes, estimateTax, FEDERAL, BC };

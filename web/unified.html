@@ -1360,7 +1360,7 @@ function TaxesTool({dark}) {
       <div style={head}>{T('What to claim')}</div>
       {d.claims.map(c=><div key={c.id} style={{marginTop:8}}><a href={c.link} target="_blank" rel="noopener noreferrer" style={link}>{T(c.name)}</a><div style={note}>{T(c.why)}</div></div>)}
       {d.canEstimate && <div>
-        <div style={head}>{T('Estimate your federal tax')}</div>
+        <div style={head}>{T('Estimate your tax')}</div>
         <div style={note}>{T("Use the totals on your slips. Leave out your assistance: it is not taxed. Talli doesn't save these.")}</div>
         {field('pay', 'Pay before deductions (T4, box 14)')}
         {field('cpp', 'CPP taken off your pay (T4, box 16)')}

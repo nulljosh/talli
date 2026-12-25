@@ -2452,7 +2452,7 @@ app.get('/api/taxes', requireAuth, async (req, res) => {
   }
 });
 
-// A rough federal tax estimate from what the person types. Nothing is saved or logged.
+// A rough federal and BC tax estimate from what the person types. Nothing is saved or logged.
 app.post('/api/taxes/estimate', requireAuth, (req, res) => {
   const estimate = estimateTax(req.body || {});
   if (!estimate) return res.status(400).json({ error: 'Enter your income for the year' });
