@@ -159,6 +159,11 @@ ui.picture("1-sign-in")
 
 tap("BCeID username")
 ui.type("sample.person")
+for _ in range(2):  # a slow emulator can lose the last letters: look, and type it again
+    if KIND == "linux" or find("sample.person", 5):
+        break
+    ui.clear()
+    ui.type("sample.person")
 ui.hide_keys()
 tap("Password")
 sign_in("wrong")
