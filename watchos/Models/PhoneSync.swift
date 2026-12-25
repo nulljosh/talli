@@ -23,6 +23,12 @@ final class PhoneSync: NSObject, WCSessionDelegate, @unchecked Sendable {
         apply(context)
     }
 
+#if os(iOS)
+    // Only for the simulator test, which builds this file for iPhone to check the handoff.
+    func sessionDidBecomeInactive(_ session: WCSession) {}
+    func sessionDidDeactivate(_ session: WCSession) {}
+#endif
+
     private func apply(_ context: [String: Any]) {
         guard let token = context["api_token"] as? String,
               token != WatchAPI.shared.apiToken else { return }
