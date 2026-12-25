@@ -31,25 +31,34 @@ const returnYear = (now) => Number(today(now).slice(0, 4)) - 1; // the return pe
 // "$1,200" is 1200, "1200,50" (a French keyboard) is 1200.5, and blank is 0.
 const typed = (x) => Number(String(x ?? '').trim().replace(/,(\d{1,2})$/, '.$1').replace(/[$,\s]/g, ''));
 
-// Federal tax on what the person types: pay before deductions, and other taxed income. Nothing is saved.
+// Of the 5.95% CPP taken off pay, 4.95 is a credit and the other 1 comes off income.
+const CPP_CREDIT_SHARE = 4.95 / 5.95;
+
+// Federal tax on what the person types: pay before deductions, other taxed income, and the CPP and EI
+// taken off that pay. Nothing is saved.
 // null means the numbers can't be used, or the year's figures are not in yet.
-function estimateTax({ pay, other } = {}, now = new Date()) {
+function estimateTax({ pay, other, cpp, ei } = {}, now = new Date()) {
   const year = returnYear(now);
   const f = FEDERAL[year];
   const [wages, rest] = [typed(pay), typed(other)];
   const income = wages + rest;
   if (!f || !(wages >= 0) || !(rest >= 0) || !(income > 0) || !Number.isFinite(income)) return null;
+  // Together they are under a tenth of pay, so anything more is the wrong box.
+  const [pension, insurance] = [typed(cpp), typed(ei)];
+  if (!(pension >= 0) || !(insurance >= 0) || !(pension + insurance <= wages * 0.1)) return null;
   if (income > f.limit) return { year, lines: [], note: `This estimate works for incomes up to ${moneyText(f.limit)}.` };
-  const before = Math.min(income, f.first) * f.rate + Math.max(0, income - f.first) * f.nextRate;
+  const pensionCredit = pension * CPP_CREDIT_SHARE;
+  const taxable = income - (pension - pensionCredit);
+  const before = Math.min(taxable, f.first) * f.rate + Math.max(0, taxable - f.first) * f.nextRate;
   const after = (credits) => Math.round(Math.max(0, before - credits * f.rate));
-  const credits = f.basic + Math.min(wages, f.work);
+  const credits = f.basic + Math.min(wages, f.work) + pensionCredit + insurance;
   return {
     year,
     lines: [
       { label: 'Federal tax, about', amount: after(credits) },
       { label: 'With the disability tax credit, about', amount: after(credits + f.disability) },
     ],
-    note: 'This is before any tax already taken off your pay. It leaves out BC tax, which is extra, and credits for CPP, EI and other costs, which lower it. Tax software gives you the real number.',
+    note: 'This is before any tax already taken off your pay. It leaves out BC tax, which is extra. It counts CPP and EI only if you typed them, and leaves out other costs that could lower it. Tax software gives you the real number.',
   };
 }
 

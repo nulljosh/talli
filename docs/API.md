@@ -62,7 +62,7 @@ CDNs are blocked.
 | `/api/cra/disconnect` | POST | auth | Unlink |
 | `/api/cra/filing-status` | GET, POST | auth | POST `{filedYears: ["2024"]}` — **replaces the whole list** |
 | `/api/taxes` | GET | auth | Last year's return: slips to have, what to claim, years filed, where to file. Files nothing |
-| `/api/taxes/estimate` | POST | auth | `{pay, other}`: a rough federal tax estimate for last year, with and without the disability tax credit. Leaves out BC tax. Saves nothing |
+| `/api/taxes/estimate` | POST | auth | `{pay, other, cpp, ei}` (`cpp` and `ei` optional): a rough federal tax estimate for last year, with and without the disability tax credit. Leaves out BC tax. Saves nothing |
 | `/api/cra/dtc/prepare` | POST | auth | Prepare a Disability Tax Credit application |
 | `/api/dtc/screen` | POST | — | DTC eligibility screener. Advisory, files nothing, needs no sign-in |
 

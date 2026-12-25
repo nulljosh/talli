@@ -63,6 +63,8 @@ struct TaxTime: Codable, Sendable {
 struct TaxEstimateRequest: Codable, Sendable {
     let pay: String
     let other: String
+    let cpp: String
+    let ei: String
 }
 
 struct TaxEstimate: Codable, Sendable {
@@ -86,6 +88,8 @@ struct TaxesView: View {
     @State private var saving = false
     @State private var pay = ""
     @State private var other = ""
+    @State private var cpp = ""
+    @State private var ei = ""
     @State private var result: TaxEstimate?
     @State private var estimateFailed = false
 
@@ -156,7 +160,9 @@ struct TaxesView: View {
         section("Estimate your federal tax") {
             note("Use the totals on your slips. Leave out your assistance: it is not taxed. Talli doesn't save these.")
             amountField("Pay before deductions (T4, box 14)", $pay)
-            amountField("Other taxed income, like CPP or EI", $other)
+            amountField("CPP taken off your pay (T4, box 16)", $cpp)
+            amountField("EI taken off your pay (T4, box 18)", $ei)
+            amountField("Other taxed income, like CPP or EI payments to you", $other)
             Button("Estimate") { Task { await runEstimate() } }
                 .disabled(pay.isEmpty && other.isEmpty)
             if let result {
@@ -190,7 +196,7 @@ struct TaxesView: View {
     private func runEstimate() async {
         result = nil
         estimateFailed = false
-        do { result = try await estimate(TaxEstimateRequest(pay: pay, other: other)) } catch { estimateFailed = true }
+        do { result = try await estimate(TaxEstimateRequest(pay: pay, other: other, cpp: cpp, ei: ei)) } catch { estimateFailed = true }
     }
 
     private func section<C: View>(_ title: LocalizedStringKey, @ViewBuilder _ content: () -> C) -> some View {
