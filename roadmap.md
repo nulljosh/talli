@@ -67,3 +67,11 @@ One band at a time, and none starts before the one above is true.
 
 ## Not Talli
 - Animated store headers for the other apps (#130). Waiting on Apple for Doorstock, Hamurapi and Toroid. Horula, Atlin, Plain, Scrounger, Airwell and Blackcomb get theirs with their next version. Rerun `_attic/store-headers/place.py --go`.
+
+## Ingested 2026-12-14 and 2026-12-17 (carried over 2026-12-25)
+These sat on the Mac Mini and never reached GitHub. Some may be done already, check first (the font is closed as #126 and #144).
+- [ ] (Note "Talli") "Font still weird. Too big too. Maybe we fixed locally, but App Store is still behind." Screenshot of the iPhone Home screen: the next payment amount is a huge condensed face that fills the width. Check whether the fix is in the repo and which build the store has. ~/Documents/Code/notes/attachments/2026-12-14/24179-1.png
+- [ ] (Note "Talli") Fix huge text and font. Raised again, same as the 2026-12-14 item.
+- [ ] (Note "Talli") Remove "not up to date" at the top. Make it stay synced.
+- [ ] (Note "Talli") QA the Mac app.
+- [ ] (Note "Talli") Create a skill for finding more benefits that can stack. Loop toward a target total (number is in the vault) and keep growing recursively. Also "Ftp". (Question: what is Ftp here?)
