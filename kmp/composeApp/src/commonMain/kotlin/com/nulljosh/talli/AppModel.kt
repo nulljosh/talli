@@ -22,6 +22,7 @@ class AppModel(
     var paidMonths by mutableStateOf(emptyMap<String, String>()); private set
     var reports by mutableStateOf<TalliApi.Reports?>(null); private set
     var payDates by mutableStateOf(emptyList<Day>()); private set
+    var canEstimateTax by mutableStateOf(false); private set
 
     val version get() = platform.version
     val today get() = platform.today()
@@ -81,6 +82,16 @@ class AppModel(
         quietly { readIds = api.markRead(readIds) }
     }
 
+    /** A failure comes back as the note, so the page says it where the answer would be. */
+    suspend fun estimateTax(request: TalliApi.TaxEstimateRequest): TalliApi.TaxEstimate = try {
+        api.estimateTax(request)
+    } catch (e: SignedOutException) {
+        forget(e.message)
+        TalliApi.TaxEstimate()
+    } catch (e: TalliApiException) {
+        TalliApi.TaxEstimate(note = e.message.orEmpty())
+    }
+
     private suspend fun fetch() {
         dashboard = api.latest()
         // Any of these can fail on its own without hiding the payment.
@@ -88,6 +99,7 @@ class AppModel(
         extra { readIds = api.readMessages() }
         extra { reports = api.reports() }
         extra { payDates = api.payDates() }
+        extra { canEstimateTax = api.canEstimateTax() }
     }
 
     private suspend fun extra(step: suspend () -> Unit) = try {
@@ -119,6 +131,7 @@ class AppModel(
         readIds = emptySet()
         paidMonths = emptyMap()
         reports = null
+        canEstimateTax = false
         notice = why
     }
 }

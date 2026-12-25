@@ -4,6 +4,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -77,7 +78,7 @@ enum class Tab(val label: String, val icon: ImageVector) {
 }
 
 /** A page one step in from Home. */
-enum class Inside(val title: String) { Paydays("Paydays"), Details("Details") }
+enum class Inside(val title: String) { Paydays("Paydays"), Details("Details"), Tax("Federal tax") }
 
 @Composable
 fun App(platform: Platform) = TalliTheme {
@@ -135,12 +136,13 @@ private fun Tabs(model: AppModel) {
     ) { padding ->
         Box(Modifier.fillMaxSize()) {
             if (tab == Tab.Home && inside == null) Box(Modifier.fillMaxSize().padding(bottom = padding.calculateBottomPadding())) { Hills() }
-            Box(Modifier.fillMaxSize().padding(padding)) {
+            Box(Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding)) {
                 when {
                     inside == Inside.Paydays -> PaydaysPage(model)
                     inside == Inside.Details -> DetailsPage(model)
+                    inside == Inside.Tax -> TaxPage(model)
                     tab == Tab.Home -> HomePage(model) { inside = it }
-                    tab == Tab.Status -> StatusPage(model)
+                    tab == Tab.Status -> StatusPage(model) { inside = it }
                     tab == Tab.Messages -> MessagesPage(model)
                     else -> SettingsPage(model)
                 }
