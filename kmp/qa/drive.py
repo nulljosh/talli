@@ -53,6 +53,7 @@ class Android:
     def type(self, text): run("adb", "shell", "input", "text", text)
     def clear(self): run("adb", "shell", "input", "keyevent", "KEYCODE_MOVE_END", *["KEYCODE_DEL"] * 20)
     def hide_keys(self): run("adb", "shell", "input", "keyevent", "111")
+    def enter(self): run("adb", "shell", "input", "keyevent", "66")
     def back(self): run("adb", "shell", "input", "keyevent", "4")
     def picture(self, name): open(f"{OUT}/{name}.png", "wb").write(run("adb", "exec-out", "screencap", "-p"))
 
@@ -93,6 +94,7 @@ class Linux:
     def type(self, text): run("xdotool", "type", "--delay", "40", text)
     def clear(self): run("xdotool", "key", "ctrl+a", "BackSpace")
     def hide_keys(self): pass
+    def enter(self): run("xdotool", "key", "Return")
     def back(self): run("xdotool", "key", "Escape")
     def picture(self, name): run("import", "-window", "root", f"{OUT}/{name}.png")
 
@@ -207,9 +209,7 @@ ui.picture("6-status")
 tap("Estimate your federal tax")
 tap("Pay before deductions")
 ui.type("30000")
-ui.hide_keys()
-time.sleep(0.5)
-tap("Estimate")
+ui.enter()  # the keypad covers the button on a phone, and the reader cannot see white on blue on Linux
 shows("the tax estimate shows", "1,687")
 check("only what was typed is sent", heard("POST /api/taxes/estimate") == [{"pay": "30000", "other": "", "cpp": "", "ei": ""}])
 ui.picture("6-tax")

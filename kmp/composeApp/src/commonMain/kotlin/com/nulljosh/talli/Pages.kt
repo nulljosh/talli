@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ExitToApp
@@ -52,6 +53,7 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
@@ -227,41 +229,47 @@ fun TaxPage(model: AppModel) = Box(Modifier.imePadding()) {
     var cpp by remember { mutableStateOf("") }
     var ei by remember { mutableStateOf("") }
     var result by remember { mutableStateOf<TalliApi.TaxEstimate?>(null) }
+    val ready = pay.isNotBlank() || other.isNotBlank()
+    fun estimate() {
+        if (ready) model.scope.launch { result = model.estimateTax(TalliApi.TaxEstimateRequest(pay, other, cpp, ei)) }
+    }
     Page {
         val quiet = MaterialTheme.colorScheme.onSurfaceVariant
         Text("Use the totals on your slips. Leave out your assistance: it is not taxed. Talli doesn't save these.", color = quiet)
-        AmountField("Pay before deductions", "T4, box 14", pay) { pay = it; result = null }
-        AmountField("CPP taken off your pay", "T4, box 16", cpp) { cpp = it; result = null }
-        AmountField("EI taken off your pay", "T4, box 18", ei) { ei = it; result = null }
-        AmountField("Other taxed income", "Like CPP or EI payments to you", other) { other = it; result = null }
+        AmountField("Pay before deductions", "T4, box 14", pay, ::estimate) { pay = it; result = null }
+        AmountField("CPP taken off your pay", "T4, box 16", cpp, ::estimate) { cpp = it; result = null }
+        AmountField("EI taken off your pay", "T4, box 18", ei, ::estimate) { ei = it; result = null }
+        AmountField("Other taxed income", "Like CPP or EI payments to you", other, ::estimate) { other = it; result = null }
         Button(
-            onClick = { model.scope.launch { result = model.estimateTax(TalliApi.TaxEstimateRequest(pay, other, cpp, ei)) } },
-            enabled = pay.isNotBlank() || other.isNotBlank(),
+            onClick = ::estimate,
+            enabled = ready,
             modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
         ) { Text("Estimate") }
-        result?.let { estimate ->
-            if (estimate.lines.isNotEmpty()) {
+        result?.let { answer ->
+            if (answer.lines.isNotEmpty()) {
                 Card {
-                    estimate.lines.forEachIndexed { i, line ->
+                    answer.lines.forEachIndexed { i, line ->
                         if (i > 0) Line()
                         Fact(line.label, money(line.amount.toDouble()))
                     }
                 }
             }
-            Text(estimate.note, style = MaterialTheme.typography.bodyMedium, color = quiet, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+            Text(answer.note, style = MaterialTheme.typography.bodyMedium, color = quiet, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
         }
     }
 }
 
+/** The keypad covers the button, so its Done key (Enter on a computer) puts the keypad away and works out the estimate too. */
 @Composable
-private fun AmountField(label: String, detail: String, value: String, onChange: (String) -> Unit) = OutlinedTextField(
+private fun AmountField(label: String, detail: String, value: String, onDone: () -> Unit, onChange: (String) -> Unit) = OutlinedTextField(
     value = value,
     onValueChange = onChange,
     label = { Text(label) },
     supportingText = { Text(detail) },
     prefix = { Text("$") },
     singleLine = true,
-    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Done),
+    keyboardActions = KeyboardActions(onDone = { defaultKeyboardAction(ImeAction.Done); onDone() }),
     modifier = Modifier.fillMaxWidth(),
 )
 
