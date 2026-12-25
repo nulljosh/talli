@@ -1,4 +1,5 @@
 import UserNotifications
+import WatchConnectivity
 import XCTest
 @testable import Talli
 
@@ -554,6 +555,29 @@ final class VaultCryptoTests: XCTestCase {
         var sealed = try VaultCrypto.seal(text, key: key)
         sealed[sealed.count - 1] ^= 1
         XCTAssertThrowsError(try VaultCrypto.open(sealed, key: key))
+    }
+}
+
+// MARK: - Watch handoff
+
+/// Gives the Watch's code what the iPhone sends. The radio link between them needs real devices.
+final class WatchHandoffTests: XCTestCase {
+    private func receive(_ token: String) {
+        PhoneSync.shared.session(WCSession.default, didReceiveApplicationContext: ["api_token": token])
+    }
+
+    func testTheWatchFollowsThePhoneInAndOut() {
+        let cache = "cache_summary"
+        receive("first")
+        XCTAssertEqual(WatchAPI.shared.apiToken, "first")
+
+        UserDefaults.standard.set(Data([1]), forKey: cache)
+        receive("first")
+        XCTAssertNotNil(UserDefaults.standard.data(forKey: cache), "the same person keeps their amounts")
+
+        receive("") // signed out on the iPhone
+        XCTAssertEqual(WatchAPI.shared.apiToken, "")
+        XCTAssertNil(UserDefaults.standard.data(forKey: cache), "the last person's amounts are still there")
     }
 }
 

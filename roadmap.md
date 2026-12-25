@@ -19,7 +19,7 @@ Talli is free and stays free. The job is accuracy: what lands, when, and what yo
 - [ ] Sign in to My Self Serve from the phone or Mac itself, so the BCeID password never reaches Talli's server. Today the server signs in, with the password encrypted in the session cookie (`src/api.js`). Done when the server has no code that can read a password for an app that has moved over.
 - [ ] French, Chinese and Punjabi complete, with a test that fails on a missing phrase (#91). The benefit words checked by a person.
 - [ ] A new trailer: the report, "What changed", the Mac, the Watch and Android.
-- [ ] On real devices: reminders fire on the day, Watch handoff, the locked papers (#94). `ios/Tests/TallyTests.swift` checks the reminder days and the locking in the simulator; the Watch handoff has no test yet.
+- [ ] On real devices: reminders fire on the day, Watch handoff, the locked papers (#94). `ios/Tests/TallyTests.swift` checks the reminder days, the locking and what the Watch does with the iPhone's sign-in and sign-out in the simulator. Still to try on real devices.
 
 ## 7: Alberta and Ontario at home
 - [ ] A real Home for AISH and ODSP. Their rules and dates are in already; their accounts can't be read yet, so it starts with a cheque amount you type in (#128). Written for iPhone and Mac; tick it once it is live and tried.

@@ -118,6 +118,10 @@ targets:
         excludes:
           - test_payday_dates.swift # standalone `swift` script, top-level code
           - test_offline_cache.swift # standalone, piped with OfflineCache.swift into `swift -`
+      # The Watch's side of the handoff, so the tests can run it
+      - path: ../watchos/Models/PhoneSync.swift
+      - path: ../watchos/Models/WatchAPI.swift
+      - path: ../watchos/Models/WatchModels.swift
     dependencies:
       - target: Talli
     settings:
