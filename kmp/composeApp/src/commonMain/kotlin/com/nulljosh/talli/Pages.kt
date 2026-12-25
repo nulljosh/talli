@@ -12,11 +12,13 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ExitToApp
 import androidx.compose.material.icons.automirrored.filled.List
@@ -25,9 +27,11 @@ import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
@@ -39,13 +43,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -212,8 +219,54 @@ fun DetailsPage(model: AppModel) = Page {
     }
 }
 
+/** A rough federal estimate from the slips. The server does the maths; nothing is saved, and Talli files nothing. */
 @Composable
-fun StatusPage(model: AppModel) = Page {
+fun TaxPage(model: AppModel) = Box(Modifier.imePadding()) {
+    var pay by remember { mutableStateOf("") }
+    var other by remember { mutableStateOf("") }
+    var cpp by remember { mutableStateOf("") }
+    var ei by remember { mutableStateOf("") }
+    var result by remember { mutableStateOf<TalliApi.TaxEstimate?>(null) }
+    Page {
+        val quiet = MaterialTheme.colorScheme.onSurfaceVariant
+        Text("Use the totals on your slips. Leave out your assistance: it is not taxed. Talli doesn't save these.", color = quiet)
+        AmountField("Pay before deductions", "T4, box 14", pay) { pay = it; result = null }
+        AmountField("CPP taken off your pay", "T4, box 16", cpp) { cpp = it; result = null }
+        AmountField("EI taken off your pay", "T4, box 18", ei) { ei = it; result = null }
+        AmountField("Other taxed income", "Like CPP or EI payments to you", other) { other = it; result = null }
+        Button(
+            onClick = { model.scope.launch { result = model.estimateTax(TalliApi.TaxEstimateRequest(pay, other, cpp, ei)) } },
+            enabled = pay.isNotBlank() || other.isNotBlank(),
+            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+        ) { Text("Estimate") }
+        result?.let { estimate ->
+            if (estimate.lines.isNotEmpty()) {
+                Card {
+                    estimate.lines.forEachIndexed { i, line ->
+                        if (i > 0) Line()
+                        Fact(line.label, money(line.amount.toDouble()))
+                    }
+                }
+            }
+            Text(estimate.note, style = MaterialTheme.typography.bodyMedium, color = quiet, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+        }
+    }
+}
+
+@Composable
+private fun AmountField(label: String, detail: String, value: String, onChange: (String) -> Unit) = OutlinedTextField(
+    value = value,
+    onValueChange = onChange,
+    label = { Text(label) },
+    supportingText = { Text(detail) },
+    prefix = { Text("$") },
+    singleLine = true,
+    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+    modifier = Modifier.fillMaxWidth(),
+)
+
+@Composable
+fun StatusPage(model: AppModel, open: (Inside) -> Unit) = Page {
     val web = LocalUriHandler.current
     Heading("Active benefits")
     Card {
@@ -226,6 +279,10 @@ fun StatusPage(model: AppModel) = Page {
             }
         }
         Fact("GST/HST credit", nextGstCredit(model.today).short, "Every three months, on its own")
+    }
+    if (model.canEstimateTax) {
+        Heading("Taxes")
+        Card { RowButton(Icons.Filled.Info, "Estimate your federal tax") { open(Inside.Tax) } }
     }
     Heading("On the website for now")
     Card {

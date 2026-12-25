@@ -55,6 +55,16 @@ class TalliApi(
     /** Last month's report from the money log (src/programs/report.js). On PWD only a month with earnings needs one. */
     @Serializable data class Report(val coversName: String = "", val needed: Boolean = false, val total: Double = 0.0)
 
+    @Serializable private data class Taxes(val canEstimate: Boolean = false)
+
+    /** What the person types, as typed. The server reads the numbers and saves nothing. */
+    @Serializable data class TaxEstimateRequest(val pay: String, val other: String, val cpp: String, val ei: String)
+
+    @Serializable data class TaxLine(val label: String, val amount: Int)
+
+    /** src/programs/taxes.js. No lines means [note] says why. */
+    @Serializable data class TaxEstimate(val lines: List<TaxLine> = emptyList(), val note: String = "")
+
     /** Null when signed in, otherwise what to tell the person. Never tried twice: BCeID locks after a few misses. */
     suspend fun login(username: String, password: String): String? {
         val res = try {
@@ -130,9 +140,21 @@ class TalliApi(
     suspend fun payDates(): List<Day> =
         json.decodeFromString(PayDates.serializer(), get("/api/open/pay-dates")).dates.mapNotNull { Day.parse(it) }
 
+    /** False when the server has no figures for the year people are filing. */
+    suspend fun canEstimateTax(): Boolean = json.decodeFromString(Taxes.serializer(), get("/api/taxes")).canEstimate
+
+    suspend fun estimateTax(request: TaxEstimateRequest): TaxEstimate = json.decodeFromString(
+        TaxEstimate.serializer(),
+        post(
+            "/api/taxes/estimate",
+            json.encodeToString(TaxEstimateRequest.serializer(), request),
+            badInput = "Enter your income for the year in numbers. CPP and EI are only a small part of your pay.",
+        ),
+    )
+
     private suspend fun get(path: String): String = answer { http.get("$baseUrl$path") { header("Accept", "application/json") } }
 
-    private suspend fun post(path: String, body: String): String = answer {
+    private suspend fun post(path: String, body: String, badInput: String? = null): String = answer(badInput) {
         http.post("$baseUrl$path") {
             contentType(ContentType.Application.Json)
             header("Accept", "application/json")
@@ -140,7 +162,7 @@ class TalliApi(
         }
     }
 
-    private suspend fun answer(call: suspend () -> HttpResponse): String {
+    private suspend fun answer(badInput: String? = null, call: suspend () -> HttpResponse): String {
         val res = try {
             call()
         } catch (e: CancellationException) {
@@ -152,7 +174,9 @@ class TalliApi(
             in 200..299 -> res.bodyAsText()
             401 -> throw SignedOutException()
             429 -> throw TalliApiException("Too many tries. Wait 15 minutes and try again.")
-            else -> throw TalliApiException("Talli's server had a problem (${res.status.value}). Try again in a minute.")
+            else -> throw TalliApiException(
+                badInput.takeIf { res.status.value == 400 } ?: "Talli's server had a problem (${res.status.value}). Try again in a minute.",
+            )
         }
     }
 
