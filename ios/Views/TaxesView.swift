@@ -157,7 +157,7 @@ struct TaxesView: View {
     }
 
     private var estimator: some View {
-        section("Estimate your federal tax") {
+        section("Estimate your tax") {
             note("Use the totals on your slips. Leave out your assistance: it is not taxed. Talli doesn't save these.")
             amountField("Pay before deductions (T4, box 14)", $pay)
             amountField("CPP taken off your pay (T4, box 16)", $cpp)

@@ -4,7 +4,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { spawnSync } = require('child_process');
-const { deriveTaxes, estimateTax } = require('../src/programs/taxes');
+const { deriveTaxes, estimateTax, FEDERAL, BC } = require('../src/programs/taxes');
 
 let passed = 0, failed = 0;
 const test = (name, fn) => { try { fn(); console.log(`  [OK] ${name}`); passed++; } catch (e) { console.log(`  [FAIL] ${name}: ${e.message}`); failed++; } };
@@ -44,8 +44,27 @@ test('every link is https', () => {
   for (const x of [...d.claims, ...d.fileWith, d.us]) assert.ok(/^https:\/\//.test(x.link), x.name);
 });
 
-test('the federal estimate uses the brackets and credits for that year', () => {
+// The lines are federal, BC, both, and both with the disability credit.
+test('the BC estimate uses the brackets, credits and tax reduction for that year', () => {
   const amounts = (body, at = now) => estimateTax(body, at).lines.map((l) => l.amount);
+  assert.deepStrictEqual(Object.keys(BC), Object.keys(FEDERAL), 'every year has both');
+  // 2026: 5.6% of 30,000 less 13,216, less a reduction of 690 minus 3.56% of 4,430. The disability credit takes BC to zero.
+  assert.deepStrictEqual(amounts({ pay: 30000 }), [1687, 408, 2095, 239]);
+  // Past the first bracket the reduction is gone: 50,363 at 5.6% and 19,637 at 7.7%, less 13,216 (then 9,913) at 5.6%.
+  assert.deepStrictEqual(amounts({ pay: 70000 }), [8033, 3592, 11625, 9622]);
+  // All four brackets.
+  assert.deepStrictEqual(amounts({ pay: 116000 }), [17463, 7568, 25031, 23028]);
+  // 2025: 5.06% of 30,000 less 12,932, less a reduction of 562 minus 3.56% of 4,980.
+  assert.deepStrictEqual(amounts({ pay: 30000 }, new Date('2026-03-01T20:00:00Z')), [1798, 479, 2277, 328]);
+  assert.deepStrictEqual(amounts({ pay: 9000 }), [0, 0, 0, 0], 'never below zero');
+  // CPP and EI count for BC too: 5.6% of 29,800 less 13,216, 990 and 500, less a reduction of 539.41.
+  assert.deepStrictEqual(amounts({ pay: 30000, cpp: 1190, ei: 500 }), [1450, 306, 1756, 2]);
+});
+
+test('the federal estimate uses the brackets and credits for that year', () => {
+  // Federal tax alone, without and with the disability credit. BC's share of the last line is taken back off.
+  const bcWithCredit = { 70000: 3037 };
+  const amounts = (body, at = now) => { const l = estimateTax(body, at).lines; return [l[0].amount, l[3].amount - (bcWithCredit[body.pay] || 0)]; };
   // 2026: 14% of 30,000 less 16,452 and 1,501, then less 10,341 for the disability credit.
   assert.deepStrictEqual(amounts({ pay: '$30,000', other: '' }), [1687, 239]);
   assert.deepStrictEqual(amounts({ pay: '30000,00' }), [1687, 239], 'a comma for cents');
@@ -60,7 +79,7 @@ test('the federal estimate uses the brackets and credits for that year', () => {
 test('CPP and EI taken off pay lower the estimate', () => {
   // Of 1,190 CPP, 990 is a credit and 200 comes off income: 14% of 29,800 less 16,452, 1,501, 990 and 500 of EI.
   const d = estimateTax({ pay: 30000, cpp: '1,190', ei: '500' }, now);
-  assert.deepStrictEqual(d.lines.map((l) => l.amount), [1450, 2]);
+  assert.deepStrictEqual([d.lines[0].amount, d.lines[3].amount], [1450, 2]);
   for (const body of [{ pay: 30000, cpp: 'abc' }, { pay: 30000, ei: -1 }, { pay: 30000, cpp: 30000 }, { other: 30000, ei: 500 }]) assert.strictEqual(estimateTax(body, now), null);
 });
 

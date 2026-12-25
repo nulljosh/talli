@@ -78,7 +78,7 @@ enum class Tab(val label: String, val icon: ImageVector) {
 }
 
 /** A page one step in from Home. */
-enum class Inside(val title: String) { Paydays("Paydays"), Details("Details"), Tax("Federal tax") }
+enum class Inside(val title: String) { Paydays("Paydays"), Details("Details"), Tax("Tax estimate") }
 
 @Composable
 fun App(platform: Platform) = TalliTheme {

@@ -206,7 +206,7 @@ ui.picture("5-details")
 tap("Status")
 shows("Status lists the benefits", "Active benefits")
 ui.picture("6-status")
-tap("Estimate your federal tax")
+tap("Estimate your tax")
 tap("Pay before deductions")
 ui.type("30000")
 ui.enter()  # the keypad covers the button on a phone, and the reader cannot see white on blue on Linux
