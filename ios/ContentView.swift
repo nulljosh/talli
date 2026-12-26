@@ -159,6 +159,13 @@ private struct LoginScreen: View {
                             }
                             .tint(Color.talliLink)
                         }
+
+                        // Said where the BCeID is asked for, so nobody takes Talli for the government's own app.
+                        Text("Not affiliated with the Government of British Columbia.")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                            .multilineTextAlignment(.center)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
                     .padding(20)
                     .frame(maxWidth: 440)
