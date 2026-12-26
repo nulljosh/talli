@@ -54,6 +54,10 @@ struct MacSettingsView: View {
                 section("Appearance") {
                     AppearancePicker(rawTheme: $rawTheme).padding(20)
                 }
+
+                Text("Not affiliated with the Government of British Columbia.")
+                    .font(.body)
+                    .foregroundStyle(.secondary)
             }
         }
     }

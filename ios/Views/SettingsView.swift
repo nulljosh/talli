@@ -77,6 +77,8 @@ struct SettingsView: View {
                 } label: {
                     Text("Log Out")
                 }
+            } footer: {
+                Text("Not affiliated with the Government of British Columbia.")
             }
         }
         .scrollDismissesKeyboard(.interactively)
