@@ -281,6 +281,7 @@ final class MacAppState: ObservableObject {
         UserDefaults.standard.removeObject(forKey: Constants.dashboardCacheKey)
         UserDefaults.standard.removeObject(forKey: Constants.lastSyncKey)
         ProvinceView.keys.forEach { UserDefaults.standard.removeObject(forKey: $0) }
+        try? FileManager.default.removeItem(at: VaultCrypto.openedFolder)
         UNUserNotificationCenter.current().removeAllPendingNotificationRequests()
         dashboard = nil   // takes the widget's total with it
         lastSyncDate = nil
