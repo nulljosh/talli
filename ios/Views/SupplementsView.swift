@@ -66,13 +66,18 @@ private let monthNames = Calendar.current.monthSymbols
 enum SupplementReminders {
     private static let prefix = "talli.supp."
 
+    /// 9am on a day the server sends as YYYY-MM-DD.
+    static func fireDate(on day: String) -> Date? {
+        isoDay.date(from: day).flatMap { Calendar.current.date(bySettingHour: 9, minute: 0, second: 0, of: $0) }
+    }
+
     static func schedule(_ events: [Supplements.Event], useBy: [Supplements.UseBy] = [], now: Date = Date()) async {
         let center = UNUserNotificationCenter.current()
         let pending = await center.pendingNotificationRequests()
         center.removePendingNotificationRequests(withIdentifiers: pending.map(\.identifier).filter { $0.hasPrefix(prefix) })
         guard await center.notificationSettings().authorizationStatus == .authorized else { return }
         for u in useBy {
-            guard let day = isoDay.date(from: u.remindOn), let fire = Calendar.current.date(bySettingHour: 9, minute: 0, second: 0, of: day), fire > now else { continue }
+            guard let fire = fireDate(on: u.remindOn), fire > now else { continue }
             let content = UNMutableNotificationContent()
             content.title = u.name
             content.body = u.note
@@ -83,10 +88,7 @@ enum SupplementReminders {
         }
         let cad = FloatingPointFormatStyle<Double>.Currency(code: "CAD")
         for e in events.filter(\.remind).prefix(20) {
-            guard let remindDay = isoDay.date(from: e.remindOn), let due = isoDay.date(from: e.date) else { continue }
-            var parts = Calendar.current.dateComponents([.year, .month, .day], from: remindDay)
-            parts.hour = 9
-            guard let fire = Calendar.current.date(from: parts), fire > now else { continue }
+            guard let due = isoDay.date(from: e.date), let fire = fireDate(on: e.remindOn), fire > now else { continue }
             let content = UNMutableNotificationContent()
             content.title = e.name
             content.body = e.kind == "annual"

@@ -41,10 +41,7 @@ enum MissedPaymentReminders {
         center.removePendingNotificationRequests(withIdentifiers: pending.map(\.identifier).filter { $0.hasPrefix(prefix) })
         guard await center.notificationSettings().authorizationStatus == .authorized else { return }
         for w in watch {
-            guard let day = isoDay.date(from: w.fireOn) else { continue }
-            var parts = Calendar.current.dateComponents([.year, .month, .day], from: day)
-            parts.hour = 10
-            guard let fire = Calendar.current.date(from: parts), fire > now else { continue }
+            guard let fire = fireDate(on: w.fireOn), fire > now else { continue }
             let content = UNMutableNotificationContent()
             content.title = "Has your cheque arrived?"
             content.body = "It was due yesterday and is not marked received. Open Talli for what to say if it is missing."
@@ -52,6 +49,11 @@ enum MissedPaymentReminders {
             let trigger = UNCalendarNotificationTrigger(dateMatching: Calendar.current.dateComponents([.year, .month, .day, .hour, .minute], from: fire), repeats: false)
             try? await center.add(UNNotificationRequest(identifier: prefix + w.month, content: content, trigger: trigger))
         }
+    }
+
+    /// 10am on a day the server sends as YYYY-MM-DD.
+    static func fireDate(on day: String) -> Date? {
+        isoDay.date(from: day).flatMap { Calendar.current.date(bySettingHour: 10, minute: 0, second: 0, of: $0) }
     }
 
     static func cancel(month: String) {

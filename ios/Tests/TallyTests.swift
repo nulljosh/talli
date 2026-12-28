@@ -525,6 +525,17 @@ final class ReminderDayTests: XCTestCase {
         try assertGoesOff(PaydayNotificationScheduler.nextReportingWindowFireDate(from: now), day: 1, monthsAfter: 1, now)
         try assertGoesOff(PaydayNotificationScheduler.reportNudgeFireDate(from: now, currentMonthFiled: false), day: 4, monthsAfter: 1, now)
     }
+
+    func testSupplementAndLateChequeRemindersKeepTheServersDay() throws {
+        func parts(_ date: Date?) throws -> [Int?] {
+            let p = calendar.dateComponents([.year, .month, .day, .hour, .minute], from: try XCTUnwrap(date))
+            return [p.year, p.month, p.day, p.hour, p.minute]
+        }
+        XCTAssertEqual(try parts(SupplementReminders.fireDate(on: "2026-10-20")), [2026, 10, 20, 9, 0])
+        XCTAssertEqual(try parts(MissedPaymentReminders.fireDate(on: "2026-10-22")), [2026, 10, 22, 10, 0])
+        XCTAssertNil(SupplementReminders.fireDate(on: ""))
+        XCTAssertNil(MissedPaymentReminders.fireDate(on: ""))
+    }
 }
 
 // MARK: - Locked papers
@@ -609,5 +620,16 @@ final class SignOutTests: XCTestCase {
         XCTAssertTrue(state.reportMonths.isEmpty)
         XCTAssertTrue(state.readMessageIds.isEmpty)
         XCTAssertFalse(state.pwdApproved)
+    }
+
+    /// A paper opened from the vault is written unlocked so it can be shared.
+    func testOpenedPapersAreGone() throws {
+        let paper = VaultCrypto.openedFolder.appendingPathComponent("1/letter.pdf")
+        try FileManager.default.createDirectory(at: paper.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try Data([1]).write(to: paper)
+
+        AppState().clearPerson()
+
+        XCTAssertFalse(FileManager.default.fileExists(atPath: paper.path), "an unlocked paper is still on disk")
     }
 }

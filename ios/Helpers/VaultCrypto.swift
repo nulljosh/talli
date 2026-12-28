@@ -9,6 +9,9 @@ import CommonCrypto
 enum VaultCrypto {
     static let iterations = 600_000
 
+    /// Where opened papers are put, unlocked, so they can be shared. Signing out empties it.
+    static let openedFolder = FileManager.default.temporaryDirectory.appendingPathComponent("talli-vault", isDirectory: true)
+
     enum Failure: Error { case notAVaultFile, keyDerivation }
 
     static func randomBytes(_ count: Int) -> Data {
