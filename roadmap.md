@@ -5,12 +5,12 @@ Talli is free and stays free. The job is accuracy: what lands, when, and what yo
 **How the numbers work.** Each number is a step with one theme. Steps are not store versions: an app gets a new version when its own code changes. A step counts as done only when it is live, has a test, and somebody used it on the real thing (QA: the page or app opened, photographed, and tried, not only the tests). Nothing goes in that shows a guess as a fact.
 
 ## Done
-- [x] 4.1: money log, new icon and look. iPhone on the App Store (2026-12-22, #144). Mac waits for App Store review (#131).
 - [x] 4.2: a cheque calendar anyone can subscribe to, Home asks which assistance you are on, the real monthly report form, no SIN, phone or PIN kept, and signing out clears everything on every device.
 - [x] Android and Linux apps, tested on GitHub on every change (`kmp/`).
 - [x] A BCeID password BC has refused is never sent again by itself, so Talli can't get an account locked (2026-12-22).
 
 ## Now, before 5
+- [ ] 4.1: money log, new icon and look. iPhone 4.1.0 is live on the App Store (2026-12-22, #144). Mac 4.1.0 is rejected by App Store review; Mac 4.0.0 is still the live version (#131). Not done until Mac 4.1.0 is live and the money log has been tried on a real device.
 - [ ] 4.3 and 4.4 in the App Store: "What changed", the monthly report filled in from the money log, reminders for people on PWD after a month with pay, and no dollar figures built into the apps. iPhone first, then Mac once 4.1.0 is out of review. Live on the web since 2026-12-22.
 - [ ] App Store text and keywords, the landing page, search and Product Hunt all say what Talli does today.
 - [ ] Android signed and on the GitHub release (#129). The key is made (2026-12-22).
