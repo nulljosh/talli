@@ -23,79 +23,12 @@
       "layers": [
         {
           "glass": false,
-          "image-name": "fifth.png",
-          "name": "fifth"
+          "image-name": "icon.png",
+          "name": "icon"
         }
       ],
-      "lighting": "individual",
-      "name": "fifth",
       "shadow": {
-        "kind": "neutral",
-        "opacity": 0.25
-      },
-      "specular": true,
-      "translucency": {
-        "enabled": false,
-        "value": 0
-      }
-    },
-    {
-      "layers": [
-        {
-          "glass": false,
-          "image-name": "ground.png",
-          "name": "ground"
-        }
-      ],
-      "lighting": "individual",
-      "name": "ground",
-      "shadow": {
-        "kind": "neutral",
-        "opacity": 0
-      },
-      "specular": false,
-      "translucency": {
-        "enabled": false,
-        "value": 0
-      }
-    },
-    {
-      "layers": [
-        {
-          "glass": false,
-          "image-name": "four.png",
-          "name": "four"
-        }
-      ],
-      "lighting": "individual",
-      "name": "four",
-      "shadow": {
-        "kind": "neutral",
-        "opacity": 0.25
-      },
-      "specular": true,
-      "translucency": {
-        "enabled": false,
-        "value": 0
-      }
-    },
-    {
-      "layers": [
-        {
-          "glass": false,
-          "image-name": "far.png",
-          "name": "far"
-        },
-        {
-          "glass": false,
-          "image-name": "horizon.png",
-          "name": "horizon"
-        }
-      ],
-      "lighting": "individual",
-      "name": "far",
-      "shadow": {
-        "kind": "neutral",
+        "kind": "none",
         "opacity": 0
       },
       "specular": false,
