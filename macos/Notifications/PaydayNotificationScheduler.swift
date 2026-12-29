@@ -12,18 +12,17 @@ enum PaydayNotificationScheduler {
     static let earningsId = "talli.earnings-limit"
     static let chequeLandedId = "talli.cheque-landed"
 
-    /// The next day-1-of-month at 9am. Only fires for *this* month if today is day 1
-    /// (window just opened); any other day of the month means the next occurrence is
-    /// next month's day 1, whether the window is open (days 2-5) or closed (6+).
+    /// The next day-1-of-month at 9am. Only fires for *this* month before 9am on day 1;
+    /// from then on it is next month's day 1, so opening the app on the 1st never sets a
+    /// reminder in the past.
     static func nextReportingWindowFireDate(from now: Date, calendar: Calendar = .current) -> Date? {
-        let day = calendar.component(.day, from: now)
-        let targetMonth = day == 1 ? now : calendar.date(byAdding: .month, value: 1, to: now)
-        guard let targetMonth else { return nil }
-        var components = calendar.dateComponents([.year, .month], from: targetMonth)
+        var components = calendar.dateComponents([.year, .month], from: now)
         components.day = 1
         components.hour = 9
         components.minute = 0
-        return calendar.date(from: components)
+        guard let thisMonth = calendar.date(from: components) else { return nil }
+        if thisMonth > now { return thisMonth }
+        return calendar.date(byAdding: .month, value: 1, to: thisMonth)
     }
 
     /// 9am on the 4th, the nudge for a report not yet marked filed: this month's 4th if it

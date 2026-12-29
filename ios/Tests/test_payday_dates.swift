@@ -5,14 +5,13 @@ import Foundation
 
 enum Scheduler {
     static func nextReportingWindowFireDate(from now: Date, calendar: Calendar = .current) -> Date? {
-        let day = calendar.component(.day, from: now)
-        let targetMonth = day == 1 ? now : calendar.date(byAdding: .month, value: 1, to: now)
-        guard let targetMonth else { return nil }
-        var components = calendar.dateComponents([.year, .month], from: targetMonth)
+        var components = calendar.dateComponents([.year, .month], from: now)
         components.day = 1
         components.hour = 9
         components.minute = 0
-        return calendar.date(from: components)
+        guard let thisMonth = calendar.date(from: components) else { return nil }
+        if thisMonth > now { return thisMonth }
+        return calendar.date(byAdding: .month, value: 1, to: thisMonth)
     }
 
     static func needsReport(on fireDate: Date, from now: Date, _ files: (now: Bool, next: Bool), calendar: Calendar = .current) -> Bool {
@@ -72,6 +71,9 @@ func assertDay(_ got: Date?, _ y: Int, _ m: Int, _ d: Int, _ h: Int, _ label: St
 
 // Today is day 1 -> fires today at 9am (the window just opened).
 assertDay(Scheduler.nextReportingWindowFireDate(from: date(2026, 9, 1), calendar: cal), 2026, 9, 1, 9, "day 1 -> fires today")
+
+// Day 1 after 9am -> next month's 1st, never a reminder in the past.
+assertDay(Scheduler.nextReportingWindowFireDate(from: date(2026, 9, 1, 14), calendar: cal), 2026, 10, 1, 9, "day 1 after 9am -> next month")
 
 // Mid-window (day 3) -> next occurrence is next month's 1st.
 assertDay(Scheduler.nextReportingWindowFireDate(from: date(2026, 9, 3), calendar: cal), 2026, 10, 1, 9, "mid-window -> next month")

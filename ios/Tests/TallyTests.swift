@@ -526,6 +526,15 @@ final class ReminderDayTests: XCTestCase {
         try assertGoesOff(PaydayNotificationScheduler.reportNudgeFireDate(from: now, currentMonthFiled: false), day: 4, monthsAfter: 1, now)
     }
 
+    /// The reminder brings people in on the 1st. That visit must set next month's, not one already past.
+    func testOpeningTalliOnTheFirstSetsNextMonthsReminder() throws {
+        var parts = calendar.dateComponents([.year, .month], from: try the20th())
+        parts.day = 1
+        parts.hour = 14
+        let now = try XCTUnwrap(calendar.date(from: parts))
+        try assertGoesOff(PaydayNotificationScheduler.nextReportingWindowFireDate(from: now), day: 1, monthsAfter: 1, now)
+    }
+
     func testSupplementAndLateChequeRemindersKeepTheServersDay() throws {
         func parts(_ date: Date?) throws -> [Int?] {
             let p = calendar.dateComponents([.year, .month, .day, .hour, .minute], from: try XCTUnwrap(date))
