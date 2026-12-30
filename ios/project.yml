@@ -11,6 +11,21 @@ settings:
   MARKETING_VERSION: "4.4.0"
   CURRENT_PROJECT_VERSION: "202610021704"
 targets:
+  WatchTour:
+    type: bundle.ui-testing
+    platform: watchOS
+    deploymentTarget: "10.0"
+    sources: [../watch-tour]
+    dependencies:
+      - target: TalliWatch
+    settings:
+      base:
+        SWIFT_VERSION: "5.9"
+        PRODUCT_BUNDLE_IDENTIFIER: com.jaybulb.watchtour.talli
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: TalliWatch
+    scheme:
+      testTargets: [WatchTour]
   Talli:
     type: application
     platform: iOS
