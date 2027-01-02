@@ -5,9 +5,6 @@ Talli is free and stays free. The job is accuracy: what lands, when, and what yo
 **How the numbers work.** Each number is a step with one theme. Steps are not store versions: an app gets a new version when its own code changes. A step counts as done only when it is live, has a test, and somebody used it on the real thing (QA: the page or app opened, photographed, and tried, not only the tests). Nothing goes in that shows a guess as a fact.
 
 ## Done
-- [x] 4.2: a cheque calendar anyone can subscribe to, Home asks which assistance you are on, the real monthly report form, no SIN, phone or PIN kept, and signing out clears everything on every device.
-- [x] Android and Linux apps, tested on GitHub on every change (`kmp/`).
-- [x] A BCeID password BC has refused is never sent again by itself, so Talli can't get an account locked (2026-12-22).
 
 ## Now, before 5
 - [ ] 4.1: money log, new icon and look. iPhone 4.1.0 is live on the App Store (2026-12-22, #144). Mac 4.1.0 is rejected by App Store review; Mac 4.0.0 is still the live version (#131). Not done until Mac 4.1.0 is live and the money log has been tried on a real device.
@@ -25,9 +22,6 @@ Talli is free and stays free. The job is accuracy: what lands, when, and what yo
 - [ ] A real Home for AISH and ODSP. Their rules and dates are in already; their accounts can't be read yet, so it starts with a cheque amount you type in (#128). Written for iPhone and Mac; tick it once it is live and tried.
 
 ## 8 to 10: nothing missed
-- [x] 8: every program in the finder has the day it was last checked, and `npm run check-figures` reads all 40 official pages for the figures Talli quotes (2026-12-22). Run it before each release.
-- [x] 9: "What changed": when a rate or rule moves, Talli says what it does to your own money (2026-12-22, on the web, and in 4.3 on iPhone and Mac). Add one to `src/programs/changes.js` with its official page, and `check-figures` reads it too.
-- [x] 10: the monthly report filled in from the money log, ready for you to read and send (2026-12-22, `src/programs/report.js`). On PWD there is one for any month you earn.
 
 ## 11 to 20: depth in BC
 - [ ] 11 to 13: RDSP planner, housing and shelter, moving and crisis help.
