@@ -135,7 +135,7 @@ const PROGRAMS = [
     how: [
       'You need the Disability Tax Credit approved and last year\'s tax return filed.',
       'Apply online with Service Canada, by phone, or in person.',
-      'Payments go back to the month you applied, so apply even while you wait on anything else.',
+      'Back pay covers up to 24 months before they get your application, but nothing before June 2025, for the months you were eligible.',
     ],
     say: 'I am approved for the Disability Tax Credit and want to apply for the Canada Disability Benefit.',
     phone: '1-833-486-3007',
@@ -171,7 +171,7 @@ const PROGRAMS = [
   {
     id: 'cppd', group: 'money', name: 'CPP Disability',
     when: { work: ['now', 'before'], age: UNDER65 }, disabled: true,
-    yearly: null, value: 'Up to $1,741.20 a month',
+    yearly: null, value: 'Up to $1,810.76 a month',
     why: 'You have worked and paid into CPP. If you are on PWD the ministry takes it off your cheque, but it protects your CPP retirement pension and keeps paying if you ever leave PWD.',
     how: [
       'You need to have paid into CPP in 4 of the last 6 years, or 3 of the last 6 if you paid in for 25 years.',
@@ -260,6 +260,21 @@ const PROGRAMS = [
     ],
     phone: '1-800-387-1193',
     link: 'https://www.canada.ca/en/revenue-agency/services/child-family-benefits/canada-child-benefit-overview.html',
+  },
+  {
+    id: 'clb', group: 'money', name: 'Canada Learning Bond',
+    when: { kids: ['yes'] },
+    yearly: null, value: 'Up to $2,000 a child for school after grade 12',
+    why: 'You have children at home. If one was born in 2004 or later and family income is low (up to $58,523 with one to three children), the government puts $500 in an education savings plan, then $100 for each year they qualify, up to age 15. You do not have to put in anything.',
+    how: [
+      'Get a Social Insurance Number for your child and file your taxes. You need to be eligible for the Canada Child Benefit.',
+      'Open an RESP (Registered Education Savings Plan) at a bank or credit union and ask for the Canada Learning Bond. Ask about fees first.',
+      'It pays for past years you qualified. You can ask until the day before your child turns 18.',
+      'After that, they can claim it themselves until the day before they turn 21.',
+    ],
+    say: 'I want to open an RESP for my child and apply for the Canada Learning Bond, including past years. I do not plan to contribute.',
+    phone: '1-800-622-6232',
+    link: 'https://www.canada.ca/en/services/benefits/education/education-savings/estimating-amounts.html',
   },
   {
     id: 'student', group: 'money', name: 'Student grants for disabilities',
@@ -539,7 +554,7 @@ const PROGRAMS = [
 
 // Federal-only mode: for anyone without a provincial portal. Only federal programs, and
 // only the questions they need; the BC answers are filled with neutral defaults.
-const FEDERAL_IDS = new Set(['dtc', 'cdb', 'rdsp', 'cppd', 'cwb', 'file_taxes', 'hatc', 'metc', 'med_supplement', 'oas', 'cdcp', 'ccb', 'advocate']);
+const FEDERAL_IDS = new Set(['dtc', 'cdb', 'rdsp', 'cppd', 'cwb', 'file_taxes', 'hatc', 'metc', 'med_supplement', 'oas', 'cdcp', 'ccb', 'clb', 'advocate']);
 const FEDERAL_QUESTIONS = ['disability', 'age', 'dtc', 'rdsp', 'kids', 'work', 'taxes'];
 const FEDERAL_DEFAULTS = { status: ['none'], housing: ['rent'], vehicle: ['no'], needs: [] };
 

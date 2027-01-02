@@ -86,6 +86,13 @@ test('the federal child benefit only exists in federal mode', () => {
   assert.ok(ids(bc).includes('kids'));
 });
 
+test('the Canada Learning Bond shows for parents in both modes', () => {
+  assert.ok(ids(findBenefits({ ...base, status: ['pwd'], kids: ['yes'] })).includes('clb'));
+  assert.ok(!ids(findBenefits({ ...base, status: ['pwd'] })).includes('clb'));
+  const federal = { disability: ['no'], age: ['19to49'], dtc: ['no'], rdsp: ['no'], kids: ['yes'], work: ['now'], taxes: ['yes'] };
+  assert.ok(ids(findBenefits(federal, { scope: 'federal' })).includes('clb'));
+});
+
 test('federal mode ignores a spoofed BC status', () => {
   const r = findBenefits({ status: ['pwd'], disability: ['yes'], age: ['19to49'], dtc: ['no'], rdsp: ['no'], kids: ['no'], work: ['never'], taxes: ['yes'] }, { scope: 'federal' });
   assert.ok(!ids(r).includes('transport') && !ids(r).includes('dental'));
